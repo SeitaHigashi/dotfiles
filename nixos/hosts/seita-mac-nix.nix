@@ -6,8 +6,10 @@
       ../user.nix
       ../commons
       inputs.hyprland.nixosModules.default
-      inputs.dms.nixosModules.dank-material-shell
-      inputs.dms.nixosModules.greeter
+      # DankMaterialShell (replaced by quickshell-custom)
+      # inputs.dms.nixosModules.dank-material-shell
+      # inputs.dms.nixosModules.greeter
+      inputs.quickshell-custom.nixosModules.default
     ];
 
   # Bootloader.
@@ -31,10 +33,13 @@
   # Enable the GNOME Desktop Environment.
   services.desktopManager.cosmic.enable = true;
 
-  programs.dank-material-shell.greeter = {
-    enable = true;
-    compositor.name = "hyprland";  # Or "hyprland" or "sway"
-  };
+  services.displayManager.gdm.enable = true;
+
+
+  # programs.dank-material-shell.greeter = {
+  #   enable = true;
+  #   compositor.name = "hyprland";  # Or "hyprland" or "sway"
+  # };
 
   nix.settings = {
     substituters = ["https://hyprland.cachix.org"];
@@ -50,13 +55,22 @@
     # withUWSM = true;
   };
 
-  programs.dank-material-shell = {
-    enable = true;
-    systemd = {
-      enable = true;             # Systemd service for auto-start
-      restartIfChanged = true;   # Auto-restart dms.service when dank-material-shell changes
-    };
-  };
+  # DankMaterialShell (replaced by quickshell-custom)
+  # programs.dank-material-shell = {
+  #   enable = true;
+  #   systemd = {
+  #     enable = true;             # Systemd service for auto-start
+  #     restartIfChanged = true;   # Auto-restart dms.service when dank-material-shell changes
+  #   };
+  # };
+
+  # programs.quickshell-custom = {
+  #   enable = true;
+  #   systemd = {
+  #     enable = true;             # Systemd service for auto-start
+  #     restartIfChanged = true;   # Auto-restart service when configuration changes
+  #   };
+  # };
 
   # Configure keymap in X11
   services.xserver.xkb = {
