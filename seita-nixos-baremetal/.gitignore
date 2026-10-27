@@ -1,0 +1,5 @@
+result
+
+# Claude Code local settings (machine-specific, not tracked)
+.claude/settings.local.json
+.claude/*.tmp.*

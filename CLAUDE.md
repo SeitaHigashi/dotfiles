@@ -5,44 +5,57 @@ Personal dotfiles for NixOS + Home Manager (Nix Flakes).
 ## Critical Commands
 
 ```sh
-# Apply config (main desktop)
-cd nixos && sudo nixos-rebuild switch --flake .#seita-nixos
-
-# Apply config (Mac)
-cd nixos && sudo nixos-rebuild switch --flake .#seita-mac-nix
+# Apply config (seita-nixos-baremetal; /etc/nixos is a symlink into this repo's seita-nixos-baremetal/)
+cd seita-nixos-baremetal && sudo nixos-rebuild switch --flake .#seita-nixos-baremetal
 
 # Validate before applying
-cd nixos && nix flake check
+cd seita-nixos-baremetal && nix flake check
 nix flake show
+
+# Apply config (Mac / WSL — older multi-host flake, /etc/nixos symlinks here on those hosts)
+cd nixos && sudo nixos-rebuild switch --flake .#seita-mac-nix   # or .#seita-wsl
+
+# Apply user-level dotfiles (separate standalone flake, not wired into either nixos config above)
+cd home-manager && home-manager switch --flake .#seita
 ```
 
-Home Manager is **integrated into NixOS** — never use `home-manager switch` standalone.
+`seita-nixos-baremetal/`, `nixos/`, and `home-manager/` are **separate, independent flakes** — none
+of them import each other. See `seita-nixos-baremetal/CLAUDE.md` for the full baremetal host
+reference (services, ZFS/disko layout, GPU assignment, secrets via agenix, known gotchas).
 
 ## Key File Locations
 
 | What to change | Where |
 |---|---|
-| System packages, services | `nixos/hosts/seita-nixos/seita-nixos-configuration.nix` |
+| System packages, services (seita-nixos-baremetal) | `seita-nixos-baremetal/configuration.nix`, `seita-nixos-baremetal/modules/*.nix` |
+| Disk/ZFS layout (seita-nixos-baremetal) | `seita-nixos-baremetal/disko/default.nix`, `seita-nixos-baremetal/machine.nix` |
+| Secrets (agenix, seita-nixos-baremetal) | `seita-nixos-baremetal/secrets/` |
+| System config (seita-mac-nix / seita-wsl) | `nixos/hosts/*.nix`, `nixos/commons/` |
 | User packages, shell, git | `home-manager/home.nix` |
 | Hyprland WM | `home-manager/wm/hyprland.nix` |
-| Shared NixOS modules | `nixos/commons/` |
 | Neovim plugins | `nvim/lua/plugins/` |
 | Neovim keybinds/LSP | `nvim/lua/keybinds.lua`, `nvim/lua/lsp-configs.lua` |
 
 ## Architecture Notes
 
-- `nixos/flake.nix` — single source of truth; imports home-manager as a NixOS module
-- `nixos/commons/` — shared between both hosts; `default.nix` imports all modules
-- Neovim config is **not** managed by Nix — symlinked manually at `~/.config/nvim`
+- `seita-nixos-baremetal/` — full history-preserving merge of this host's live `/etc/nixos` git
+  repo (see `seita-nixos-baremetal/CLAUDE.md`); `/etc/nixos` on this host is a symlink to this
+  directory, so system config is edited directly here and applied with `nixos-rebuild switch`
+- `nixos/` — older multi-host flake (`seita-mac-nix`, `seita-wsl`) with home-manager imported as a
+  NixOS module; `/etc/nixos` on those hosts symlinks here — kept as-is, not touched by the
+  baremetal-host rework above
+- `home-manager/` — standalone home-manager flake, applied independently with `home-manager switch`
+- Neovim: on seita-nixos-baremetal plugins + init.lua come from `home-manager/nvim.nix` (nix-lazy-nvim; `nvim/` supplies Lua modules) and `~/.config/nvim` is a home-manager symlink to the generated config; on Mac/WSL `nvim/` is symlinked there by hand
+- `herdr/` — same symlink pattern: `~/.config/herdr` points here; runtime state (logs, sockets,
+  session.json) is gitignored, only `config.toml` is tracked
 - WezTerm is managed via home-manager (`programs.wezterm`)
 
-## Active Services (seita-nixos)
+## Active Services (seita-nixos-baremetal)
 
-- **Ollama** — CUDA-enabled local LLM, port 11434
-- **Open WebUI** — Podman container (CUDA), port 3000
-- **Home Assistant** — Podman container, network host
-- **Tailscale** — mesh VPN with exit node
-- **XRDP** — remote desktop via KDE Plasma
+See `seita-nixos-baremetal/CLAUDE.md` for the module table (llama.cpp, Open WebUI, ComfyUI,
+Grafana/monitoring, Multica, OpenViking, n8n, Discord bot, Tailscale Serve/Funnel, …; Ollama is disabled).
+Per-service docs, runbooks and decision records live in `seita-nixos-baremetal/docs/`, indexed by
+`seita-nixos-baremetal/README.md`.
 
 ## Git Conventions
 

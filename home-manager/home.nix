@@ -13,7 +13,10 @@
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = [
-    pkgs.neovim
+    # pkgs.neovim # stable 0.11.5 shadowed the system 0.12.5 on PATH (telescope-frecency needs >=0.11.7); restore this line to go back
+    # Skipped where programs.nix-lazy-nvim is enabled (home-manager/nvim.nix): it ships its own `nvim`.
+  ] ++ lib.optional (!(config.programs.nix-lazy-nvim.enable or false)) (if pkgs ? auto then pkgs.auto.neovim else pkgs.neovim)
+  ++ [
 
     # Useful utilities and Neovim dependencies
     pkgs.gcc
@@ -32,8 +35,17 @@
     pkgs.wget
     pkgs.python3
     pkgs.jq
-    pkgs.rtk
+    # rtk は stable nixpkgs にまだ無いので、pkgs.unstable overlay がある環境
+    # (seita-nixos-baremetal/modules/unstable.nix) ではそちらから、無ければ
+    # (mac/wsl の nixos/ は元から unstable 全体を使っている) pkgs から直接。
+    (if pkgs ? auto then pkgs.auto.rtk else pkgs.rtk)
     pkgs.bottom
+
+    # herdr は同様に比較的新しいパッケージなので、stable 系の pkgs しか無い環境
+    # (useGlobalPkgs = true の NixOS ホストなど) では pkgs.unstable.herdr を使う。
+    # pkgs.auto = nightly auto-updated nixos-unstable (seita-nixos-baremetal/modules/auto-update.nix);
+    # write pkgs.unstable.<name> instead to take a package out of auto-update.
+    (if pkgs ? auto then pkgs.auto.herdr else pkgs.herdr)
   ];
 
   home.sessionVariables = {
@@ -48,21 +60,16 @@
       # package = pkgs.nightfox-gtk-theme;
       # name = "Nightfox-Dark-hdpi";
     };
-    gtk4.theme = null;
   };
 
-  imports = [ ./wm/hyprland.nix ];
+  imports = [ ./wm/hyprland.nix ./nvim.nix ];
 
   programs.git = {
     enable = true;
-    settings = {
-      init = {
-        defaultBranch = "main";
-      };
-      user = {
-        name = "Seita Higashi";
-        email = "higashi110902@gmail.com";
-      };
+    userName = "Seita Higashi";
+    userEmail = "higashi110902@gmail.com";
+    extraConfig = {
+      init.defaultBranch = "main";
     };
   };
 
@@ -116,6 +123,18 @@
     shellAliases = {
       rm = "trash-put";
     };
+    # Auto-attach to herdr's "default" persistent session on interactive shell
+    # start, mirroring zellij's attachExistingSession. HERDR_ENV=1 guards
+    # against re-launching from inside a herdr-managed pane. Deliberately not
+    # `exec`: if herdr is missing/broken (e.g. mid nix-profile/home-manager
+    # switch), falling through to a normal shell is required, not optional —
+    # `exec herdr` once left an SSH login shell unusable when herdr briefly
+    # wasn't resolvable on PATH.
+    bashrcExtra = ''
+      if [[ -z "''${HERDR_ENV:-}" ]] && [[ $- == *i* ]] && command -v herdr >/dev/null 2>&1; then
+        herdr
+      fi
+    '';
   };
 
   programs.starship = {
