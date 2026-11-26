@@ -215,6 +215,7 @@ Open on `tailscale0` (`networking.firewall.interfaces."tailscale0".allowedTCPPor
 | 10000 | Multica GitHub webhook (Funnel, public internet) | `modules/reverse-proxy.nix` |
 | 1933 | OpenViking (direct) | `modules/openviking.nix` |
 | 7878 | fukurou-server (direct WebSocket) | `modules/fukurou.nix` |
+| 6768 | Orca server (direct WebSocket, `orca-ide serve`; SEI-290) | `modules/orca-server.nix` |
 | 11434 | Ollama (direct) — **no listener** while Ollama is disabled | `modules/ollama.nix` |
 
 ComfyUI's `9443` (Serve) and `8188` (direct) are closed while ComfyUI is disabled
