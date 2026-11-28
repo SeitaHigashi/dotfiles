@@ -133,7 +133,7 @@ let
       api_base = inferenceBaseUrl;
       api_key = "llamacpp";
       # model = "qwen3.5:9b";
-      model = "bonsai"; # unified with vlm's preset — see
+      model = "chat"; # alias (was "bonsai", SEI-313); unified with vlm's preset — see
                          # docs/decisions/2026-09-06-openviking-model-consolidation.md
       # Same reasoning_effort rationale as vlm above; num_ctx was never needed
       # here since query-expansion prompts are short.
