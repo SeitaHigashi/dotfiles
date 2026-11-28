@@ -37,8 +37,10 @@ GPU/VRAM allocation and measurements are collected in
 
 | ID (aliases) | contents | GPU | use |
 |---|---|---|---|
-| `bonsai` (`chat`) | Ternary-Bonsai-2-27B PTQ1_0, 80K ctx, KV q4_0 | 3060 Ti | general generation (n8n, OpenViking's VLM) |
-| `bonsai-vision` (`vision`) | same weights + mmproj (+600 MB), 8K ctx, KV q8_0 | 3060 Ti | image input |
+| `ternary-bonsai-2.5-27b` (`chat`) | Ternary-Bonsai-2.5-27B PTQ1_0, 80K ctx, KV q4_0 | 3060 Ti | general generation (n8n, OpenViking's VLM) |
+| `ternary-bonsai-2.5-27b-vision` (`vision`) | same weights + mmproj (+600 MB), 8K ctx, KV q8_0 | 3060 Ti | image input |
+| `ternary-bonsai-2-27b` | Ternary-Bonsai-2-27B PTQ1_0, 80K ctx, KV q4_0 (previous generation, no alias) | 3060 Ti | fallback; ids follow real model names, callers use the aliases (SEI-313) |
+| `ternary-bonsai-2-27b-vision` | same weights + mmproj (+600 MB), 8K ctx, KV q8_0 (previous generation, no alias) | 3060 Ti | fallback |
 | `embedding` | Qwen3-Embedding-4B Q4_K_M, 2560 dims | 1660 SUPER | OpenViking, Open WebUI's RAG |
 | `laya` | Laya multilingual 322M (PyTorch, fp16) | 1660 SUPER | decision model for n8n's flow branching |
 | `jeff-qwen3.5-0.8b` (`decision`, `jeff`) | Jeff v1.2 Qwen3.5 0.8B (PyTorch, text-only, fp16 weights / fp32 matmul) | 1660 SUPER | Jev-compatible decision model; alternative to `laya` (mutually exclusive in the matrix) |
@@ -59,13 +61,13 @@ same process as the real ID, and show up in `/v1/models` only under `meta.llamas
 The matrix and `evict_costs` use the **real ID**. IDs and aliases must not contain `/`
 (`/upstream/a/b/` is a 404). `laya`, `jeff-qwen3.5-0.8b`, `lfm3-audio` and `d1-2b` are alternatives (`|`) in every matrix
 set: they do not fit the 1660 SUPER together.
-`image` is the role name for `bonsai-image` (like `chat` for `bonsai`); `qwen-image` has no alias,
+`image` is the role name for `bonsai-image` (like `chat` for `ternary-bonsai-2.5-27b`); `qwen-image` has no alias,
 so `"model": "image"` always means bonsai-image. The matrix set that is also called `image`
 is a separate namespace and does not conflict (loaded and listed by llama-swap 249, 2026-10-10).
 `image-photo` (`z-image-turbo`) and `image-sdxl` (`realvisxl`) follow the same pattern (added 2026-10-30);
 `image-edit` (`flux2-klein`) too (added 2026-10-31).
 
-`bonsai`, `bonsai-vision`, `qwen-image`, `bonsai-image`, `z-image-turbo`, `realvisxl`, `flux2-klein`, `minimax-h3` and `sensenova-loop-9b` occupy
+The four `ternary-bonsai-*` entries, `qwen-image`, `bonsai-image`, `z-image-turbo`, `realvisxl`, `flux2-klein`, `minimax-h3` and `sensenova-loop-9b` occupy
 the same 3060 Ti so none of them coexist (the matrix swaps between them). The five image models
 are alternatives (`|`) in the `image` set. Every other combination can be
 loaded at the same time.
@@ -147,10 +149,10 @@ vs Illustrious XL.
 Things the migration work and n8n side nailed down by measurement when
 moving from the Ollama format to the OpenAI format:
 
-- **The model name is the llama-swap model ID** (e.g. `bonsai`), not an ollama tag.
+- **The model name is the llama-swap model ID** (e.g. `ternary-bonsai-2.5-27b`; prefer the alias `chat`), not an ollama tag.
 - `options.temperature` -> top-level `temperature`.
 - There is **no** equivalent of `options.num_ctx`. Context is fixed per
-  preset at server startup (`bonsai` is 80K).
+  preset at server startup (`chat` is 80K).
 - `think` is not needed. The reasoning part always comes back separately as `reasoning_content`.
 - **Structured-output traps**:
   - `{"type":"json_schema","schema":{...}}` -> returns HTTP 200 but the
