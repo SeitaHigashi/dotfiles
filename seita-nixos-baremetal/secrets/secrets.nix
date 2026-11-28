@@ -12,4 +12,6 @@ in
   "multica-github-app-key.age".publicKeys = [ host ];
   "openviking-root-api-key.age".publicKeys = [ host ];
   "orfree-env.age".publicKeys = [ host ];
+  "couchdb-admin.age".publicKeys = [ host ];
+  "couchdb-livesync.age".publicKeys = [ host ];
 }

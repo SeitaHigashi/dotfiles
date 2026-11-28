@@ -143,6 +143,9 @@ let
     # 9454 gateway API, key auth). Same drain + clear caveat as svc:webui.
     { path = null;       httpsPort = 443;   port = 19119;  service = "hermes";   note = "hermes dashboard as Tailscale Service svc:hermes"; }
     { path = null;       httpsPort = 9454;  port = 18642;  service = "hermes";   note = "hermes gateway API as Tailscale Service svc:hermes"; }
+    # Tailscale Service svc:obsidian: CouchDB for Obsidian LiveSync (modules/couchdb.nix;
+    # auth required). Named after the use, not the backend. Same drain + clear caveat as svc:webui.
+    { path = null;       httpsPort = 443;   port = 5984;   service = "obsidian"; note = "couchdb (Obsidian LiveSync) as Tailscale Service svc:obsidian"; }
   ];
 
   # Plain rows first (routes order), then Service rows (routes order): the unit runs
