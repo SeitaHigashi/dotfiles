@@ -4,7 +4,7 @@
 # orfree shim: OpenRouter :free first, local "chat" alias as fallback.
 #
 #   client -> llama-swap :8888 (model "orfree/auto") -> shim :8795 -> OpenRouter
-#                                                          \-> (on failure) llama-swap :8888, model "chat" (role alias, currently bonsai)
+#                                                          \-> (on failure) llama-swap :8888, model "chat" (role alias, currently ternary-bonsai-2.5-27b)
 #
 # llama-swap has no response-based fallback (spillover picks before the
 # request; peer 429s are passed straight to the client), hence this shim.
@@ -29,7 +29,7 @@
 #
 # orfree/overflow (SEI-279): local while the model behind "chat" is idle,
 # OpenRouter only while it is busy or not loaded. ORFREE_BUSY_MODEL (default
-# "bonsai", in shim.py) must name the real llama-swap model behind "chat":
+# "ternary-bonsai-2.5-27b", in shim.py) must name the real llama-swap model behind "chat":
 # /running lists real names only. Update it if the chat alias moves.
 ##############################################################################
 

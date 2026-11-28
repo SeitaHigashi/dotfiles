@@ -7,9 +7,9 @@ LOCAL_STATE = {"loaded": True, "busy": False}  # what the fake llama-swap report
 def fake(tag, fail):
     class F(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
-        def do_GET(self):  # llama-swap /running + /upstream/bonsai/slots
+        def do_GET(self):  # llama-swap /running + /upstream/ternary-bonsai-2.5-27b/slots
             if self.path == "/running":
-                b = {"running": [{"model": "bonsai", "state": "ready"}] if LOCAL_STATE["loaded"] else []}
+                b = {"running": [{"model": "ternary-bonsai-2.5-27b", "state": "ready"}] if LOCAL_STATE["loaded"] else []}
             else:
                 assert LOCAL_STATE["loaded"], "slots asked while not loaded"
                 b = [{"id": 0, "is_processing": LOCAL_STATE["busy"]}]
@@ -43,9 +43,9 @@ try:
     r, b = call(True); assert r == "openrouter" and b"[DONE]" in b
     # overflow: idle local -> local; busy or not loaded -> OpenRouter
     assert LAST["reason"] == "auto good:free:ok", LAST
-    for loaded, busy, want, why in ((True, False, "local", "overflow bonsai-idle local"),
-                                    (True, True, "openrouter", "overflow bonsai-busy good:free:ok"),
-                                    (False, False, "openrouter", "overflow bonsai-not-loaded good:free:ok")):
+    for loaded, busy, want, why in ((True, False, "local", "overflow ternary-bonsai-2.5-27b-idle local"),
+                                    (True, True, "openrouter", "overflow ternary-bonsai-2.5-27b-busy good:free:ok"),
+                                    (False, False, "openrouter", "overflow ternary-bonsai-2.5-27b-not-loaded good:free:ok")):
         LOCAL_STATE.update(loaded=loaded, busy=busy)
         assert call(False, "orfree/overflow")[0] == want, (loaded, busy, want)
         assert LAST["reason"] == why, LAST

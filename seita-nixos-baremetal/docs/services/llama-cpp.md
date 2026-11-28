@@ -559,8 +559,8 @@ is served locally in every mode. Regex screen, not DLP. Earlier policy was "keep
 on local models".
 
 `orfree/overflow` (SEI-279): local first. OpenRouter only while `ORFREE_BUSY_MODEL` (default
-`bonsai`, the real model behind `chat`) is not `ready` in `/running` or a slot in
-`/upstream/bonsai/slots` is `is_processing` (slots is only queried when loaded, so the check never
+`ternary-bonsai-2.5-27b`, the real model behind `chat`) is not `ready` in `/running` or a slot in
+`/upstream/ternary-bonsai-2.5-27b/slots` is `is_processing` (slots is only queried when loaded, so the check never
 triggers a load). OpenRouter header timeout 120 s on this path (`ORFREE_OVERFLOW_HEADER_TIMEOUT`;
 30 s elsewhere) because callers are non-stream extraction.
 Routing reason: every response carries `X-Route-Reason` (also visible in llama-swap's Capture view)
