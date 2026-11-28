@@ -118,6 +118,7 @@
         ./modules/resource-priority.nix # cross-service CPU / memory priority
         ./modules/automuteus.nix       # AutoMuteUs (Among Us auto-mute Discord bot) via podman
         ./modules/couchdb.nix          # CouchDB (native) for Obsidian Self-hosted LiveSync, svc:obsidian
+        ./modules/livesync-bridge.nix  # headless LiveSync client: CouchDB obsidian DB <-> ~/.obsidian
         ./modules/discord-bot.nix      # Discord Gateway bot -> n8n webhook
         ./modules/orfree-shim.nix      # OpenRouter-free-first + local fallback shim (off until services.orfreeShim.enable)
         ./modules/fukurou.nix          # systemd wiring for fukurou (voice dialogue loop, ~/src/fukurou)

@@ -93,6 +93,7 @@ test suite.
 | `modules/discord-bot.nix` | Discord Gateway bot → n8n webhook | [discord-bot.md](docs/services/discord-bot.md) |
 | `modules/automuteus.nix` | AutoMuteUs (podman ×5), secret via agenix, tailnet-only capture | [automuteus.md](docs/services/automuteus.md) |
 | `modules/couchdb.nix` | CouchDB (native) for Obsidian LiveSync, agenix secrets, svc:obsidian | [couchdb.md](docs/services/couchdb.md) |
+| `modules/livesync-bridge.nix` | headless LiveSync client (Deno, pinned source): CouchDB `obsidian` <-> `~/.obsidian`; off until its `.age` exists | [livesync-bridge.md](docs/services/livesync-bridge.md) |
 | `modules/resource-priority.nix` | CPU / memory priority across services (cgroup v2) | [resource-priority.md](docs/resource-priority.md) |
 
 ## Before you touch things

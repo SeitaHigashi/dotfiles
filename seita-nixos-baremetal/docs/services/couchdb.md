@@ -27,7 +27,7 @@ Data: `/var/lib/couchdb` (on `rpool/var/lib`, replicated to dpool by `modules/re
 
 | User | Role | Database | Used by |
 |---|---|---|---|
-| `admin` | server admin | all | **Obsidian clients** (decided 2026-11-28) |
+| `admin` | server admin | all | **Obsidian clients** (decided 2026-11-28), [livesync-bridge](livesync-bridge.md) |
 | `livesync` | member only | `obsidian` | nobody — dormant fallback |
 
 `couchdb-livesync-setup.service` (oneshot, idempotent) creates `_users`, `_replicator`, the

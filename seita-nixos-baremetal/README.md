@@ -50,6 +50,7 @@ When a `.nix` file changes, the docs it points to are updated in the same commit
 - [Discord bot](docs/services/discord-bot.md) — Gateway → n8n webhook forwarder
 - [AutoMuteUs](docs/services/automuteus.md) — Among Us auto-mute Discord bot
 - [CouchDB](docs/services/couchdb.md) — sync server for Obsidian Self-hosted LiveSync (svc:obsidian)
+- [livesync-bridge](docs/services/livesync-bridge.md) — headless LiveSync client: Vault as plain files in `~/.obsidian`
 - [Minecraft (FTB Evolution)](docs/services/minecraft.md) — podman-hosted modpack server
 
 ## Runbooks

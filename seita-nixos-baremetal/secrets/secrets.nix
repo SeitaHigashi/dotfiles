@@ -14,4 +14,5 @@ in
   "orfree-env.age".publicKeys = [ host ];
   "couchdb-admin.age".publicKeys = [ host ];
   "couchdb-livesync.age".publicKeys = [ host ];
+  "livesync-bridge-config.age".publicKeys = [ host ];
 }
