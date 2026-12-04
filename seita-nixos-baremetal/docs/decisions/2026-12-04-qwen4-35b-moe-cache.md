@@ -44,7 +44,7 @@ without expert awareness kills prompt processing (18.8 tok/s;
   v0.9.0's existing `upstreamHash` exactly.
 - **Model `qwen4-35b`**: `ggml-org/Qwen4-35B-A3B-GGUF` Q4_K_M (smaller experts mean more of them
   per MiB of cache), on the 3060 Ti only (`CUDA_VISIBLE_DEVICES=1`), `-ngl all -cmoe
-  --moe-cache-mib 3072 --moe-cache-cpu-share 0 -t 4 -c 32768 -np 1 -fa on`, `ttl: 1800`.
+  --moe-cache-mib 3072 --moe-cache-cpu-share 0 -t 4 -c 122880 -ctk q8_0 -ctv q8_0 -np 1 -fa on` (context measured, see below), `ttl: 1800`.
   - Default mmap load mode, not `-lm mlock`: pinning would make uploads faster but locks up to ~34 GiB of
     this host's 46 GiB (ARC takes 16 GiB; `llama-cpp.service` has `MemoryHigh=40G`).
   - **No load-time prefetch (patched)**: v1.1.1 hard-codes `init_mappings(true, …)`
@@ -74,15 +74,40 @@ without expert awareness kills prompt processing (18.8 tok/s;
 - ~~GGUF filename and size~~: checked 2026-12-04 — `Qwen4-35B-A3B-Q4_K_M.gguf`, single file,
   36,007,915,136 bytes (33.5 GiB), not ~20 GB as first assumed. The v1.1.1 source hash was
   re-checked with `nix-prefetch-url --unpack` and matches.
-- That `llamaCppLatest` builds with nixpkgs-unstable's `llama-cpp` recipe (the full flake could
+- ~~That `llamaCppLatest` builds with nixpkgs-unstable's `llama-cpp` recipe (the full flake could
   not be evaluated in the session: flake inputs were not downloadable; `nix-instantiate --parse`
-  and a YAML parse of the generated llama-swap config passed).
-- VRAM at `-c 32768` with a 3072 MiB cache, KV/SSM state size, decode/prefill speed, hit rate.
-  The values are starting guesses: replace them with `moe-cache-tune.py`'s recommendation and a
-  measured context ceiling.
+  and a YAML parse of the generated llama-swap config passed).~~ Builds since 2026-12-04 (needed
+  `cuda_nvml_dev` and the prefetch patch).
+- `--moe-cache-mib` / `--moe-cache-cpu-share` and the hit rate: still starting guesses; replace them
+  with `moe-cache-tune.py`'s recommendation (a smaller cache would free VRAM for context).
 - Vision (mmproj) is not configured.
 
 ## Rollback
 
 Remove `llamaCppLatest`, the `serverLatest` macro, `qwen4Model`, the `qwen4-35b` model, its
 `evict_costs` entry and the `qwen4` set. The GGUF can stay in `/var/lib/llm-models`.
+
+## Context ceiling (measured 2026-12-04)
+
+Standalone `llama-server` (same binary and arguments as the llama-swap entry, `CUDA_VISIBLE_DEVICES=1`
+with `CUDA_DEVICE_ORDER=PCI_BUS_ID`, device confirmed as the 3060 Ti), `--moe-cache-mib 3072`.
+The model is hybrid (10 of 40 layers full attention, 2 KV heads; trained context 1,048,576), so the
+KV cache is small and the expert cache is what competes for VRAM: it is allocated last and its
+`cudaMalloc` fails first when `-c` is too large.
+
+| KV | `-c` | Load | First prefill | VRAM |
+|---|---|---|---|---|
+| f16 | 32768 | OK | OK | 6713 MiB loaded, 6761 MiB after use |
+| f16 | 65536 | OK | not run | 7521 MiB loaded |
+| f16 | 73728 | OK | not run | 7725 MiB loaded |
+| f16 | 81920 | **fails** (MoE cache alloc) | – | – |
+| q8_0 | 98304 | OK | OK (2K prompt) | 7287 MiB peak |
+| q8_0 | 122880 | OK | **OK, 117,976-token prompt**: 515 tok/s prefill, needle found | **7747-7771 MiB peak** |
+| q8_0 | 131072 | OK (7831 MiB) | **crashes**: `cublasCreate` resource allocation failed | – |
+| q8_0 | 147456 | **fails** (MoE cache alloc) | – | – |
+
+A load-time success is not a ceiling: 131072 loads and then dies when cuBLAS creates its handle on
+the first prefill. **Default set to `-c 122880` with q8_0 K/V** (~420 MiB headroom on the card).
+Decode on short prompts after warm-up: 14-30 tok/s (noisy, short outputs); the first request after a
+load is several times slower while experts are paged in from disk. Raw data:
+`~/share/out/nixos-baremetal/20261204-204617-qwen4-ctx/`.

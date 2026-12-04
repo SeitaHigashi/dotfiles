@@ -45,7 +45,7 @@ possible because llama-swap runs each model as a separate process
 | `bonsai-image` (instead of bonsai or qwen-image, never alongside) | 6833 MiB torch peak, **7812 MiB** `nvidia-smi` peak at 1024² (of 8192); up to 2560x1440 with VAE tiling: 7748 MiB, 4K OOMs | measured 2026-10-10 / 2026-10-12 ([details](services/llama-cpp.md#calling-bonsai-image)) |
 | `z-image-turbo` / `realvisxl` (instead of bonsai or the other image models, never alongside) | **not measured**: both ran at 1024² with `--offload-to-cpu` on the 3060 Ti (weights 6.2 / 6.6 GB staged from RAM) | sd-cli run 2026-10-30 ([details](services/llama-cpp.md#calling-z-image-turbo--realvisxl)) |
 | `minimax-h3` (instead of bonsai, never alongside) | 7322 MiB peak at 864x480x56 frames (sd-cli; RSS 29.2 GB) | measured 2026-09-28 ([details](services/llama-cpp.md#calling-minimax-h3)) |
-| `qwen4-35b` (instead of bonsai, never alongside) | **not measured**: non-expert weights + KV/state (`-c 32768`) + MoE expert cache `--moe-cache-mib 3072`; routed experts (GGUF 33.5 GiB, Q4_K_M) stay in host RAM | configured 2026-12-04 ([decision](decisions/2026-12-04-qwen4-35b-moe-cache.md)) |
+| `qwen4-35b` (instead of bonsai, never alongside) | **7747-7771 MiB peak** at `-c 122880`, q8_0 KV, `--moe-cache-mib 3072` (118K-token prompt OK); 131072 crashes at cuBLAS init, f16 KV ceiling 73728; routed experts (GGUF 33.5 GiB, Q4_K_M) stay in host RAM | configured 2026-12-04 ([decision](decisions/2026-12-04-qwen4-35b-moe-cache.md)) |
 
 fukurou-server (478 MiB) was on this card as of 2026-09-21, but was moved to
 the 1660 SUPER on 2026-09-22 via `GGML_VK_VISIBLE_DEVICES`

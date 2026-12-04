@@ -1424,9 +1424,10 @@ let
       #                       still uploads what it uses)
       #   per-layer embeddings (~20B params) are read lazily from disk
       #                       (--lazy-mode auto, the default, for tensors > 4 GiB)
-      # ** NOT MEASURED ** -c, --moe-cache-mib and --moe-cache-cpu-share are
-      # starting guesses: run scripts/moe-cache-tune.py and measure VRAM before
-      # relying on them (docs/decisions/2026-12-04-qwen4-35b-moe-cache.md).
+      # -c 122880 with q8_0 KV is the measured ceiling (2026-12-04: 118K-token prompt
+      # OK, peak 7747 MiB). 131072 loads but cuBLAS init OOMs on the first prefill;
+      # f16 KV tops out at 73728. Do not raise it. --moe-cache-mib / -cpu-share are
+      # still untuned (docs/decisions/2026-12-04-qwen4-35b-moe-cache.md).
       # Default mmap load mode on purpose: -lm mlock would pin up to ~34 GiB of RAM (Q4_K_M file is 36.0 GB).
       # No MTP draft: depth >= 2 crashes on CUDA with this model (llama.cpp #33673).
       # Same card as bonsai: own matrix set, evicts bonsai and vice versa.
@@ -1446,7 +1447,9 @@ let
           --moe-cache-mib 3072
           --moe-cache-cpu-share 0
           -t 4
-          -c 32768
+          -c 122880
+          --cache-type-k q8_0
+          --cache-type-v q8_0
 
     # Remote peer, not a local model (no matrix entry): "orfree/auto" goes to
     # modules/orfree-shim.nix (OpenRouter :free first, local "chat" fallback).
