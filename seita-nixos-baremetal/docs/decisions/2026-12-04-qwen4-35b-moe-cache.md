@@ -114,3 +114,17 @@ the first prefill. **Default set to `-c 122880` with q8_0 K/V** (~420 MiB headro
 Decode on short prompts after warm-up: 14-30 tok/s (noisy, short outputs); the first request after a
 load is several times slower while experts are paged in from disk. Raw data:
 `~/share/out/nixos-baremetal/20261204-204617-qwen4-ctx/`.
+
+## Sampling defaults (2026-12-05)
+
+Server-side defaults follow the model card's thinking-mode preset
+([unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), Best Practices;
+the ggml-org card lists none): `--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0
+--repeat-penalty 1.0`. Thinking (`reasoning_effort` high) is the default, so this matches most callers.
+`--min-p 0.0` matters: llama.cpp's own default is 0.05.
+
+llama-server cannot switch presets per thinking mode. Callers sending `reasoning_effort: "none"`
+(OpenViking) should also send the non-thinking preset per request: temperature 0.7, top_p 0.80,
+top_k 20, min_p 0.0, presence_penalty 1.5. Raise `presence_penalty` (0-2) only against endless
+repetition; the card warns it can cause language mixing. Previous entry had no sampler flags
+(llama.cpp defaults: temp 0.8, top_p 0.95, top_k 40, min_p 0.05).

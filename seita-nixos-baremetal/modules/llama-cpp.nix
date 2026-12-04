@@ -1455,6 +1455,15 @@ let
           -c 122880
           --cache-type-k q8_0
           --cache-type-v q8_0
+          --temp 1.0
+          --top-p 0.95
+          --top-k 20
+          --min-p 0.0
+          --presence-penalty 0.0
+          --repeat-penalty 1.0
+      # Sampler defaults = model card's thinking-mode preset (thinking is the default).
+      # Non-thinking callers should send temperature 0.7, top_p 0.8, presence_penalty 1.5
+      # per request (docs/decisions/2026-12-04-qwen4-35b-moe-cache.md).
 
     # Remote peer, not a local model (no matrix entry): "orfree/auto" goes to
     # modules/orfree-shim.nix (OpenRouter :free first, local "chat" fallback).
