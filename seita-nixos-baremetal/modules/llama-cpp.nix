@@ -1461,6 +1461,10 @@ let
           --min-p 0.0
           --presence-penalty 0.0
           --repeat-penalty 1.0
+          --reasoning-effort xhigh
+      # Default effort xhigh (template default: high; revert by deleting the flag).
+      # Per-request reasoning_effort overrides it; enable_thinking=false alone now
+      # 500s (template conflict) -- send reasoning_effort "none"/"off" instead.
       # Sampler defaults = model card's thinking-mode preset (thinking is the default).
       # Non-thinking callers should send temperature 0.7, top_p 0.8, presence_penalty 1.5
       # per request (docs/decisions/2026-12-04-qwen4-35b-moe-cache.md).

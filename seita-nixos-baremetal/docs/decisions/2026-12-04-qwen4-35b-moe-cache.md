@@ -128,3 +128,13 @@ llama-server cannot switch presets per thinking mode. Callers sending `reasoning
 top_k 20, min_p 0.0, presence_penalty 1.5. Raise `presence_penalty` (0-2) only against endless
 repetition; the card warns it can cause language mixing. Previous entry had no sampler flags
 (llama.cpp defaults: temp 0.8, top_p 0.95, top_k 40, min_p 0.05).
+
+## Default reasoning effort xhigh (2026-12-05)
+
+`--reasoning-effort xhigh` makes xhigh the default (the template's own default is `high`; levels
+are xhigh / high / low / off). Measured with `/apply-template` on llama-server v1.1.1 using the
+qwen4 template: no field → xhigh; `reasoning_effort: "none"` → off; `"high"` → high, so a
+per-request value wins. But `chat_template_kwargs: {"enable_thinking": false}` without
+`reasoning_effort` now returns HTTP 500 (template raises "Conflicting thinking settings:
+enable_thinking=false with reasoning_effort=xhigh"); such callers must send `reasoning_effort`
+`"none"`/`"off"`. xhigh thinking length and latency are not measured yet. Revert: delete the flag.
