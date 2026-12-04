@@ -47,6 +47,12 @@ without expert awareness kills prompt processing (18.8 tok/s;
   --moe-cache-mib 3072 --moe-cache-cpu-share 0 -t 4 -c 32768 -np 1 -fa on`, `ttl: 1800`.
   - Default mmap load mode, not `-lm mlock`: pinning would make uploads faster but locks up to ~34 GiB of
     this host's 46 GiB (ARC takes 16 GiB; `llama-cpp.service` has `MemoryHigh=40G`).
+  - **No load-time prefetch (patched)**: v1.1.1 hard-codes `init_mappings(true, …)`
+    (`src/llama-model.cpp:2006`), which `madvise(WILLNEED)`s every non-lazy range, experts included,
+    so the whole GGUF lands in page cache at load; there is no CLI flag for it, and `--lazy-mode on`
+    only covers tensors the model marks lazy (PLE), not experts. `llamaCppLatest` patches it to
+    `false`, so only experts that are actually routed to are read from disk (demand paging). Cost:
+    the first use of each expert is a disk read. Revert: drop the `postPatch` in `llamaCppLatest`.
   - No MTP / draft: depth ≥ 2 hits a CUDA illegal memory access on this model (llama.cpp #33673,
     open as of 2026-12-04).
 - **Matrix**: new set `qwen4 = qwen4-35b & embedding & (laya | jeff | lfm3-audio | d1-2b)`; it

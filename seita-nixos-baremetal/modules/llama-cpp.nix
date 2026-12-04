@@ -724,7 +724,19 @@ let
           hash = latestHash;
         };
         patches = [ ];
+        # Demand-page the mmap'd experts: upstream always calls init_mappings with
+        # prefetch=true, which madvise(WILLNEED)s every non-lazy range at load and
+        # pulls the whole ~33 GiB GGUF into page cache (no CLI flag to turn it off).
+        # With prefetch off only the experts actually routed to are read from disk.
+        # Revert: delete this postPatch (2026-12-04, qwen4 decision record).
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/llama-model.cpp \
+            --replace-fail 'ml.init_mappings(true, use_mlock' 'ml.init_mappings(false, use_mlock'
+        '';
         doCheck = false;
+        # v1.1.1's ggml-cuda.cu includes <nvml.h> unconditionally (NVML itself is
+        # dlopen'd at runtime), and nixpkgs' recipe does not provide the header.
+        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.unstable.cudaPackages.cuda_nvml_dev ];
         # No WebUI: drop the npm hook, preConfigure and npmDeps (as llamaCppSensenova).
         nativeBuildInputs = builtins.filter
           (p: (p.pname or "") != "npm-config-hook" && !(lib.hasInfix "npm-config-hook" (p.name or "")))

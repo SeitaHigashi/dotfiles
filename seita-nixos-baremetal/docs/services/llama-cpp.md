@@ -600,6 +600,9 @@ Background and the full list of what is not verified:
   `--moe-cache-mib` keeps the hottest ones on the 3060 Ti and uploads only misses (decode only;
   prefill uploads what it uses). The ~20B per-layer embeddings are read lazily from disk
   (`--lazy-mode auto`, default). Q4_K_M GGUF: 36,007,915,136 bytes (33.5 GiB, single file; checked 2026-12-04).
+  Load-time prefetch is patched off in `llamaCppLatest`, so host RAM holds only the experts that
+  have been routed to (demand paging; first use of an expert is a disk read). Still unmeasured:
+  resident size, cgroup memory and ARC double-caching (ARC + page cache) under real load.
 - **Download** (Q4_K_M, single file, name checked against the repo file list 2026-12-04):
 
   ```sh
