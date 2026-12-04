@@ -27,7 +27,7 @@ HDR_TIMEOUT = float(E("ORFREE_HEADER_TIMEOUT", "30"))
 # overflow callers (OpenViking extraction) are non-stream with ~1-6K output tokens.
 OVERFLOW_HDR_TIMEOUT = float(E("ORFREE_OVERFLOW_HEADER_TIMEOUT", "120"))
 # Real llama-swap model behind LOCAL_MODEL ("chat" alias); /running lists real names only.
-BUSY_MODEL = E("ORFREE_BUSY_MODEL", "ternary-bonsai-2.5-27b")
+BUSY_MODEL = E("ORFREE_BUSY_MODEL", "qwen4-35b")  # real model behind "chat" (was ternary-bonsai-2.5-27b)
 # ponytail: regex screen, not a DLP; catches common key/token shapes only.
 SECRET_RE = re.compile(
     r"sk-or-v1-[0-9A-Za-z]{20,}|\bsk-(?:ant-|proj-)?[0-9A-Za-z_-]{20,}"
@@ -195,7 +195,7 @@ class H(BaseHTTPRequestHandler):
         # Local fallback.
         body = json.dumps({**req, "model": LOCAL_MODEL}).encode()
         try:
-            # No timeout: llama-swap queues behind cold loads / busy ternary-bonsai-2.5-27b (observed
+            # No timeout: llama-swap queues behind cold loads / busy chat model (observed
             # 2-7 min on 2026-11-15; a 300 s cap 502ed). The caller owns the deadline.
             c, r = open_upstream(LOCAL, "/v1/chat/completions", body, hd, None)
         except (OSError, http.client.HTTPException) as e:

@@ -37,7 +37,7 @@ GPU/VRAM allocation and measurements are collected in
 
 | ID (aliases) | contents | GPU | use |
 |---|---|---|---|
-| `ternary-bonsai-2.5-27b` (`chat`) | Ternary-Bonsai-2.5-27B PTQ1_0, 80K ctx, KV q4_0 | 3060 Ti | general generation (n8n, OpenViking's VLM) |
+| `ternary-bonsai-2.5-27b` | Ternary-Bonsai-2.5-27B PTQ1_0, 80K ctx, KV q4_0 | 3060 Ti | previous `chat` model (until 2026-12-04); kept for fallback |
 | `ternary-bonsai-2.5-27b-vision` (`vision`) | same weights + mmproj (+600 MB), 8K ctx, KV q8_0 | 3060 Ti | image input |
 | `ternary-bonsai-2-27b` | Ternary-Bonsai-2-27B PTQ1_0, 80K ctx, KV q4_0 (previous generation, no alias) | 3060 Ti | fallback; ids follow real model names, callers use the aliases (SEI-313) |
 | `ternary-bonsai-2-27b-vision` | same weights + mmproj (+600 MB), 8K ctx, KV q8_0 (previous generation, no alias) | 3060 Ti | fallback |
@@ -54,7 +54,7 @@ GPU/VRAM allocation and measurements are collected in
 | `moss-image` | MOSS-Image-SFT_clear (`sd-server`), self-converted DiT Q4_K + Qwen3.5-9B Q4_K_M + flux2 VAE (+ `tokenizer.json`) | 3060 Ti | anime image generation from natural-language prompts (30 steps, cfg 3.5); alternative in the `image` set |
 | `minimax-h3` | MiniMax-H3 (`sd-server`), pruned FL2VA DiT Q4_K_M + Qwen3-VL-32B Q2_K_M + video VAE fp16 + audio VAE fp32 | 3060 Ti | video + stereo audio generation |
 | `sensenova-loop-9b` | SenseNova-Loop-9B Q4_K_M (5.5 GiB, text only, 16K ctx, **SenseTime fork** llama-server via macro `serverSensenova`) | 3060 Ti | general generation / reasoning; evicts bonsai (own `sensenova` matrix set, evict cost 10) |
-| `qwen4-35b` | Qwen4-35B-A3B Q4_K_M (MoE, ~3-3.8B active; **upstream** llama-server v1.1.1 via macro `serverLatest`), experts in host RAM (`-cmoe`) + GPU expert cache `--moe-cache-mib 3072`, 120K ctx (q8_0 KV, measured ceiling 7.7 GiB) | 3060 Ti | general generation; evicts bonsai (own `qwen4` matrix set, evict cost 40) ([decision](../decisions/2026-12-04-qwen4-35b-moe-cache.md)) |
+| `qwen4-35b` (`chat`) | Qwen4-35B-A3B Q4_K_M (MoE, ~3-3.8B active; **upstream** llama-server v1.1.1 via macro `serverLatest`), experts in host RAM (`-cmoe`) + GPU expert cache `--moe-cache-mib 3072`, 120K ctx (q8_0 KV, measured ceiling 7.7 GiB) | 3060 Ti | general generation; evicts bonsai (own `qwen4` matrix set, evict cost 40) ([decision](../decisions/2026-12-04-qwen4-35b-moe-cache.md)) |
 
 **Aliases** (`aliases:` in the llama-swap config) are role names for callers: they work in the
 `"model"` field and in `/upstream/<alias>/...` (verified on llama-swap 249, 2026-10-03), resolve to the
@@ -62,7 +62,7 @@ same process as the real ID, and show up in `/v1/models` only under `meta.llamas
 The matrix and `evict_costs` use the **real ID**. IDs and aliases must not contain `/`
 (`/upstream/a/b/` is a 404). `laya`, `jeff-qwen3.5-0.8b`, `lfm3-audio` and `d1-2b` are alternatives (`|`) in every matrix
 set: they do not fit the 1660 SUPER together.
-`image` is the role name for `bonsai-image` (like `chat` for `ternary-bonsai-2.5-27b`); `qwen-image` has no alias,
+`image` is the role name for `bonsai-image` (like `chat` for `qwen4-35b`); `qwen-image` has no alias,
 so `"model": "image"` always means bonsai-image. The matrix set that is also called `image`
 is a separate namespace and does not conflict (loaded and listed by llama-swap 249, 2026-10-10).
 `image-photo` (`z-image-turbo`) and `image-sdxl` (`realvisxl`) follow the same pattern (added 2026-10-30);
@@ -150,10 +150,10 @@ vs Illustrious XL.
 Things the migration work and n8n side nailed down by measurement when
 moving from the Ollama format to the OpenAI format:
 
-- **The model name is the llama-swap model ID** (e.g. `ternary-bonsai-2.5-27b`; prefer the alias `chat`), not an ollama tag.
+- **The model name is the llama-swap model ID** (e.g. `qwen4-35b`; prefer the alias `chat`), not an ollama tag.
 - `options.temperature` -> top-level `temperature`.
 - There is **no** equivalent of `options.num_ctx`. Context is fixed per
-  preset at server startup (`chat` is 80K).
+  preset at server startup (`chat` is 120K).
 - `think` is not needed. The reasoning part always comes back separately as `reasoning_content`.
 - **Structured-output traps**:
   - `{"type":"json_schema","schema":{...}}` -> returns HTTP 200 but the
@@ -560,7 +560,7 @@ is served locally in every mode. Regex screen, not DLP. Earlier policy was "keep
 on local models".
 
 `orfree/overflow` (SEI-279): local first. OpenRouter only while `ORFREE_BUSY_MODEL` (default
-`ternary-bonsai-2.5-27b`, the real model behind `chat`) is not `ready` in `/running` or a slot in
+`qwen4-35b`, the real model behind `chat`) is not `ready` in `/running` or a slot in
 `/upstream/ternary-bonsai-2.5-27b/slots` is `is_processing` (slots is only queried when loaded, so the check never
 triggers a load). OpenRouter header timeout 120 s on this path (`ORFREE_OVERFLOW_HEADER_TIMEOUT`;
 30 s elsewhere) because callers are non-stream extraction.
@@ -624,6 +624,9 @@ Background and the full list of what is not verified:
   Put the recommended `--moe-cache-mib` / `--moe-cache-cpu-share` into `modules/llama-cpp.nix`,
   then measure VRAM (`nvidia-smi`) and raise or lower `-c` from that measurement; record the
   numbers here and in [gpu-vram-budget.md](../gpu-vram-budget.md).
-- **Calling**: `"model": "qwen4-35b"` (no alias). It evicts `bonsai`, which OpenViking uses
-  constantly, so expect the two to swap back and forth while both are being called.
+- **Calling**: alias `chat` since 2026-12-04 (was `ternary-bonsai-2.5-27b`); no ttl, stays resident.
+  It is a thinking model: send `reasoning_effort: "none"` (or `chat_template_kwargs.enable_thinking=false`)
+  for direct answers, or give `max_tokens` room for the reasoning (256 tokens returned empty `content`).
+  Requests for `vision` (bonsai 2.5 + mmproj, same 3060 Ti) evict it, and the next `chat` request
+  reloads it (first request after a load is several times slower while experts page in).
 - **Known issue**: no MTP draft (llama.cpp #33673, depth ≥ 2 crashes on CUDA).

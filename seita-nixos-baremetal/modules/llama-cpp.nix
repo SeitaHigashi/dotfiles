@@ -962,10 +962,12 @@ let
           --top-k 20
 
       # Ternary Bonsai 2.5 / PTQ1_0 (SEI-312 trial, SEI-313 rollout). Same launch
-      # parameters as the Bonsai 2 entries above; alias "chat" is the role name.
+      # parameters as the Bonsai 2 entries above. Alias "chat" moved to qwen4-35b
+      # on 2026-12-04; to move it back, restore the line below and drop it there
+      # (also ORFREE_BUSY_MODEL in modules/orfree-shim/shim.py).
       "ternary-bonsai-2.5-27b":
         name: "Ternary Bonsai 2.5 27B (80K)"
-        aliases: ["chat"]
+        # aliases: ["chat"]
         env:
           - "CUDA_VISIBLE_DEVICES=1"
         cmd: |
@@ -1431,9 +1433,12 @@ let
       # Default mmap load mode on purpose: -lm mlock would pin up to ~34 GiB of RAM (Q4_K_M file is 36.0 GB).
       # No MTP draft: depth >= 2 crashes on CUDA with this model (llama.cpp #33673).
       # Same card as bonsai: own matrix set, evicts bonsai and vice versa.
+      # Alias "chat" (role name) since 2026-12-04, so no ttl: stays resident like the
+      # previous chat model (was ttl: 1800). Callers that want no thinking send
+      # reasoning_effort "none" (honored by this template; OpenViking does).
       "qwen4-35b":
-        name: "Qwen4 35B-A3B (MoE cache)"
-        ttl: 1800
+        name: "Qwen4 35B-A3B (MoE cache, 120K)"
+        aliases: ["chat"]
         env:
           - "CUDA_VISIBLE_DEVICES=1"
         cmd: |
@@ -1500,9 +1505,9 @@ let
               moss-image: 10
               minimax-h3: 10
               sensenova-loop-9b: 10
-              # Cold load reads up to 36 GB from rpool and the expert cache starts
-              # empty, so keep it over the image models; still below bonsai.
-              qwen4-35b: 40
+              # The "chat" model since 2026-12-04: as expensive to evict as bonsai
+              # (cold load pages experts in from rpool, expert cache starts empty).
+              qwen4-35b: 50
             sets:
               # laya and jeff are alternatives ("|"): both would not fit the 1660 SUPER.
               generation: "(ternary-bonsai-2-27b | ternary-bonsai-2-27b-vision | ternary-bonsai-2.5-27b | ternary-bonsai-2.5-27b-vision) & embedding & (laya | jeff-qwen3.5-0.8b | lfm3-audio | d1-2b)"

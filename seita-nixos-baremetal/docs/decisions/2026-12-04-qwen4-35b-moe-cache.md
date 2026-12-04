@@ -58,7 +58,10 @@ without expert awareness kills prompt processing (18.8 tok/s;
 - **Matrix**: new set `qwen4 = qwen4-35b & embedding & (laya | jeff | lfm3-audio | d1-2b)`; it
   shares the 3060 Ti with `bonsai`, so it evicts `bonsai` and vice versa. `evict_costs` 40 (cold
   load reads up to 36 GB and the expert cache starts empty), still below `bonsai`'s 50.
-- No alias: `chat` stays `bonsai`. Callers must ask for `"model": "qwen4-35b"`.
+- ~~No alias: `chat` stays `bonsai`.~~ **Update 2026-12-04**: after the context measurement, `chat`
+  moved to `qwen4-35b` (no ttl, `evict_costs` 50; orfree shim `ORFREE_BUSY_MODEL` follows).
+  `reasoning_effort: "none"` turns thinking off (checked), which OpenViking already sends. Revert:
+  move `aliases: ["chat"]` back to `ternary-bonsai-2.5-27b` and the shim default with it.
 
 ## Expected limits (to check when measuring)
 
