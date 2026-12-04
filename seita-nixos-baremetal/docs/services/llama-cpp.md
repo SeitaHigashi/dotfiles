@@ -54,6 +54,7 @@ GPU/VRAM allocation and measurements are collected in
 | `moss-image` | MOSS-Image-SFT_clear (`sd-server`), self-converted DiT Q4_K + Qwen3.5-9B Q4_K_M + flux2 VAE (+ `tokenizer.json`) | 3060 Ti | anime image generation from natural-language prompts (30 steps, cfg 3.5); alternative in the `image` set |
 | `minimax-h3` | MiniMax-H3 (`sd-server`), pruned FL2VA DiT Q4_K_M + Qwen3-VL-32B Q2_K_M + video VAE fp16 + audio VAE fp32 | 3060 Ti | video + stereo audio generation |
 | `sensenova-loop-9b` | SenseNova-Loop-9B Q4_K_M (5.5 GiB, text only, 16K ctx, **SenseTime fork** llama-server via macro `serverSensenova`) | 3060 Ti | general generation / reasoning; evicts bonsai (own `sensenova` matrix set, evict cost 10) |
+| `qwen4-35b` | Qwen4-35B-A3B Q4_K_M (MoE, ~3-3.8B active; **upstream** llama-server v1.1.1 via macro `serverLatest`), experts in host RAM (`-cmoe`) + GPU expert cache `--moe-cache-mib 3072`, 32K ctx — **not measured** | 3060 Ti | general generation; evicts bonsai (own `qwen4` matrix set, evict cost 40) ([decision](../decisions/2026-12-04-qwen4-35b-moe-cache.md)) |
 
 **Aliases** (`aliases:` in the llama-swap config) are role names for callers: they work in the
 `"model"` field and in `/upstream/<alias>/...` (verified on llama-swap 249, 2026-10-03), resolve to the
@@ -67,7 +68,7 @@ is a separate namespace and does not conflict (loaded and listed by llama-swap 2
 `image-photo` (`z-image-turbo`) and `image-sdxl` (`realvisxl`) follow the same pattern (added 2026-10-30);
 `image-edit` (`flux2-klein`) too (added 2026-10-31).
 
-The four `ternary-bonsai-*` entries, `qwen-image`, `bonsai-image`, `z-image-turbo`, `realvisxl`, `flux2-klein`, `minimax-h3` and `sensenova-loop-9b` occupy
+The four `ternary-bonsai-*` entries, `qwen-image`, `bonsai-image`, `z-image-turbo`, `realvisxl`, `flux2-klein`, `minimax-h3`, `sensenova-loop-9b` and `qwen4-35b` occupy
 the same 3060 Ti so none of them coexist (the matrix swaps between them). The five image models
 are alternatives (`|`) in the `image` set. Every other combination can be
 loaded at the same time.
@@ -587,3 +588,39 @@ Self-check: `python3 modules/orfree-shim/test_shim.py`.
 - **Matrix**: GPU 1 (3060 Ti) like bonsai, so it evicts bonsai and vice versa. Set `sensenova`
   = `sensenova-loop-9b & embedding & (laya | jeff | lfm3-audio | d1-2b)`; evict cost 10.
 - Rollback: remove the backend, macro, model, `evict_costs` entry and set; the GGUF can stay.
+
+## Qwen4-35B-A3B and the MoE expert cache (2026-12-04)
+
+Background and the full list of what is not verified:
+[decision record](../decisions/2026-12-04-qwen4-35b-moe-cache.md).
+
+- **Backend `llamaCppLatest`** (macro `serverLatest`): upstream ggml-org/llama.cpp **v1.1.1**,
+  built like `llamaCppSensenova` (no WebUI). Needed for arch `qwen4exp` and `--moe-cache-mib`.
+- **Only the used experts take VRAM**: `-cmoe` keeps every routed expert in host RAM (mmap'd),
+  `--moe-cache-mib` keeps the hottest ones on the 3060 Ti and uploads only misses (decode only;
+  prefill uploads what it uses). The ~20B per-layer embeddings are read lazily from disk
+  (`--lazy-mode auto`, default). Q4_K_M GGUF: 36,007,915,136 bytes (33.5 GiB, single file; checked 2026-12-04).
+- **Download** (Q4_K_M, single file, name checked against the repo file list 2026-12-04):
+
+  ```sh
+  mkdir -p /var/lib/llm-models/Qwen4-35B-A3B-GGUF && cd /var/lib/llm-models/Qwen4-35B-A3B-GGUF
+  curl -fL -C - --retry 5 -o Qwen4-35B-A3B-Q4_K_M.gguf \
+    "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-Q4_K_M.gguf?download=true"
+  ```
+
+- **Tuning** (needs the 3060 Ti free, so `bonsai` must be unloaded through the idle-gated
+  procedure in CLAUDE.md, not a blind unload). `moe-cache-tune.py` is in the llama.cpp v1.1.1
+  source tree (`scripts/`); pass the same arguments as the llama-swap entry:
+
+  ```sh
+  CUDA_VISIBLE_DEVICES=1 python3 scripts/moe-cache-tune.py -- \
+    <llamaCppLatest>/bin/llama-server -m /var/lib/llm-models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M.gguf \
+    --jinja -np 1 -ngl all -fa on -cmoe -t 4 -c 32768
+  ```
+
+  Put the recommended `--moe-cache-mib` / `--moe-cache-cpu-share` into `modules/llama-cpp.nix`,
+  then measure VRAM (`nvidia-smi`) and raise or lower `-c` from that measurement; record the
+  numbers here and in [gpu-vram-budget.md](../gpu-vram-budget.md).
+- **Calling**: `"model": "qwen4-35b"` (no alias). It evicts `bonsai`, which OpenViking uses
+  constantly, so expect the two to swap back and forth while both are being called.
+- **Known issue**: no MTP draft (llama.cpp #33673, depth ≥ 2 crashes on CUDA).
