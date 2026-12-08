@@ -126,6 +126,7 @@
         ./modules/orfree-shim.nix      # OpenRouter-free-first + local fallback shim (off until services.orfreeShim.enable)
         ./modules/fukurou.nix          # systemd wiring for fukurou (voice dialogue loop, ~/src/fukurou)
         ./modules/orca-server.nix      # Orca headless server (orca-ide serve), tailnet-only on 6768
+        ./modules/qs-dev.nix           # qsdev wrapper + tailnet VNC for the Hyprland/Quickshell dev VM (~/src/qs-dev)
         ./modules/health.nix           # seita-health web UI / ingest endpoint (flake input ~/src/seita-health, Serve 9452)
         ./modules/couple2.nix          # couple2 chat PoC + ntfy (flake input ~/src/poc-couple2, svc:couple2, svc:ntfy)
         home-manager.nixosModules.home-manager
