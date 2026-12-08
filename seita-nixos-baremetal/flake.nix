@@ -42,6 +42,9 @@
     # seita-health app (~/src/seita-health, own crane flake); used by modules/health.nix.
     # git+file: only sees committed files; update with `nix flake update seita-health`.
     seita-health.url = "git+file:///home/seita/src/seita-health";
+    # poc-couple2 (~/src/poc-couple2): room-agent rewrite of poc-couple; used by modules/couple2.nix.
+    # git+file: only sees committed files; update with `nix flake update poc-couple2`.
+    poc-couple2.url = "git+file:///home/seita/src/poc-couple2";
     nix-lazy-nvim.url = "github:SeitaHigashi/nix-lazy-nvim";
     # Plugins not in nixpkgs (git only); flake = false: plain source trees pinned by flake.lock.
     nvim-smoothcursor = { url = "github:gen740/SmoothCursor.nvim"; flake = false; };
@@ -124,6 +127,7 @@
         ./modules/fukurou.nix          # systemd wiring for fukurou (voice dialogue loop, ~/src/fukurou)
         ./modules/orca-server.nix      # Orca headless server (orca-ide serve), tailnet-only on 6768
         ./modules/health.nix           # seita-health web UI / ingest endpoint (flake input ~/src/seita-health, Serve 9452)
+        ./modules/couple2.nix          # couple2 chat PoC + ntfy (flake input ~/src/poc-couple2, svc:couple2, svc:ntfy)
         home-manager.nixosModules.home-manager
         {
           home-manager.useGlobalPkgs = true;
