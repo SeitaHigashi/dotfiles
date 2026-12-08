@@ -18,7 +18,7 @@ let
     # Localhost-only VM whose host key changes on every disk reset: skip known_hosts.
     SSH_OPTS=(-p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
     ssh_() { ${pkgs.openssh}/bin/ssh "''${SSH_OPTS[@]}" dev@127.0.0.1 "$@"; }
-    ENV='export XDG_RUNTIME_DIR=/run/user/$(id -u); export HYPRLAND_INSTANCE_SIGNATURE=$(ls $XDG_RUNTIME_DIR/hypr | head -1); export WAYLAND_DISPLAY=wayland-1;'
+    ENV='export XDG_RUNTIME_DIR=/run/user/$(id -u); export HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1); export WAYLAND_DISPLAY=wayland-1;'  # ls -t: newest instance; a logout leaves the dead one's dir behind
     case "''${1:-}" in
       up)
         mkdir -p ${state}
