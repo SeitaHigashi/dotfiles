@@ -662,6 +662,22 @@
         "type": "github"
       }
     },
+    "irori": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796812225,
+        "narHash": "sha256-wosAmDj9VgLXekyBePcGB8Ie640ciNsCvMzUhdX3Wu0=",
+        "owner": "SeitaHigashi",
+        "repo": "irori",
+        "rev": "9cff4fa1aa20eed29ff42189cd2b11f0506d273a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "irori",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1754028485,
@@ -867,6 +883,7 @@
         "home-manager": "home-manager_2",
         "hyprland": "hyprland",
         "hyprland-plugins": "hyprland-plugins",
+        "irori": "irori",
         "nixpkgs": "nixpkgs_4"
       }
     },

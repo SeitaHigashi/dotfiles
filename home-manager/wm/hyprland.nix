@@ -83,7 +83,7 @@ lib.mkIf osConfig.programs.hyprland.enable {
         "ALT, TAB, alterzorder, top"
         "ALT SHIFT, TAB, cyclenext, prev"
         "ALT SHIFT, TAB, alterzorder, top"
-        # qs-dev Quickshell shell (~/src/qs-dev): clipboard history, screenshot / record
+        # irori Quickshell shell: clipboard history, screenshot / record
         "$mod, V, exec, qs ipc call clipboard toggle"
         ", Print, exec, qs ipc call capture toggle"
       ];
@@ -148,12 +148,12 @@ lib.mkIf osConfig.programs.hyprland.enable {
         "discord --silent"
         "spotify"
         "tailscale systray"
-        # qs-dev shell (replaces DMS); clipboard history is the cliphist user service in seita-mac-nix.nix
+        # irori shell (replaces DMS); clipboard history is the cliphist user service in seita-mac-nix.nix
         "awww-daemon"   # wallpaper picker backend (swww was renamed awww)
         "qs"
       ];
 
-      # Blur behind the qs-dev bar islands (WlrLayershell.namespace "qs-bar" in the QML).
+      # Blur behind the irori bar islands (WlrLayershell.namespace "qs-bar" in the QML).
       layerrule = [
         "match:namespace qs-bar, blur on"
         "match:namespace qs-bar, ignore_alpha 0.1"
@@ -191,11 +191,6 @@ lib.mkIf osConfig.programs.hyprland.enable {
       ];
     };
   };
-
-  # qs-dev shell config, live from the qs-dev checkout (edits apply on `qs` restart, no rebuild).
-  # Needs ~/src/qs-dev on this host; without it qs starts with no config.
-  xdg.configFile."quickshell".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/qs-dev/quickshell";
 
   home.packages = [
     pkgs.brightnessctl # for Hyprland keybinding

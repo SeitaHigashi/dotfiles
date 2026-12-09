@@ -6,7 +6,7 @@
       ../user.nix
       ../commons
       inputs.hyprland.nixosModules.default
-      # DMS replaced by the qs-dev Quickshell shell (2026-12-09). Way back: uncomment these two
+      # DMS replaced by the irori Quickshell shell (2026-12-09). Way back: uncomment these two
       # imports, programs.dms-greeter and programs.dank-material-shell below, drop the tuigreet
       # greetd block, and restore the dms bindr in home-manager/wm/hyprland.nix.
       # inputs.dms.nixosModules.dank-material-shell
@@ -64,10 +64,13 @@
   hardware.graphics.package = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mesa;
   hardware.graphics.package32 = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.pkgsi686Linux.mesa;
 
-  # Runtime tools the qs-dev Quickshell shell (~/src/qs-dev/quickshell) calls; missing ones fail
+  # Runtime tools the irori Quickshell shell calls; missing ones fail
   # silently (no screenshot, empty clipboard history). hyprlock via its module for the PAM service.
   programs.hyprlock.enable = true;
-  # Feeds the shell's clipboard history panel (qs-dev runs this from its hyprland.conf exec-once).
+  # The shell's QML, pinned by the irori flake input: `nix flake update irori` + switch to pull
+  # new commits; `qs` (autostarted in home-manager/wm/hyprland.nix) reads ~/.config/quickshell.
+  home-manager.users.seita.xdg.configFile."quickshell".source = "${inputs.irori}/quickshell";
+  # Feeds the shell's clipboard history panel (irori's dev VM runs this from its hyprland.conf exec-once).
   systemd.user.services.cliphist = {
     description = "Clipboard history (wl-paste -> cliphist)";
     wantedBy = [ "graphical-session.target" ];
@@ -111,14 +114,17 @@
     winetricks # winetricks (all versions)
     wineWowPackages.waylandFull # native wayland support (unstable)
 
-    # qs-dev shell runtime (see programs.hyprlock above); quickshell came from DMS before
+    # irori shell runtime (see programs.hyprlock above); quickshell came from DMS before
     quickshell
     grim slurp wf-recorder     # capture
     cliphist wl-clipboard      # clipboard history
     hyprsunset brightnessctl   # night light, brightness
     awww matugen               # wallpaper picker + colors (swww was renamed awww)
     libsecret libnotify curl   # secret-tool (Notion token), notify-send, calendar sync
+    cava                       # audio visualizer (services/Visualizer.qml)
   ];
+  # irori's ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through qtct.
+  qt = { enable = true; platformTheme = "qt5ct"; };
 
   programs.steam = {
     enable = true;

@@ -21,6 +21,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    # irori: the Quickshell desktop shell (dev VM tooling name: qs-dev). Only quickshell/ is used.
+    irori = { url = "github:SeitaHigashi/irori"; flake = false; };
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:
