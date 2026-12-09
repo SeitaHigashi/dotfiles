@@ -6,8 +6,11 @@
       ../user.nix
       ../commons
       inputs.hyprland.nixosModules.default
-      inputs.dms.nixosModules.dank-material-shell
-      inputs.dank-greeter.nixosModules.default
+      # DMS replaced by the qs-dev Quickshell shell (2026-12-09). Way back: uncomment these two
+      # imports, programs.dms-greeter and programs.dank-material-shell below, drop the tuigreet
+      # greetd block, and restore the dms bindr in home-manager/wm/hyprland.nix.
+      # inputs.dms.nixosModules.dank-material-shell
+      # inputs.dank-greeter.nixosModules.default
     ];
 
   # Bootloader.
@@ -31,9 +34,13 @@
   # Enable the GNOME Desktop Environment.
   services.desktopManager.cosmic.enable = true;
 
-  programs.dms-greeter = {
+  # programs.dms-greeter = {
+  #   enable = true;
+  #   compositor.name = "hyprland";  # Or "hyprland" or "sway"
+  # };
+  services.greetd = {
     enable = true;
-    compositor.name = "hyprland";  # Or "hyprland" or "sway"
+    settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd Hyprland";
   };
 
   nix.settings = {
@@ -72,13 +79,13 @@
     };
   };
 
-  programs.dank-material-shell = {
-    enable = true;
-    systemd = {
-      enable = true;             # Systemd service for auto-start
-      restartIfChanged = true;   # Auto-restart dms.service when dank-material-shell changes
-    };
-  };
+  # programs.dank-material-shell = {
+  #   enable = true;
+  #   systemd = {
+  #     enable = true;             # Systemd service for auto-start
+  #     restartIfChanged = true;   # Auto-restart dms.service when dank-material-shell changes
+  #   };
+  # };
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -104,7 +111,8 @@
     winetricks # winetricks (all versions)
     wineWowPackages.waylandFull # native wayland support (unstable)
 
-    # qs-dev shell runtime (see programs.hyprlock above)
+    # qs-dev shell runtime (see programs.hyprlock above); quickshell came from DMS before
+    quickshell
     grim slurp wf-recorder     # capture
     cliphist wl-clipboard      # clipboard history
     hyprsunset brightnessctl   # night light, brightness
