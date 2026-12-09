@@ -110,9 +110,9 @@
   # $ nix search wget
   environment.systemPackages = with pkgs; [
     # For wine
-    wineWowPackages.stable # support both 32-bit and 64-bit applications
+    wineWow64Packages.stable # 32+64-bit via wow64 (wineWowPackages is deprecated and not in cache.nixos.org)
     winetricks # winetricks (all versions)
-    wineWowPackages.waylandFull # native wayland support (unstable)
+    wineWow64Packages.waylandFull # native wayland support (unstable)
 
     # irori shell runtime (see programs.hyprlock above); quickshell came from DMS before
     quickshell
