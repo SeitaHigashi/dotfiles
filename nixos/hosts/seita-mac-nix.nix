@@ -50,6 +50,28 @@
     # withUWSM = true;
   };
 
+  # The flake Hyprland is built against its own nixpkgs; its libgbm (26.0.x) cannot load the
+  # system mesa's GBM backend (26.3.x) and Hyprland aborts with "CBackend::create() failed"
+  # (measured in a VM of this config, 2026-12-09). Align the driver with Hyprland's nixpkgs
+  # (Hyprland wiki's fix). Way back: delete these two lines once the inputs share one nixpkgs.
+  hardware.graphics.package = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mesa;
+  hardware.graphics.package32 = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.pkgsi686Linux.mesa;
+
+  # Runtime tools the qs-dev Quickshell shell (~/src/qs-dev/quickshell) calls; missing ones fail
+  # silently (no screenshot, empty clipboard history). hyprlock via its module for the PAM service.
+  programs.hyprlock.enable = true;
+  # Feeds the shell's clipboard history panel (qs-dev runs this from its hyprland.conf exec-once).
+  systemd.user.services.cliphist = {
+    description = "Clipboard history (wl-paste -> cliphist)";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --watch ${pkgs.cliphist}/bin/cliphist store";
+      Restart = "on-failure";
+    };
+  };
+
   programs.dank-material-shell = {
     enable = true;
     systemd = {
@@ -81,6 +103,13 @@
     wineWowPackages.stable # support both 32-bit and 64-bit applications
     winetricks # winetricks (all versions)
     wineWowPackages.waylandFull # native wayland support (unstable)
+
+    # qs-dev shell runtime (see programs.hyprlock above)
+    grim slurp wf-recorder     # capture
+    cliphist wl-clipboard      # clipboard history
+    hyprsunset brightnessctl   # night light, brightness
+    awww matugen               # wallpaper picker + colors (swww was renamed awww)
+    libsecret libnotify curl   # secret-tool (Notion token), notify-send, calendar sync
   ];
 
   programs.steam = {
