@@ -83,10 +83,14 @@ lib.mkIf osConfig.programs.hyprland.enable {
         "ALT, TAB, alterzorder, top"
         "ALT SHIFT, TAB, cyclenext, prev"
         "ALT SHIFT, TAB, alterzorder, top"
+        # irori Quickshell shell: clipboard history, screenshot / record
+        "$mod, V, exec, qs ipc call clipboard toggle"
+        ", Print, exec, qs ipc call capture toggle"
       ];
 
       bindr = [
-        "$mod, SUPER_L, exec, dms ipc call spotlight open"
+        # "$mod, SUPER_L, exec, dms ipc call spotlight open"  # DMS (way back: see seita-mac-nix.nix)
+        "$mod, SUPER_L, exec, qs ipc call launcher toggle"
       ];
 
       bindm = [
@@ -144,6 +148,15 @@ lib.mkIf osConfig.programs.hyprland.enable {
         "discord --silent"
         "spotify"
         "tailscale systray"
+        # irori shell (replaces DMS); clipboard history is the cliphist user service in seita-mac-nix.nix
+        "awww-daemon"   # wallpaper picker backend (swww was renamed awww)
+        "qs"
+      ];
+
+      # Blur behind the irori bar islands (WlrLayershell.namespace "qs-bar" in the QML).
+      layerrule = [
+        "match:namespace qs-bar, blur on"
+        "match:namespace qs-bar, ignore_alpha 0.1"
       ];
 
       windowrule = [

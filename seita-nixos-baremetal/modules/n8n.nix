@@ -16,9 +16,12 @@ let
 in
 {
   ############################################################################
-  # Overlay pkgs.n8n itself to nixpkgs-auto (docs/services/n8n.md for
-  # why). Uses modules/unstable.nix's final.auto; overlay evaluation
-  # order doesn't matter since overlays are a fixpoint.
+  # Overlay pkgs.n8n itself to nixpkgs-unstable (docs/services/n8n.md
+  # for why). Uses modules/unstable.nix's final.unstable; overlay
+  # evaluation order doesn't matter since overlays are a fixpoint.
+  # Pinned off nixpkgs-auto on 2026-10-25 so the nightly auto-update
+  # cannot pull n8n 3.0 unplanned (3.0 drops the npm/source install
+  # upstream; nixpkgs builds from source, so it would still arrive).
   #
   # n8n is non-free (Sustainable Use License) — allowUnfreePredicate lives in
   # modules/unfree.nix (nixpkgs.config can only be defined in one place).
@@ -26,7 +29,7 @@ in
   nixpkgs.overlays = [
     (final: prev: {
       # auto = bumped nightly (modules/auto-update.nix); final.unstable.n8n = manual bumps only
-      n8n = final.auto.n8n;
+      n8n = final.unstable.n8n;
     })
   ];
 
@@ -37,10 +40,9 @@ in
     # (this option would open the port on every interface).
     openFirewall = false;
 
-    # n8n 2.x reads config from env vars only, not the JSON this module
-    # writes from `settings` (docs/services/n8n.md). `port` stays here only
-    # because the module needs it at eval time to decide openFirewall.
-    settings = { inherit port; };
+    # n8n 2.x reads config from env vars only (docs/services/n8n.md);
+    # runtime config lives in systemd.services.n8n.environment below.
+    # (The 26.05 module dropped the `settings` option entirely.)
   };
 
   ############################################################################

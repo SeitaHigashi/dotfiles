@@ -184,7 +184,7 @@ def main():
         passes, secs, last = 0, [], ""
         for _ in range(args.runs):
             body, dt = post(args.url, {
-                "model": "bonsai", "messages": messages, "tools": tools,
+                "model": "chat", "messages": messages, "tools": tools,
                 "tool_choice": "auto", "temperature": 0.5,
                 "max_tokens": args.max_tokens,
             })
@@ -202,7 +202,7 @@ def main():
     passes, secs, last = 0, [], ""
     for _ in range(args.runs):
         body, dt = post(args.url, {
-            "model": "bonsai", "messages": messages, "tools": tools,
+            "model": "chat", "messages": messages, "tools": tools,
             "temperature": 0.5, "max_tokens": args.max_tokens,
         })
         secs.append(dt)

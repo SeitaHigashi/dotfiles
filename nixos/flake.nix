@@ -15,7 +15,25 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agenix.url = "github:ryantm/agenix";
+    # greeter moved out of dms (dms 2026-11: nixosModules.greeter is now an empty stub)
+    dank-greeter = {
+      url = "github:duxlabs-dev/dux-greeter";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    # irori: the Quickshell desktop shell (dev VM tooling name: qs-dev). quickshell/ is the shell's
+    # QML; the flake also gives the home-manager module for its plugins (programs.irori.plugins).
+    irori = {
+      url = "github:SeitaHigashi/irori";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # irori-spotify is a SHA-256 git repo, which Nix's github:/git+ fetchers can't lock yet
+    # ("wrong length for hash algorithm 'sha1'"), so it is pinned as a commit tarball.
+    # To update: put the new commit of main here, then `nix flake update irori-spotify`.
+    irori-spotify = {
+      url = "https://github.com/SeitaHigashi/irori-spotify/archive/46ed772e76f429929866823c5c19cb245fd80bb41ce5db5aa19767effc959cfc.tar.gz";
+      inputs.irori.follows = "irori";
+    };
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:

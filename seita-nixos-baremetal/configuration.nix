@@ -107,6 +107,16 @@ in
   };
 
   ############################################################################
+  # Generic-Linux binary support
+  ############################################################################
+  # Claude Code remote-control downloads a generic glibc CLI into
+  # ~/.claude/remote/ccd-cli; without nix-ld it fails with CLI_NOT_RUNNABLE
+  # (stub-ld). Way back: set enable = false (2026-10-14).
+  programs.nix-ld.enable = true;
+  # OpenRouter :free first, local "chat" fallback (modules/orfree-shim.nix). Off: set false.
+  services.orfreeShim.enable = true;
+
+  ############################################################################
   # Base packages
   ############################################################################
   # neovim comes from unstable via modules/unstable.nix.
@@ -118,6 +128,7 @@ in
     tmux
     pciutils
     usbutils
+    # orca-ide (Orca server) now comes from modules/orca-server.nix (SEI-290).
   ];
   # multica-cli isn't in stable, so it's added via modules/unstable.nix (pkgs.unstable.multica-cli).
 
@@ -169,9 +180,9 @@ in
   #   seconds to about a minute, so 3 minutes leaves margin against false
   #   positives triggering a hard reset.
   ############################################################################
-  systemd.watchdog = {
-    runtimeTime = "30s";
-    rebootTime = "3min";
+  systemd.settings.Manager = {
+    RuntimeWatchdogSec = "30s";
+    RebootWatchdogSec = "3min";
   };
 
   # NixOS version at first install. Do not change while this system keeps running.

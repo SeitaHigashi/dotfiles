@@ -16,8 +16,17 @@
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
 
+  # Headless host: cut the coredump -> drkonqi hookup (self-multiplying launcher loop, 2026-11-08).
+  # The plasma6 module wires drkonqi-coredump-processor@ into systemd-coredump@ unconditionally.
+  # Way back: remove this line.
+  systemd.services."drkonqi-coredump-processor@".wantedBy = lib.mkForce [ ];
+
   # X11, not Wayland — see docs/services/desktop.md (projector hot-plug via xrandr/autorandr).
   services.displayManager.defaultSession = "plasmax11";
+
+  # CJK glyphs for Japanese text. Also needed by headless Chromium (Playwright),
+  # which otherwise renders tofu. See docs/services/desktop.md.
+  fonts.packages = [ pkgs.noto-fonts-cjk-sans ];
 
   # Greeter forced to Xorg too: the sddm module defaults the pre-login greeter
   # to Wayland even when the session is pinned to X11 below, and the greeter
@@ -42,10 +51,9 @@
   systemd.targets.hibernate.enable = false;
   systemd.targets.hybrid-sleep.enable = false;
 
-  services.logind.lidSwitch = "ignore";
-  services.logind.lidSwitchExternalPower = "ignore";
-  services.logind.lidSwitchDocked = "ignore";
-  services.logind.extraConfig = ''
-    IdleAction=ignore
-  '';
+  services.logind.settings.Login.HandleLidSwitch = "ignore";
+  services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
+  services.logind.settings.Login.HandleLidSwitchDocked = "ignore";
+  # 26.05 removed logind.extraConfig; structured settings instead.
+  services.logind.settings.Login.IdleAction = "ignore";
 }

@@ -54,21 +54,27 @@
 
   gtk = {
     enable = true;
+    # KDE (xrdp session) rewrites ~/.gtkrc-2.0 as a regular file; without force,
+    # HM's backup collides with an existing .gtkrc-2.0.backup and the unit fails.
+    # To revert: remove this line and `rm ~/.gtkrc-2.0.backup` before switching.
+    gtk2.force = true;
     theme = {
       package = pkgs.tokyonight-gtk-theme;
       name = "Tokyonight-Dark";
       # package = pkgs.nightfox-gtk-theme;
       # name = "Nightfox-Dark-hdpi";
     };
+    # keep the legacy default (HM default changes to null at stateVersion 26.05); set null to adopt it
+    gtk4.theme = config.gtk.theme;
   };
 
   imports = [ ./wm/hyprland.nix ./nvim.nix ];
 
   programs.git = {
     enable = true;
-    userName = "Seita Higashi";
-    userEmail = "higashi110902@gmail.com";
-    extraConfig = {
+    settings = {
+      user.name = "Seita Higashi";
+      user.email = "higashi110902@gmail.com";
       init.defaultBranch = "main";
     };
   };
@@ -158,6 +164,14 @@
     enable = true;
     extraConfig = builtins.readFile ../wezterm/wezterm.lua;
   };
+
+  # Mask the drkonqi coredump launcher units (headless loop, 2026-11-08). Declarative form of
+  # `systemctl --user mask`. Way back: delete these three entries.
+  xdg.configFile = lib.genAttrs [
+    "systemd/user/drkonqi-coredump-launcher.socket"
+    "systemd/user/drkonqi-coredump-launcher@.service"
+    "systemd/user/drkonqi-coredump-pickup.service"
+  ] (_: { source = config.lib.file.mkOutOfStoreSymlink "/dev/null"; });
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;

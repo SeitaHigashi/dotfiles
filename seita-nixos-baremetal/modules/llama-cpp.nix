@@ -628,6 +628,131 @@ let
       });
 
   ##########################################################################
+  # Upstream ggml-org/llama.cpp, side by side with the prism fork above. Only
+  # lfm3-audio uses it (macro serverUpstream): LFM3 support landed upstream in
+  # b11960, after the fork's base. Pinned to the v0.9.0 release
+  # (docs/decisions/2026-11-08-llama-cpp-upstream-for-lfm3.md).
+  ##########################################################################
+  upstreamRev = "cd959bae99ff4bed22bef2604f45241c09bbb8c8"; # v0.9.0
+  upstreamHash = "sha256-6LqtpfqTAbYUr/wPPBAM/dXHv3LDTg+1A81k/cFcAjY=";
+
+  llamaCppUpstream =
+    (pkgs.unstable.llama-cpp.override { cudaSupport = true; }).overrideAttrs
+      (old: {
+        pname = "llama-cpp-upstream";
+        version = "0.9.0";
+        # WebUI npm deps differ from nixpkgs' pinned rev (hash from the build error).
+        npmDepsHash = "sha256-XLtEZsSFdk+2SyfXzBp8HQ2e27PQPpDCn1YjePU1/9w=";
+        src = pkgs.fetchFromGitHub {
+          owner = "ggml-org";
+          repo = "llama.cpp";
+          rev = upstreamRev;
+          hash = upstreamHash;
+        };
+        patches = [ ];
+        doCheck = false;
+        # Same 2-card architecture list as llamaCppPrism.
+        cmakeFlags =
+          (builtins.filter
+            (f: !(lib.hasPrefix "-DCMAKE_CUDA_ARCHITECTURES" f))
+            old.cmakeFlags)
+          ++ [ "-DCMAKE_CUDA_ARCHITECTURES:STRING=75;86" ];
+      });
+
+  ##########################################################################
+  # SenseTime's fork (OpenSenseNova/llama.cpp), third backend, only for
+  # sensenova-loop-9b (macro serverSensenova). Only this orphan commit works
+  # (not in master). WebUI is skipped: the fork base moved the UI to
+  # ui/apps/chat, which nixpkgs' npm hook and preConfigure don't expect.
+  # Rollback: drop this block, the macro and the model.
+  ##########################################################################
+  sensenovaRev = "24ea7bb78410e0f0f7bbb362e37c60cd9ecfc761";
+  sensenovaHash = "sha256-s0BHmu0z8x1nIxdVKTpMR6DUx1/mJr2+FvpaP4kTISo=";
+
+  llamaCppSensenova =
+    (pkgs.unstable.llama-cpp.override { cudaSupport = true; }).overrideAttrs
+      (old: {
+        pname = "llama-cpp-sensenova";
+        version = builtins.substring 0 7 sensenovaRev;
+        src = pkgs.fetchFromGitHub {
+          owner = "OpenSenseNova";
+          repo = "llama.cpp";
+          rev = sensenovaRev;
+          hash = sensenovaHash;
+        };
+        patches = [ ];
+        doCheck = false;
+        # No WebUI: drop the npm hook, preConfigure and npmDeps.
+        nativeBuildInputs = builtins.filter
+          (p: (p.pname or "") != "npm-config-hook" && !(lib.hasInfix "npm-config-hook" (p.name or "")))
+          old.nativeBuildInputs;
+        preConfigure = "";
+        npmDeps = null;
+        npmRoot = ".";
+        # Same 2-card architecture list as llamaCppPrism.
+        cmakeFlags =
+          (builtins.filter
+            (f: !(lib.hasPrefix "-DCMAKE_CUDA_ARCHITECTURES" f))
+            old.cmakeFlags)
+          ++ [ "-DCMAKE_CUDA_ARCHITECTURES:STRING=75;86" "-DLLAMA_USE_PREBUILT_UI=OFF" ];
+      });
+
+  ##########################################################################
+  # Upstream ggml-org/llama.cpp v1.1.1, fourth backend, only for qwen4-35b
+  # (macro serverLatest). Qwen4 (arch qwen4exp, PR #33626) and the MoE expert
+  # cache (--moe-cache-mib, PR #29887 and follow-ups) are not in v0.9.0, and
+  # bumping llamaCppUpstream would put lfm3-audio / d1-2b on an untested
+  # build, so this is a separate pin. Built without the WebUI, like
+  # llamaCppSensenova (same ui/apps layout).
+  # Hash: fetchFromGitHub NAR hash, computed from `git archive` of the tag
+  # (method checked against v0.9.0's hash above).
+  # (docs/decisions/2026-12-04-qwen4-35b-moe-cache.md). Rollback: drop this
+  # block, the macro, the model, its evict_costs entry and its matrix set.
+  ##########################################################################
+  latestRev = "1579b02545274244eb159d204218d8dfab37baf0"; # v1.1.1
+  latestHash = "sha256-TbaztJwADE4M3BsdAQ/tz44UuzHWDRU6uWZWInzjgLw=";
+
+  llamaCppLatest =
+    (pkgs.unstable.llama-cpp.override { cudaSupport = true; }).overrideAttrs
+      (old: {
+        pname = "llama-cpp-latest";
+        version = "1.1.1";
+        src = pkgs.fetchFromGitHub {
+          owner = "ggml-org";
+          repo = "llama.cpp";
+          rev = latestRev;
+          hash = latestHash;
+        };
+        patches = [ ];
+        # Demand-page the mmap'd experts: upstream always calls init_mappings with
+        # prefetch=true, which madvise(WILLNEED)s every non-lazy range at load and
+        # pulls the whole ~33 GiB GGUF into page cache (no CLI flag to turn it off).
+        # With prefetch off only the experts actually routed to are read from disk.
+        # Revert: delete this postPatch (2026-12-04, qwen4 decision record).
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/llama-model.cpp \
+            --replace-fail 'ml.init_mappings(true, use_mlock' 'ml.init_mappings(false, use_mlock'
+        '';
+        doCheck = false;
+        # v1.1.1's ggml-cuda.cu includes <nvml.h> unconditionally (NVML itself is
+        # dlopen'd at runtime), and nixpkgs' recipe does not provide the header.
+        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.unstable.cudaPackages.cuda_nvml_dev ];
+        # No WebUI: drop the npm hook, preConfigure and npmDeps (as llamaCppSensenova).
+        nativeBuildInputs = builtins.filter
+          (p: (p.pname or "") != "npm-config-hook" && !(lib.hasInfix "npm-config-hook" (p.name or "")))
+          old.nativeBuildInputs;
+        preConfigure = "";
+        npmDeps = null;
+        npmRoot = ".";
+        # Same 2-card architecture list as llamaCppPrism.
+        cmakeFlags =
+          (builtins.filter
+            (f: !(lib.hasPrefix "-DCMAKE_CUDA_ARCHITECTURES" f))
+            old.cmakeFlags)
+          ++ [ "-DCMAKE_CUDA_ARCHITECTURES:STRING=75;86" "-DLLAMA_USE_PREBUILT_UI=OFF" ];
+      });
+
+  ##########################################################################
   # stable-diffusion.cpp — image generation (Qwen-Image-2.1), served by its
   # sd-server under llama-swap's [qwen-image]. Not llama.cpp, but it shares
   # the 3060 Ti with bonsai, so it lives in the same matrix.
@@ -635,7 +760,10 @@ let
   # support; master-913 is the first tag measured to work on this host
   # (docs/services/llama-cpp.md).
   ##########################################################################
-  sdCppRev = "master-913-b167b94";
+  # master-913 -> master-1056 (SEI-258, 2026-11-09) for MOSS-Image support (first in master-970).
+  # To roll back: restore the master-913 rev and hash below (hash was sha256-DsrOvHL+UmgnaywaZeZdOQcaqSyzn8hn2MZOyuhU61c=).
+  # sdCppRev = "master-913-b167b94";
+  sdCppRev = "master-1056-9234ad8";
   sdCpp =
     (pkgs.unstable.stable-diffusion-cpp.override { cudaSupport = true; }).overrideAttrs
       (old: {
@@ -645,7 +773,7 @@ let
           repo = "stable-diffusion.cpp";
           tag = sdCppRev;
           # was sha256-n6qulTZD/v5ovp+GQuZiKanDWV1G+Iy93vpTB0J5xO8= before the 2026-10-01 unstable bump (fetcher output changed)
-          hash = "sha256-DsrOvHL+UmgnaywaZeZdOQcaqSyzn8hn2MZOyuhU61c=";
+          hash = "sha256-cb2BBZYmulNPoQR3H0xnWHZxilzMlzSq82F/x61A+8M=";
           fetchSubmodules = true;
         };
         # Same 2 architectures as llamaCppPrism above.
@@ -656,7 +784,15 @@ let
           ++ [ "-DCMAKE_CUDA_ARCHITECTURES:STRING=75;86" ];
       });
   qwenImageDir = "${modelsDir}/Qwen-Image-2.1";
+  mossImageDir = "${modelsDir}/MOSS-Image-SFT_clear";
+  zImageDir = "${modelsDir}/Z-Image-Turbo";
+  flux2KleinDir = "${modelsDir}/FLUX.2-klein-4B";
+  realVisXlDir = "${modelsDir}/RealVisXL-V5.0";
   minimaxH3Dir = "${modelsDir}/MiniMax-H3";
+  illustriousXlDir = "${modelsDir}/Illustrious-XL-v1.0";
+  animagineXlDir = "${modelsDir}/animagine-xl-4.0";
+  ponyXlDir = "${modelsDir}/Pony-Diffusion-V6-XL";
+  noobaiXlDir = "${modelsDir}/NoobAI-XL-v1.1";
 
   # Blocking front for sd-server's async video API (standard library only).
   # llama-swap only refuses to evict a model while one of its HTTP requests is
@@ -739,7 +875,14 @@ let
   # All numbers (context ceilings, VRAM breakdown) are measured; see
   # docs/gpu-vram-budget.md. ** Do not raise a number without measuring it **
   ##########################################################################
+  # Model ids follow the real model names; callers use the aliases
+  # (chat / vision), which point at the 2.5 entries (SEI-313).
   bonsaiModel = "${modelsDir}/Ternary-Bonsai-2-27B-gguf/Ternary-Bonsai-2-27B-PTQ1_0.gguf";
+  bonsaiMmproj = "${modelsDir}/Ternary-Bonsai-2-27B-gguf/Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf";
+  bonsai25Model = "${modelsDir}/Ternary-Bonsai-2.5-27B-gguf/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf";
+  bonsai25Mmproj = "${modelsDir}/Ternary-Bonsai-2.5-27B-gguf/Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf";
+  # From ggml-org/Qwen4-35B-A3B-GGUF (download: docs/services/llama-cpp.md).
+  qwen4Model = "${modelsDir}/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M.gguf";
 
   swapConfig = pkgs.writeText "llama-swap.yaml" ''
     # This file is generated by Nix. Do not edit it directly
@@ -768,15 +911,21 @@ let
       # PORT is a variable llama-swap assigns per model, not Nix interpolation
       # (escaped with a doubled single quote).
       "server": "${llamaCppPrism}/bin/llama-server --port ''${PORT}"
+      # Upstream build, for lfm3-audio only.
+      "serverUpstream": "${llamaCppUpstream}/bin/llama-server --port ''${PORT}"
+      # SenseTime fork, for sensenova-loop-9b only.
+      "serverSensenova": "${llamaCppSensenova}/bin/llama-server --port ''${PORT}"
+      # Upstream v1.1.1, for qwen4-35b only (Qwen4 + MoE expert cache).
+      "serverLatest": "${llamaCppLatest}/bin/llama-server --port ''${PORT}"
 
     models:
-      # Bonsai 2 / PTQ1_0, alone on the 3060 Ti.
+      # Ternary Bonsai 2 / PTQ1_0 (previous generation, kept for fallback), alone on the 3060 Ti.
       # -c 81920 is the measured ceiling with KV q4_0 (90112 fails). Do not raise it.
       # Do not drop -np 1 (the default of 4 slots OOMs the 27B).
-      # aliases: role names for callers (OK 2026-10-03); matrix/evict_costs use the real id.
-      "bonsai":
-        name: "Bonsai 2 27B (80K)"
-        aliases: ["chat"]
+      # Ids follow the real model names; aliases (chat / vision) point at the 2.5 entries
+      # below since SEI-313 (was "bonsai" / "bonsai-vision"). matrix/evict_costs use the real id.
+      "ternary-bonsai-2-27b":
+        name: "Ternary Bonsai 2 27B (80K)"
         env:
           - "CUDA_VISIBLE_DEVICES=1"
         cmd: |
@@ -788,21 +937,63 @@ let
           -c 81920
           --cache-type-k q4_0
           --cache-type-v q4_0
-          --cache-ram 16384
+          --cache-ram 4096
           --temp 0.5
           --top-p 0.85
           --top-k 20
 
       # Same weights + a vision projector (+600 MB). Context drops to 8192 accordingly.
-      "bonsai-vision":
-        name: "Bonsai 2 27B (vision)"
-        aliases: ["vision"]
+      "ternary-bonsai-2-27b-vision":
+        name: "Ternary Bonsai 2 27B (vision)"
         env:
           - "CUDA_VISIBLE_DEVICES=1"
         cmd: |
           ''${server}
           --model ${bonsaiModel}
-          --mmproj ${modelsDir}/Ternary-Bonsai-2-27B-gguf/Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf
+          --mmproj ${bonsaiMmproj}
+          --jinja
+          -np 1
+          -ngl 99
+          -c 8192
+          --cache-type-k q8_0
+          --cache-type-v q8_0
+          --temp 0.5
+          --top-p 0.85
+          --top-k 20
+
+      # Ternary Bonsai 2.5 / PTQ1_0 (SEI-312 trial, SEI-313 rollout). Same launch
+      # parameters as the Bonsai 2 entries above. Alias "chat" moved to qwen4-35b
+      # on 2026-12-04; to move it back, restore the line below and drop it there
+      # (also ORFREE_BUSY_MODEL in modules/orfree-shim/shim.py).
+      "ternary-bonsai-2.5-27b":
+        name: "Ternary Bonsai 2.5 27B (80K)"
+        # aliases: ["chat"]
+        env:
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ''${server}
+          --model ${bonsai25Model}
+          --jinja
+          -np 1
+          -ngl 99
+          -c 81920
+          --cache-type-k q4_0
+          --cache-type-v q4_0
+          --cache-ram 4096
+          --temp 0.5
+          --top-p 0.85
+          --top-k 20
+
+      # 2.5 weights + vision projector (+600 MB), context 8192. Alias "vision".
+      "ternary-bonsai-2.5-27b-vision":
+        name: "Ternary Bonsai 2.5 27B (vision)"
+        aliases: ["vision"]
+        env:
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ''${server}
+          --model ${bonsai25Model}
+          --mmproj ${bonsai25Mmproj}
           --jinja
           -np 1
           -ngl 99
@@ -829,7 +1020,10 @@ let
           --embeddings
           --pooling last
           -ngl 99
-          -c 8192
+          -c 4096
+          --cache-type-k q8_0
+          --cache-type-v q8_0
+          -fa on
 
       # Laya multilingual (322M) — decision model (PyTorch) for n8n's flow branching.
       # Called via POST /upstream/laya/decide (docs/services/llama-cpp.md).
@@ -849,6 +1043,42 @@ let
           - "HF_HUB_OFFLINE=1"
         cmd: |
           ${layaVenv}/bin/python ${layaServer} --port ''${PORT}
+
+      # LFM3-Audio-2B (Liquid AI): speech in/out, served by the upstream build
+      # (the prism fork predates LFM3 support). Q4_K_M + audio mmproj, ~1.3 GB.
+      # Alternative to laya/jeff in the matrix (same 1660 SUPER, VRAM not measured
+      # together yet). ttl frees the card when idle.
+      "lfm3-audio":
+        name: "LFM3 Audio 2B"
+        ttl: 600
+        env:
+          - "CUDA_VISIBLE_DEVICES=0"
+        cmd: |
+          ''${serverUpstream}
+          --model ${modelsDir}/LFM3-Audio-2B-GGUF/LFM3-Audio-2B-Q4_K_M.gguf
+          --mmproj ${modelsDir}/LFM3-Audio-2B-GGUF/mmproj-LFM3-Audio-2B-Q4_K_M.gguf
+          -ngl 99
+          -c 8192
+
+      # d1-2B (Liquid AI LFM3 decision model), GGUF Q4_K_M on the upstream build.
+      # Alternative to laya/jeff/lfm3-audio on the 1660 SUPER. Measured with
+      # embedding resident: +1382 MiB at -ub 2048 (+2356 MiB at -ub 8192; Q8_0 at
+      # 8192 OOMs). -b/-ub cap state+question at 2048 tokens: do not shrink or
+      # feed longer inputs without re-measuring. Call via
+      # POST /upstream/d1-2b/v1/systemone (docs/decisions/2026-11-11-d1-2b-in-llama-swap.md).
+      # No "decision"/"jeff" alias: those stay with jeff-qwen3.5-0.8b.
+      "d1-2b":
+        name: "d1-2B (decision)"
+        ttl: 600
+        env:
+          - "CUDA_VISIBLE_DEVICES=0"
+        cmd: |
+          ''${serverUpstream}
+          --model ${modelsDir}/d1-2B-GGUF/d1-2B-Q4_K_M.gguf
+          -ngl 99
+          -c 8192
+          -b 2048
+          -ub 2048
 
       # Jeff v1.2 Qwen3.5-0.8B (Jev-compatible decision model, PyTorch), the
       # English-trained but Japanese-capable alternative to laya. Alias
@@ -903,6 +1133,216 @@ let
           --cfg-scale 6.0
           --sampling-method euler
 
+      # Z-Image Turbo (DiT Q4_K + Qwen3-4B-Instruct-2507 Q4_K_M text encoder +
+      # FLUX ae VAE) on the 3060 Ti; photorealistic, 8 steps, cfg 1.0.
+      # Alias "image-photo". Peak VRAM NOT measured (docs/services/llama-cpp.md).
+      "z-image-turbo":
+        name: "Z-Image Turbo Q4_K (photorealistic image generation)"
+        aliases: ["image-photo"]
+        checkEndpoint: /v1/models
+        concurrencyLimit: 1
+        ttl: 600
+        env:
+          - "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ${sdCpp}/bin/sd-server
+          --listen-ip 127.0.0.1
+          --listen-port ''${PORT}
+          --diffusion-model ${zImageDir}/z_image_turbo-Q4_K.gguf
+          --vae ${zImageDir}/ae.safetensors
+          --llm ${zImageDir}/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+          --offload-to-cpu
+          --diffusion-fa
+          --vae-tiling
+          --cfg-scale 1.0
+          --steps 8
+
+      # RealVisXL V5.0 (SDXL fp16 checkpoint) on the 3060 Ti; strong faces and
+      # skin, weaker instruction following than z-image-turbo.
+      # Alias "image-sdxl". Peak VRAM NOT measured (docs/services/llama-cpp.md).
+      "realvisxl":
+        name: "RealVisXL V5.0 (SDXL photorealistic image generation)"
+        aliases: ["image-sdxl"]
+        checkEndpoint: /v1/models
+        concurrencyLimit: 1
+        ttl: 600
+        env:
+          - "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ${sdCpp}/bin/sd-server
+          --listen-ip 127.0.0.1
+          --listen-port ''${PORT}
+          --model ${realVisXlDir}/RealVisXL_V5.0_fp16.safetensors
+          --offload-to-cpu
+          --fa
+          --vae-tiling
+          --cfg-scale 5.0
+          --steps 25
+          --sampling-method euler
+          --negative-prompt "cartoon, painting, deformed, extra fingers, bad hands, blurry"
+
+      # SDXL anime checkpoints (SEI-207), all single-file, on the 3060 Ti, same
+      # flags as realvisxl. Peak VRAM NOT measured; not yet generation-tested.
+      # Illustrious XL v1.0 (OnomaAIResearch). The card gives no sampler
+      # settings; Euler a / CFG 5-7 / ~28 steps is the community default.
+      # Alias "image-illustrious".
+      "illustrious-xl":
+        name: "Illustrious XL v1.0 (SDXL anime image generation)"
+        aliases: ["image-illustrious"]
+        checkEndpoint: /v1/models
+        concurrencyLimit: 1
+        ttl: 600
+        env:
+          - "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ${sdCpp}/bin/sd-server
+          --listen-ip 127.0.0.1
+          --listen-port ''${PORT}
+          --model ${illustriousXlDir}/Illustrious-XL-v1.0.safetensors
+          --offload-to-cpu
+          --fa
+          --vae-tiling
+          --cfg-scale 6.0
+          --steps 28
+          --sampling-method euler_a
+          --negative-prompt "lowres, worst quality, low quality, bad anatomy, bad hands, extra digits, jpeg artifacts, signature, watermark, username, blurry"
+
+      # Animagine XL 4.0 (cagliostrolab). Model card: CFG 4-7 (5), steps 25-28
+      # (28), Euler a, and its recommended negative prompt verbatim.
+      # Alias "image-animagine".
+      "animagine-xl":
+        name: "Animagine XL 4.0 (SDXL anime image generation)"
+        aliases: ["image-animagine"]
+        checkEndpoint: /v1/models
+        concurrencyLimit: 1
+        ttl: 600
+        env:
+          - "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ${sdCpp}/bin/sd-server
+          --listen-ip 127.0.0.1
+          --listen-port ''${PORT}
+          --model ${animagineXlDir}/animagine-xl-4.0.safetensors
+          --offload-to-cpu
+          --fa
+          --vae-tiling
+          --cfg-scale 5.0
+          --steps 28
+          --sampling-method euler_a
+          --negative-prompt "lowres, bad anatomy, bad hands, text, error, missing finger, extra digits, fewer digits, cropped, worst quality, low quality, low score, bad score, average score, signature, watermark, username, blurry"
+
+      # Pony Diffusion V6 XL (v6StartWithThisOne; official release is on
+      # Civitai, no official HF repo, file mirrored in LyliaEngine/Pony_Diffusion_V6_XL
+      # with a matching SHA256). Author guidance: clip skip 2, Euler a, score
+      # tags (prompt must start "score_9, score_8_up, score_7_up"); the
+      # negative prompt uses the low-score tags. Alias "image-pony".
+      "pony-xl":
+        name: "Pony Diffusion V6 XL (SDXL anime/furry image generation)"
+        aliases: ["image-pony"]
+        checkEndpoint: /v1/models
+        concurrencyLimit: 1
+        ttl: 600
+        env:
+          - "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ${sdCpp}/bin/sd-server
+          --listen-ip 127.0.0.1
+          --listen-port ''${PORT}
+          --model ${ponyXlDir}/ponyDiffusionV6XL_v6StartWithThisOne.safetensors
+          --offload-to-cpu
+          --fa
+          --vae-tiling
+          --clip-skip 2
+          --cfg-scale 7.0
+          --steps 25
+          --sampling-method euler_a
+          --negative-prompt "score_6, score_5, score_4, worst quality, low quality, bad anatomy, bad hands, blurry"
+
+      # NoobAI-XL v1.1 (Laxhar, EPS-prediction; the v-pred models are the separate
+      # noobai-XL-Vpred-* repos and are not installed). Model card: CFG 5-6,
+      # steps 25-30, Euler a, negative prompt verbatim. Alias "image-noobai".
+      "noobai-xl":
+        name: "NoobAI-XL v1.1 (SDXL anime image generation)"
+        aliases: ["image-noobai"]
+        checkEndpoint: /v1/models
+        concurrencyLimit: 1
+        ttl: 600
+        env:
+          - "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ${sdCpp}/bin/sd-server
+          --listen-ip 127.0.0.1
+          --listen-port ''${PORT}
+          --model ${noobaiXlDir}/NoobAI-XL-v1.1.safetensors
+          --offload-to-cpu
+          --fa
+          --vae-tiling
+          --cfg-scale 5.5
+          --steps 28
+          --sampling-method euler_a
+          --negative-prompt "nsfw, worst quality, old, early, low quality, lowres, signature, username, logo, bad hands, mutated hands, mammal, anthro, furry, ambiguous form, feral, semi-anthro"
+
+      # FLUX.2 klein 4B (Black Forest Labs, Apache-2.0) on the 3060 Ti; generates and
+      # edits (POST /v1/images/edits, reference-guided re-render). Measured 2026-10-31
+      # in a standalone prototype with these exact flags: total VRAM 4883 MiB,
+      # generation 7.6 s and edits about 11.5 s at 640x960. Alias "image-edit".
+      "flux2-klein":
+        name: "FLUX.2 klein 4B Q4_0 (image generation + instruction editing)"
+        aliases: ["image-edit"]
+        checkEndpoint: /v1/models
+        concurrencyLimit: 1
+        ttl: 600
+        env:
+          - "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ${sdCpp}/bin/sd-server
+          --listen-ip 127.0.0.1
+          --listen-port ''${PORT}
+          --diffusion-model ${flux2KleinDir}/flux-2-klein-4b-Q4_0.gguf
+          --vae ${flux2KleinDir}/flux2-vae.safetensors
+          --llm ${flux2KleinDir}/Qwen3-4B-Q4_K_M.gguf
+          --diffusion-fa
+          --vae-tiling
+          --cfg-scale 1.0
+          --steps 4
+          --sampling-method euler
+
+      # MOSS-Image-SFT_clear (easygoing0114's anime fine-tune of OpenMOSS MOSS-Image;
+      # DiT 5B self-converted to Q4_K + Qwen3.5-9B Q4_K_M encoder + flux2 VAE) on the 3060 Ti
+      # (SEI-258). Natural-language prompts (not Danbooru tags). Measured 2026-11-09
+      # with sd-cli master-1056 and these flags at 1024x1024, 30 steps: VRAM peak
+      # 4181-4897 MiB, sampling 118-131 s, 123-156 s per image, RSS 8.3 GB.
+      # sd.cpp needs --tokenizer (the official Qwen3.5 tokenizer.json). Provenance and
+      # sha256 of the files: ${mossImageDir}/README.md.
+      "moss-image":
+        name: "MOSS-Image-SFT_clear Q4_K (anime image generation, natural-language prompts)"
+        checkEndpoint: /v1/models
+        concurrencyLimit: 1
+        ttl: 600
+        env:
+          - "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ${sdCpp}/bin/sd-server
+          --listen-ip 127.0.0.1
+          --listen-port ''${PORT}
+          --diffusion-model ${mossImageDir}/MOSS-Image-SFT_clear-Q4_K.gguf
+          --llm ${mossImageDir}/Qwen3.5-9B-Q4_K_M.gguf
+          --vae ${mossImageDir}/flux2-vae_small.safetensors
+          --tokenizer ${mossImageDir}/tokenizer.json
+          --offload-to-cpu
+          --fa
+          --cfg-scale 3.5
+          --steps 30
+          --sampling-method euler
+
       # Bonsai Image Ternary 4B (gemlite INT2) on the 3060 Ti: an alternative to
       # qwen-image in the same matrix set, so it evicts bonsai and qwen-image.
       # Call via POST /v1/images/generations with "model": "bonsai-image"
@@ -913,7 +1353,7 @@ let
       # compile (57 s measured; TRITON_CACHE_DIR keeps it across restarts).
       # Weights load lazily on the first request (the health check answers at
       # once), so that request takes about a minute longer.
-      # Alias "image" is the role name, like bonsai's "chat"; qwen-image keeps
+      # Alias "image" is the role name, like the "chat" alias of ternary-bonsai-2.5-27b; qwen-image keeps
       # only its own id. The matrix set called "image" below is a different
       # namespace (sets are not model IDs).
       "bonsai-image":
@@ -962,9 +1402,89 @@ let
           --rng cpu
           --cfg-scale 1.0
 
+      # SenseNova-Loop-9B Q4_K_M on the 3060 Ti (SenseTime fork build), text only
+      # (no mmproj yet), so it evicts bonsai. Measured (SEI-284, BF16 KV):
+      # -c 4096 6011 MiB, -c 16384 6695 MiB, 12.8 tok/s decode; KV ~57 KiB/token.
+      # Do not raise -c without re-measuring (8 GiB card).
+      "sensenova-loop-9b":
+        name: "SenseNova-Loop-9B (16K)"
+        ttl: 600
+        env:
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ''${serverSensenova}
+          --model ${modelsDir}/SenseNova-Loop-9B-GGUF/SenseNova-Loop-9B-Q4_K_M.gguf
+          -ngl 99
+          -c 16384
+
+      # Qwen4-35B-A3B (MoE, ~3-3.8B active, arch qwen4exp) on the 3060 Ti, upstream v1.1.1.
+      # Only the experts that are actually used take VRAM:
+      #   -cmoe               every routed expert stays in host RAM (mmap'd, so
+      #                       pages are read from disk only when first touched)
+      #   --moe-cache-mib     GPU cache of the hottest experts; only misses are
+      #                       uploaded (decode / batches <= 32 tokens; prefill
+      #                       still uploads what it uses)
+      #   per-layer embeddings (~20B params) are read lazily from disk
+      #                       (--lazy-mode auto, the default, for tensors > 4 GiB)
+      # -c 122880 with q8_0 KV is the measured ceiling (2026-12-04: 118K-token prompt
+      # OK, peak 7747 MiB). 131072 loads but cuBLAS init OOMs on the first prefill;
+      # f16 KV tops out at 73728. Do not raise it. --moe-cache-mib / -cpu-share are
+      # still untuned (docs/decisions/2026-12-04-qwen4-35b-moe-cache.md).
+      # Default mmap load mode on purpose: -lm mlock would pin up to ~34 GiB of RAM (Q4_K_M file is 36.0 GB).
+      # No MTP draft: depth >= 2 crashes on CUDA with this model (llama.cpp #33673).
+      # Same card as bonsai: own matrix set, evicts bonsai and vice versa.
+      # Alias "chat" (role name) since 2026-12-04, so no ttl: stays resident like the
+      # previous chat model (was ttl: 1800). Callers that want no thinking send
+      # reasoning_effort "none" (honored by this template; OpenViking does).
+      "qwen4-35b":
+        name: "Qwen4 35B-A3B (MoE cache, 120K)"
+        aliases: ["chat"]
+        env:
+          - "CUDA_VISIBLE_DEVICES=1"
+        cmd: |
+          ''${serverLatest}
+          --model ${qwen4Model}
+          --jinja
+          -np 1
+          -ngl all
+          -fa on
+          -cmoe
+          --moe-cache-mib 3072
+          --moe-cache-cpu-share 0
+          -t 4
+          -c 122880
+          --cache-type-k q8_0
+          --cache-type-v q8_0
+          --temp 1.0
+          --top-p 0.95
+          --top-k 20
+          --min-p 0.0
+          --presence-penalty 0.0
+          --repeat-penalty 1.0
+          --reasoning-effort xhigh
+      # Default effort xhigh (template default: high; revert by deleting the flag).
+      # Per-request reasoning_effort overrides it; enable_thinking=false alone now
+      # 500s (template conflict) -- send reasoning_effort "none"/"off" instead.
+      # Sampler defaults = model card's thinking-mode preset (thinking is the default).
+      # Non-thinking callers should send temperature 0.7, top_p 0.8, presence_penalty 1.5
+      # per request (docs/decisions/2026-12-04-qwen4-35b-moe-cache.md).
+
+    # Remote peer, not a local model (no matrix entry): "orfree/auto" goes to
+    # modules/orfree-shim.nix (OpenRouter :free first, local "chat" fallback).
+    # Harmless while the shim is disabled: requests to it just fail.
+    peers:
+      orfree:
+        proxy: http://127.0.0.1:8795
+        models:
+          - auto
+          - overflow  # local while bonsai is idle, OpenRouter while busy (SEI-279)
+          - hybrid    # OpenRouter :free chain first, local chat fallback; 120 s header timeout (SEI-294)
+        timeouts:
+          responseHeader: 0  # shim decides; local fallback may load the chat model
+
     # Combinations allowed to run at the same time. Subsets of a set are also
-    # allowed, so one is enough. bonsai and bonsai-vision are separate
-    # branches because they occupy the same 3060 Ti.
+    # allowed, so one is enough. The four ternary-bonsai-* entries are alternatives ("|")
+    # because they occupy the same 3060 Ti.
     routing:
       router:
         use: matrix
@@ -972,28 +1492,48 @@ let
           matrix:
             evict_costs:
               # 27B + 80K KV. Loading is expensive, so keep it resident longest.
-              bonsai: 50
-              bonsai-vision: 50
+              ternary-bonsai-2-27b: 50
+              ternary-bonsai-2-27b-vision: 50
+              ternary-bonsai-2.5-27b: 50
+              ternary-bonsai-2.5-27b-vision: 50
               # Embedding is light and on a different card, no reason to evict it.
               embedding: 1
               # Keep it longer than embedding because it blocks n8n's branching
               # synchronously; cheaper to evict than bonsai.
               laya: 30
               jeff-qwen3.5-0.8b: 30
+              lfm3-audio: 30
+              d1-2b: 30
               # Cheap to reload relative to bonsai (weights are staged from RAM
               # per request anyway), so it's the first to go when bonsai returns.
               qwen-image: 10
               bonsai-image: 10
+              z-image-turbo: 10
+              realvisxl: 10
+              illustrious-xl: 10
+              animagine-xl: 10
+              pony-xl: 10
+              noobai-xl: 10
+              flux2-klein: 10
+              moss-image: 10
               minimax-h3: 10
+              sensenova-loop-9b: 10
+              # The "chat" model since 2026-12-04: as expensive to evict as bonsai
+              # (cold load pages experts in from rpool, expert cache starts empty).
+              qwen4-35b: 50
             sets:
               # laya and jeff are alternatives ("|"): both would not fit the 1660 SUPER.
-              generation: "(bonsai | bonsai-vision) & embedding & (laya | jeff-qwen3.5-0.8b)"
+              generation: "(ternary-bonsai-2-27b | ternary-bonsai-2-27b-vision | ternary-bonsai-2.5-27b | ternary-bonsai-2.5-27b-vision) & embedding & (laya | jeff-qwen3.5-0.8b | lfm3-audio | d1-2b)"
               # Shares the 3060 Ti with bonsai: requesting one evicts the other.
-              # qwen-image and bonsai-image are alternatives ("|"): same card, and
+              # The image models are alternatives ("|"): same card, and
               # bonsai-image alone peaks at 7.8 of its 8 GiB.
-              image: "(qwen-image | bonsai-image) & embedding & (laya | jeff-qwen3.5-0.8b)"
+              image: "(qwen-image | bonsai-image | z-image-turbo | realvisxl | illustrious-xl | animagine-xl | pony-xl | noobai-xl | flux2-klein | moss-image) & embedding & (laya | jeff-qwen3.5-0.8b | lfm3-audio | d1-2b)"
               # Same card; its ~29 GB RSS also rules out pairing with anything big.
-              video: "minimax-h3 & embedding & (laya | jeff-qwen3.5-0.8b)"
+              video: "minimax-h3 & embedding & (laya | jeff-qwen3.5-0.8b | lfm3-audio | d1-2b)"
+              # Same card as bonsai (6.7 GiB at 16K ctx): requesting it evicts bonsai.
+              sensenova: "sensenova-loop-9b & embedding & (laya | jeff-qwen3.5-0.8b | lfm3-audio | d1-2b)"
+              # Same card as bonsai (non-expert weights + KV + expert cache on the 3060 Ti).
+              qwen4: "qwen4-35b & embedding & (laya | jeff-qwen3.5-0.8b | lfm3-audio | d1-2b)"
   '';
 in
 {

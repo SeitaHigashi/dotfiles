@@ -56,8 +56,8 @@ class Pipe:
         webhook_url: str = Field(default="http://127.0.0.1:5678/webhook/task-secretary")
         # llama.cpp のルーター (modules/llama-cpp.nix)。OpenAI 互換なので /v1 まで含める。
         llamacpp_url: str = Field(default="http://127.0.0.1:8888/v1")
-        # models.ini のプリセット名。上の 2. の理由で gemma4 ではなく bonsai。
-        task_model: str = Field(default="bonsai")
+        # llama-swap の alias (SEI-313)。上の 2. の理由で gemma4 ではなく chat。
+        task_model: str = Field(default="chat")
         # 上の 4. の理由で "none" 固定。変えると空タイトルが返るようになります。
         reasoning_effort: str = Field(default="none")
         task_max_tokens: int = Field(default=512)

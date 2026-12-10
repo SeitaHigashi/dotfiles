@@ -37,39 +37,123 @@ GPU/VRAM allocation and measurements are collected in
 
 | ID (aliases) | contents | GPU | use |
 |---|---|---|---|
-| `bonsai` (`chat`) | Ternary-Bonsai-2-27B PTQ1_0, 80K ctx, KV q4_0 | 3060 Ti | general generation (n8n, OpenViking's VLM) |
-| `bonsai-vision` (`vision`) | same weights + mmproj (+600 MB), 8K ctx, KV q8_0 | 3060 Ti | image input |
+| `ternary-bonsai-2.5-27b` | Ternary-Bonsai-2.5-27B PTQ1_0, 80K ctx, KV q4_0 | 3060 Ti | previous `chat` model (until 2026-12-04); kept for fallback |
+| `ternary-bonsai-2.5-27b-vision` (`vision`) | same weights + mmproj (+600 MB), 8K ctx, KV q8_0 | 3060 Ti | image input |
+| `ternary-bonsai-2-27b` | Ternary-Bonsai-2-27B PTQ1_0, 80K ctx, KV q4_0 (previous generation, no alias) | 3060 Ti | fallback; ids follow real model names, callers use the aliases (SEI-313) |
+| `ternary-bonsai-2-27b-vision` | same weights + mmproj (+600 MB), 8K ctx, KV q8_0 (previous generation, no alias) | 3060 Ti | fallback |
 | `embedding` | Qwen3-Embedding-4B Q4_K_M, 2560 dims | 1660 SUPER | OpenViking, Open WebUI's RAG |
 | `laya` | Laya multilingual 322M (PyTorch, fp16) | 1660 SUPER | decision model for n8n's flow branching |
 | `jeff-qwen3.5-0.8b` (`decision`, `jeff`) | Jeff v1.2 Qwen3.5 0.8B (PyTorch, text-only, fp16 weights / fp32 matmul) | 1660 SUPER | Jev-compatible decision model; alternative to `laya` (mutually exclusive in the matrix) |
+| `lfm3-audio` | LFM3-Audio-2B Q4_K_M + audio mmproj (~1.2 GB, **upstream** llama-server v0.9.0 via macro `serverUpstream`) | 1660 SUPER | speech in/out incl. `/v1/realtime`; third alternative next to `laya`/`jeff` in the matrix (VRAM not yet measured together with `embedding`) |
+| `d1-2b` | d1-2B Q4_K_M (LFM3 decision model, ~1.0 GiB, **upstream** llama-server v0.9.0 via `serverUpstream`, `-b/-ub 2048`) | 1660 SUPER | decision model via `POST /upstream/d1-2b/v1/systemone` (`noul`/`choice`/`score`); fourth alternative next to `laya`/`jeff`/`lfm3-audio`. Standalone measurement (embedding resident): +1382 MiB VRAM, ~170 ms GPU / ~850 ms CPU(4 threads), 28/30 on the 30 Jeff cases; not yet measured through llama-swap ([decision](../decisions/2026-11-11-d1-2b-in-llama-swap.md)) |
 | `qwen-image` | Qwen-Image-2.1 (stable-diffusion.cpp `sd-server`), DiT Q4_K + Qwen3-VL-8B Q4_K_M + VAE bf16 | 3060 Ti | image generation / editing |
 | `bonsai-image` (`image`) | Bonsai Image Ternary 4B (FLUX.2 Klein 4B, gemlite INT2; PyTorch + diffusers + Triton, own HTTP wrapper) | 3060 Ti | image generation; alternative to `qwen-image` (mutually exclusive in the matrix) |
+| `z-image-turbo` (`image-photo`) | Z-Image Turbo (`sd-server`), DiT Q4_K + Qwen3-4B-Instruct-2507 Q4_K_M + FLUX ae VAE | 3060 Ti | photorealistic image generation (8 steps, cfg 1.0); alternative in the `image` set |
+| `realvisxl` (`image-sdxl`) | RealVisXL V5.0 (SDXL fp16 checkpoint, `sd-server`) | 3060 Ti | photorealistic image generation (25 steps, cfg 5.0); alternative in the `image` set |
+| `flux2-klein` (`image-edit`) | FLUX.2 klein 4B (`sd-server`), DiT Q4_0 + Qwen3-4B Q4_K_M + flux2 VAE | 3060 Ti | image generation + instruction editing via `/v1/images/edits` (4 steps, cfg 1.0); alternative in the `image` set |
+| `moss-image` | MOSS-Image-SFT_clear (`sd-server`), self-converted DiT Q4_K + Qwen3.5-9B Q4_K_M + flux2 VAE (+ `tokenizer.json`) | 3060 Ti | anime image generation from natural-language prompts (30 steps, cfg 3.5); alternative in the `image` set |
 | `minimax-h3` | MiniMax-H3 (`sd-server`), pruned FL2VA DiT Q4_K_M + Qwen3-VL-32B Q2_K_M + video VAE fp16 + audio VAE fp32 | 3060 Ti | video + stereo audio generation |
+| `sensenova-loop-9b` | SenseNova-Loop-9B Q4_K_M (5.5 GiB, text only, 16K ctx, **SenseTime fork** llama-server via macro `serverSensenova`) | 3060 Ti | general generation / reasoning; evicts bonsai (own `sensenova` matrix set, evict cost 10) |
+| `qwen4-35b` (`chat`) | Qwen4-35B-A3B Q4_K_M (MoE, ~3-3.8B active; **upstream** llama-server v1.1.1 via macro `serverLatest`), experts in host RAM (`-cmoe`) + GPU expert cache `--moe-cache-mib 3072`, 120K ctx (q8_0 KV, measured ceiling 7.7 GiB) | 3060 Ti | general generation; evicts bonsai (own `qwen4` matrix set, evict cost 40) ([decision](../decisions/2026-12-04-qwen4-35b-moe-cache.md)) |
 
 **Aliases** (`aliases:` in the llama-swap config) are role names for callers: they work in the
 `"model"` field and in `/upstream/<alias>/...` (verified on llama-swap 249, 2026-10-03), resolve to the
 same process as the real ID, and show up in `/v1/models` only under `meta.llamaswap.aliases`.
 The matrix and `evict_costs` use the **real ID**. IDs and aliases must not contain `/`
-(`/upstream/a/b/` is a 404). `laya` and `jeff-qwen3.5-0.8b` are alternatives (`|`) in every matrix
+(`/upstream/a/b/` is a 404). `laya`, `jeff-qwen3.5-0.8b`, `lfm3-audio` and `d1-2b` are alternatives (`|`) in every matrix
 set: they do not fit the 1660 SUPER together.
-`image` is the role name for `bonsai-image` (like `chat` for `bonsai`); `qwen-image` has no alias,
+`image` is the role name for `bonsai-image` (like `chat` for `qwen4-35b`); `qwen-image` has no alias,
 so `"model": "image"` always means bonsai-image. The matrix set that is also called `image`
 is a separate namespace and does not conflict (loaded and listed by llama-swap 249, 2026-10-10).
+`image-photo` (`z-image-turbo`) and `image-sdxl` (`realvisxl`) follow the same pattern (added 2026-10-30);
+`image-edit` (`flux2-klein`) too (added 2026-10-31).
 
-`bonsai`, `bonsai-vision`, `qwen-image`, `bonsai-image` and `minimax-h3` occupy the same 3060 Ti so none of
-them coexist (the matrix swaps between them). `qwen-image` and `bonsai-image` are alternatives (`|`)
-in the `image` set. Every other combination can be
+The four `ternary-bonsai-*` entries, `qwen-image`, `bonsai-image`, `z-image-turbo`, `realvisxl`, `flux2-klein`, `minimax-h3`, `sensenova-loop-9b` and `qwen4-35b` occupy
+the same 3060 Ti so none of them coexist (the matrix swaps between them). The five image models
+are alternatives (`|`) in the `image` set. Every other combination can be
 loaded at the same time.
+
+### Calling z-image-turbo / realvisxl
+
+```
+POST http://127.0.0.1:8888/v1/images/generations
+{"model": "image-photo", "prompt": "...", "size": "1024x1024"}   # z-image-turbo
+{"model": "image-sdxl",  "prompt": "...", "size": "1024x1024"}   # realvisxl
+```
+
+Weights live in `/var/lib/llm-models/Z-Image-Turbo/` (DiT Q4_K from `leejet/Z-Image-Turbo-GGUF`,
+`ae.safetensors` from `Comfy-Org/z_image_turbo`, `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` from
+`unsloth/Qwen3-4B-Instruct-2507-GGUF`) and `/var/lib/llm-models/RealVisXL-V5.0/`
+(`SG161222/RealVisXL_V5.0`, fp16 file). Both run `sd-server --offload-to-cpu` like `qwen-image`.
+
+Measured 2026-10-30 with `sd-cli` (same flags as the llama-swap entries), 3060 Ti, 1024x1024, seed 1, cold
+process each time: `z-image-turbo` 40 s (portrait) / 32 s (full body); `realvisxl` 44 s / 40 s. Weights in RAM:
+6.2 GB / 6.6 GB. **Peak VRAM was not measured**; measure it before relying on either as resident.
+Quality: `z-image-turbo` followed a two-handed instruction ("coffee cup in one hand, waving with the other")
+correctly; `realvisxl` dropped the waving hand but rendered close-up faces and skin very well. Both
+rendered the portrait prompt (the one also run on `bonsai-image` / `qwen-image`) photographically; nudity
+was not tested on the new models.
+Not yet checked through llama-swap (alias load, `/v1/images/generations` request shape): do that after the
+first `switch`; the numbers above come from direct `sd-cli` runs.
+
+### Calling flux2-klein
+
+```
+POST http://127.0.0.1:8888/v1/images/generations
+{"model": "image-edit", "prompt": "...", "size": "640x960"}      # generation, like the others
+
+POST http://127.0.0.1:8888/v1/images/edits                        # multipart/form-data
+  model=image-edit, image=@reference.png, prompt="..."            # reference-guided re-render
+```
+
+Weights live in `/var/lib/llm-models/FLUX.2-klein-4B/`: `flux-2-klein-4b-Q4_0.gguf` from
+`leejet/FLUX.2-klein-4B-GGUF`, `Qwen3-4B-Q4_K_M.gguf` from `unsloth/Qwen3-4B-GGUF`, and
+`flux2-vae.safetensors` from the `vae` folder of `black-forest-labs/FLUX.2-klein-4B` (Apache-2.0).
+Unlike `z-image-turbo` / `realvisxl` it runs **without** `--offload-to-cpu`.
+
+Measured 2026-10-31 in a standalone prototype with the same flags as the llama-swap entry: total VRAM
+4883 MiB, generation 7.6 s, edits about 11.5 s at 640x960. Checked through llama-swap after the
+2026-10-31 switch: alias load and `/v1/images/edits` passthrough both work (generation 8.9 s
+including load, edit 11.6 s; outputs byte-identical to the prototype). This is a different build from
+`bonsai-image` (PrismML's ternary FLUX.2 Klein 4B via diffusers).
+
+### Calling moss-image
+
+```
+POST http://127.0.0.1:8888/v1/images/generations
+{"model": "moss-image", "prompt": "<natural-language sentence(s)>", "size": "1024x1024"}
+```
+
+MOSS-Image-SFT_clear is an anime fine-tune (easygoing0114) of OpenMOSS's MOSS-Image
+(DiT 5B + Qwen3.5-9B encoder + flux2 VAE, Apache-2.0). It takes **natural-language prompts**, not
+Danbooru tags, and has no alias. Weights live in `/var/lib/llm-models/MOSS-Image-SFT_clear/`
+(`README.md` there has the sha256 of each file and how they were made): the DiT is **self-converted**
+from the BF16 safetensors with `sd-cli -M convert --type q4_K` (nobody distributes a `_clear`
+GGUF); the distributed `INT8_ConvRot_HQ` file does not load in sd.cpp (`invalid ComfyUI convrot
+group size`, convrot_groupsize 1024 vs 256 accepted; Comfy-Org's own INT8 DiT loads). sd.cpp
+needs `--tokenizer` with the official Qwen3.5 `tokenizer.json`.
+
+Needs **sd.cpp master-1056** (MOSS-Image arrived in master-970); `sdCppRev` was bumped from
+master-913 for it on 2026-11-09 (SEI-258). That bump affects every `sd-server` preset: after the
+switch, regenerate once with `illustrious-xl` (and the other presets you use) to check for regressions.
+Roll back by restoring master-913 and its hash (kept in a comment at `sdCppRev`) and dropping `moss-image`.
+
+Measured 2026-11-09 with standalone `sd-cli` master-1056 (not through llama-swap yet), 3060 Ti alone,
+1024x1024, 30 steps, cfg 3.5, euler, `--fa --offload-to-cpu`, 3 prompts: VRAM peak 4181-4897 MiB
+(nvidia-smi, 0.5 s sampling), text encoder 3.8 s warm / 23 s cold, sampling 118-131 s (about 4 s/it),
+123-156 s per image, RSS 8.3 GB. The SFT base with the same flags measured the same. Slower than the
+30-60 s estimated in SEI-248. Not measured: line art, hand/finger failure rate over many images, speed
+vs Illustrious XL.
 
 ## Caller-facing notes
 
 Things the migration work and n8n side nailed down by measurement when
 moving from the Ollama format to the OpenAI format:
 
-- **The model name is the llama-swap model ID** (e.g. `bonsai`), not an ollama tag.
+- **The model name is the llama-swap model ID** (e.g. `qwen4-35b`; prefer the alias `chat`), not an ollama tag.
 - `options.temperature` -> top-level `temperature`.
 - There is **no** equivalent of `options.num_ctx`. Context is fixed per
-  preset at server startup (`bonsai` is 80K).
+  preset at server startup (`chat` is 120K).
 - `think` is not needed. The reasoning part always comes back separately as `reasoning_content`.
 - **Structured-output traps**:
   - `{"type":"json_schema","schema":{...}}` -> returns HTTP 200 but the
@@ -457,3 +541,92 @@ nix run ~/.dotfiles/seita-nixos-baremetal/llm#bench -- ...
 ```
 
 Operational procedures: [runbooks/llama-cpp.md](../runbooks/llama-cpp.md).
+
+## orfree/auto: OpenRouter free first, local fallback (2026-11-15)
+
+`orfree/auto` is a llama-swap **peer** (`peers:` in `modules/llama-cpp.nix`) pointing at
+`modules/orfree-shim.nix` (`127.0.0.1:8795`, `services.orfreeShim.enable`, default off).
+The shim tries the models in `services.orfreeShim.models` on OpenRouter and, on any
+non-2xx / timeout / `{"error"}` body before the first byte reaches the client, replays the
+request to `llama-swap :8888` with `model=chat` (the role alias, so swapping the model behind `chat` needs no shim change). Reason: llama-swap has no response-based
+fallback. Response headers `X-Route: openrouter|local` and `X-Route-Model`; one journal line
+per request (`journalctl -u orfree-shim`). A 429 sets a cooldown (Retry-After, or until
+00:00 UTC if the body mentions the daily cap; 401/402/403: 5 min).
+Only `/v1/chat/completions` and `/v1/models` (`auto`, `overflow`).
+Privacy policy (owner, 2026-11-15, SEI-279): only credentials must stay on the host. Any body
+matching `SECRET_RE` in `shim.py` (OpenRouter/OpenAI/Anthropic keys, GitHub tokens, AWS key ids,
+private-key blocks, age keys, Tailscale keys, Bearer headers, `api_key|token|secret|password = …`)
+is served locally in every mode. Regex screen, not DLP. Earlier policy was "keep health/n8n data
+on local models".
+
+`orfree/overflow` (SEI-279): local first. OpenRouter only while `ORFREE_BUSY_MODEL` (default
+`qwen4-35b`, the real model behind `chat`) is not `ready` in `/running` or a slot in
+`/upstream/ternary-bonsai-2.5-27b/slots` is `is_processing` (slots is only queried when loaded, so the check never
+triggers a load). OpenRouter header timeout 120 s on this path (`ORFREE_OVERFLOW_HEADER_TIMEOUT`;
+30 s elsewhere) because callers are non-stream extraction.
+Routing reason: every response carries `X-Route-Reason` (also visible in llama-swap's Capture view)
+and the journal line ends `reason=…`: space-separated steps, e.g. `overflow bonsai-busy
+gemma-4-31b-it:free:429 nemotron-3-ultra-550b-a55b:free:ok` or `auto secret-in-body local`.
+Step words: `auto|overflow`, `bonsai-idle|bonsai-busy|bonsai-not-loaded|busy-check-failed`,
+`secret-in-body`, `no-key`, `<model>:ok|<status>|cooldown|timeout|conn-error|error-body`, `local`.
+Caller: OpenViking `vlm` ([openviking.md](openviking.md)).
+The default list ends with `openrouter/free` (OpenRouter's random, capability-filtered free router), tried only after the pinned `:free` picks fail.
+Self-check: `python3 modules/orfree-shim/test_shim.py`.
+
+## SenseNova-Loop-9B and the third backend (SEI-286, 2026-11-19)
+
+- **Backend `llamaCppSensenova`** (`modules/llama-cpp.nix`, macro `serverSensenova`): SenseTime's
+  fork `OpenSenseNova/llama.cpp` at the orphan commit `24ea7bb78410e0f0f7bbb362e37c60cd9ecfc761`
+  (not in the fork's master; it is the only revision measured to load the model, SEI-284). Built
+  like `llamaCppUpstream` (CUDA archs 75;86) but **without the WebUI**: the fork moved it to
+  `ui/apps/chat`, which nixpkgs' npm hook and `preConfigure` don't expect, so those are removed
+  and `-DLLAMA_USE_PREBUILT_UI=OFF` is set. No `/` web page on this model's port.
+- **Model `sensenova-loop-9b`**: `/var/lib/llm-models/SenseNova-Loop-9B-GGUF/SenseNova-Loop-9B-Q4_K_M.gguf`
+  (sha256 `5528b06c...eeed`, 5,818,631,072 bytes), `-ngl 99 -c 16384`, ttl 600, no mmproj yet.
+- **Measured** (SEI-284, RTX 3060 Ti, BF16 KV): ctx 4096 = 6011 MiB, ctx 16384 = 6695 MiB, decode
+  12.8 tok/s in both; KV ~57 KiB/token. Do not raise `-c` without re-measuring.
+- **Matrix**: GPU 1 (3060 Ti) like bonsai, so it evicts bonsai and vice versa. Set `sensenova`
+  = `sensenova-loop-9b & embedding & (laya | jeff | lfm3-audio | d1-2b)`; evict cost 10.
+- Rollback: remove the backend, macro, model, `evict_costs` entry and set; the GGUF can stay.
+
+## Qwen4-35B-A3B and the MoE expert cache (2026-12-04)
+
+Background and the full list of what is not verified:
+[decision record](../decisions/2026-12-04-qwen4-35b-moe-cache.md).
+
+- **Backend `llamaCppLatest`** (macro `serverLatest`): upstream ggml-org/llama.cpp **v1.1.1**,
+  built like `llamaCppSensenova` (no WebUI). Needed for arch `qwen4exp` and `--moe-cache-mib`.
+- **Only the used experts take VRAM**: `-cmoe` keeps every routed expert in host RAM (mmap'd),
+  `--moe-cache-mib` keeps the hottest ones on the 3060 Ti and uploads only misses (decode only;
+  prefill uploads what it uses). The ~20B per-layer embeddings are read lazily from disk
+  (`--lazy-mode auto`, default). Q4_K_M GGUF: 36,007,915,136 bytes (33.5 GiB, single file; checked 2026-12-04).
+  Load-time prefetch is patched off in `llamaCppLatest`, so host RAM holds only the experts that
+  have been routed to (demand paging; first use of an expert is a disk read). Still unmeasured:
+  resident size, cgroup memory and ARC double-caching (ARC + page cache) under real load.
+- **Download** (Q4_K_M, single file, name checked against the repo file list 2026-12-04):
+
+  ```sh
+  mkdir -p /var/lib/llm-models/Qwen4-35B-A3B-GGUF && cd /var/lib/llm-models/Qwen4-35B-A3B-GGUF
+  curl -fL -C - --retry 5 -o Qwen4-35B-A3B-Q4_K_M.gguf \
+    "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main/Qwen4-35B-A3B-Q4_K_M.gguf?download=true"
+  ```
+
+- **Tuning** (needs the 3060 Ti free, so `bonsai` must be unloaded through the idle-gated
+  procedure in CLAUDE.md, not a blind unload). `moe-cache-tune.py` is in the llama.cpp v1.1.1
+  source tree (`scripts/`); pass the same arguments as the llama-swap entry:
+
+  ```sh
+  CUDA_VISIBLE_DEVICES=1 python3 scripts/moe-cache-tune.py -- \
+    <llamaCppLatest>/bin/llama-server -m /var/lib/llm-models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M.gguf \
+    --jinja -np 1 -ngl all -fa on -cmoe -t 4 -c 122880 -ctk q8_0 -ctv q8_0
+  ```
+
+  Put the recommended `--moe-cache-mib` / `--moe-cache-cpu-share` into `modules/llama-cpp.nix`,
+  then measure VRAM (`nvidia-smi`) and raise or lower `-c` from that measurement; record the
+  numbers here and in [gpu-vram-budget.md](../gpu-vram-budget.md).
+- **Calling**: alias `chat` since 2026-12-04 (was `ternary-bonsai-2.5-27b`); no ttl, stays resident.
+  It is a thinking model: send `reasoning_effort: "none"` (or `chat_template_kwargs.enable_thinking=false`)
+  for direct answers, or give `max_tokens` room for the reasoning (256 tokens returned empty `content`).
+  Requests for `vision` (bonsai 2.5 + mmproj, same 3060 Ti) evict it, and the next `chat` request
+  reloads it (first request after a load is several times slower while experts page in).
+- **Known issue**: no MTP draft (llama.cpp #33673, depth ≥ 2 crashes on CUDA).

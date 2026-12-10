@@ -83,6 +83,13 @@ let
       # produced by a different embedding backend than the ones already
       # stored).
       allow_metadata_override = true;
+
+      # The llama.cpp embedding preset runs -c 4096 (modules/llama-cpp.nix);
+      # OpenViking's estimate undercounts Qwen3 tokens ~1.45x (5.9K real for a
+      # 4096 estimate), so the default 4096 overflowed (HTTP 400). Measured
+      # ceiling stays; shrink the input instead. docs/services/openviking.md.
+      # To revert, drop max_input_tokens (default 4096).
+      max_input_tokens = 2500;
     };
     vlm = {
       provider = "openai";
@@ -93,7 +100,16 @@ let
       # docs/decisions/2026-09-21-openviking-llama-cpp-migration.md for the
       # benchmark.
       # model = "qwen3.5:9b";
-      model = "bonsai";
+      # model = "bonsai";
+      # SEI-279 (2026-11-15): orfree/overflow = bonsai while it is idle, OpenRouter
+      # :free while bonsai is busy (25 of 41 OV calls arrived busy; median queue
+      # wait 60 s, 3 of 4 600 s timeouts were mostly wait). Credential-looking
+      # bodies always stay local. Revert: restore model = "bonsai" above.
+      # model = "orfree/overflow";
+      # SEI-294: orfree/hybrid = OpenRouter :free first, local chat on failure
+      # (120 s header timeout, same credential guard). Revert: restore the
+      # orfree/overflow line above.
+      model = "orfree/hybrid";
       # llama.cpp has no per-request context override (fixed per preset at
       # server startup, see modules/llama-cpp.nix for [bonsai]'s current
       # value) so the num_ctx this used to carry under ollama was dropped.
@@ -103,14 +119,21 @@ let
       # docs/decisions/2026-09-08-openviking-vlm-selection.md for the ollama-era
       # mechanics this replaced).
       # extra_request_body = { options.num_ctx = 16384; reasoning_effort = "none"; };
-      extra_request_body = { reasoning_effort = "none"; };
+      # max_tokens caps runaway generation (2026-10-31: temp 0 extraction ran
+      # ~10K tokens and hit the 600s client timeout; healthy ones are <=~2K).
+      # 6144 = 117s prefill + 6144/17 t/s ~ 480s < 600s. To revert, drop max_tokens.
+      extra_request_body = { reasoning_effort = "none"; max_tokens = 6144; };
+      # bonsai runs -np 1; OV's default of 32 concurrent calls queued ~5 deep in
+      # front of it and requests hit the 600s client timeout (llama-swap 502s,
+      # 2026-11-09). docs/services/openviking.md. To revert, drop max_concurrent.
+      max_concurrent = 1;
     };
     query_planner = {
       provider = "openai";
       api_base = inferenceBaseUrl;
       api_key = "llamacpp";
       # model = "qwen3.5:9b";
-      model = "bonsai"; # unified with vlm's preset — see
+      model = "chat"; # alias (was "bonsai", SEI-313); unified with vlm's preset — see
                          # docs/decisions/2026-09-06-openviking-model-consolidation.md
       # Same reasoning_effort rationale as vlm above; num_ctx was never needed
       # here since query-expansion prompts are short.

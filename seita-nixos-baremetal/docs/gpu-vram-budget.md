@@ -43,11 +43,13 @@ possible because llama-swap runs each model as a separate process
 | `bonsai` (80K ctx, KV q4_0) | almost everything left (~410 MiB free after load) | measured 2026-09-22 |
 | `qwen-image` (instead of bonsai, never alongside) | 5338 MiB peak at 1024² (sd-cli; idle residency under sd-server not yet measured) | measured 2026-09-25 ([details](services/llama-cpp.md#calling-qwen-image)) |
 | `bonsai-image` (instead of bonsai or qwen-image, never alongside) | 6833 MiB torch peak, **7812 MiB** `nvidia-smi` peak at 1024² (of 8192); up to 2560x1440 with VAE tiling: 7748 MiB, 4K OOMs | measured 2026-10-10 / 2026-10-12 ([details](services/llama-cpp.md#calling-bonsai-image)) |
+| `z-image-turbo` / `realvisxl` (instead of bonsai or the other image models, never alongside) | **not measured**: both ran at 1024² with `--offload-to-cpu` on the 3060 Ti (weights 6.2 / 6.6 GB staged from RAM) | sd-cli run 2026-10-30 ([details](services/llama-cpp.md#calling-z-image-turbo--realvisxl)) |
 | `minimax-h3` (instead of bonsai, never alongside) | 7322 MiB peak at 864x480x56 frames (sd-cli; RSS 29.2 GB) | measured 2026-09-28 ([details](services/llama-cpp.md#calling-minimax-h3)) |
+| `qwen4-35b` (instead of bonsai, never alongside) | **7747-7771 MiB peak** at `-c 122880`, q8_0 KV, `--moe-cache-mib 3072` (118K-token prompt OK); 131072 crashes at cuBLAS init, f16 KV ceiling 73728; routed experts (GGUF 33.5 GiB, Q4_K_M) stay in host RAM | configured 2026-12-04 ([decision](decisions/2026-12-04-qwen4-35b-moe-cache.md)) |
 
 fukurou-server (478 MiB) was on this card as of 2026-09-21, but was moved to
 the 1660 SUPER on 2026-09-22 via `GGML_VK_VISIBLE_DEVICES`
-(`modules/fukurou.nix`). The projector HDMI is also wired to this card, so
+(`modules/fukurou.nix`); as of 2026-11-08 it holds no VRAM at all (not re-measured). The projector HDMI is also wired to this card, so
 Xorg's VRAM use adds on top while projecting
 ([projector decision](decisions/2026-08-25-projector-hdmi-to-3060ti.md)).
 
@@ -83,7 +85,7 @@ raise it even if other resident usage drops.**
   allocates recurrent-state cache per slot, multiplying VRAM use several
   times over even at the same context, and OOMs the 27B. The embedding model
   keeps the default of 4 since it has no per-slot growing state.
-- `bonsai` sets `--cache-ram 16384` (host RAM, not VRAM; llama-server's default
+- `bonsai` sets `--cache-ram 4096` (host RAM, not VRAM; llama-server's default
   is 8192 MiB). Trial started 2026-10-05: with 8192 the prompt cache was full
   (10 evictions in 34 requests) and prefix reuse measured 26% (143,378 of
   194,413 prompt tokens recomputed). Re-measure reuse from the bonsai log
@@ -116,7 +118,7 @@ as "total capacity of 5.61 GiB").
 
 | resident | amount |
 |---|---|
-| fukurou (whisper.cpp, pinned by `modules/fukurou.nix`) | 479 MiB |
+| fukurou (whisper.cpp, pinned by `modules/fukurou.nix`) | 479 MiB as measured 2026-09-23; no VRAM since 2026-11-08 (whisper.cpp removed; not re-measured), total below not re-measured |
 | `embedding` (Qwen3-Embedding-4B Q4_K_M, `-c 8192`) | 3926 MiB |
 | `laya` (Laya multilingual 322M, fp16) | ~748 MiB (reference value, varies) |
 | **total** | **~5153 MiB** |

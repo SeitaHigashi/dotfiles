@@ -201,7 +201,7 @@ def main():
     for name, msgs, tools, tc, check in CASES:
         p, secs, last = 0, [], ""
         for _ in range(a.runs):
-            body, dt = post(a.url, {"model": "bonsai", "messages": msgs, "tools": tools,
+            body, dt = post(a.url, {"model": "chat", "messages": msgs, "tools": tools,
                                     "tool_choice": tc, "temperature": 0.5,
                                     "max_tokens": a.max_tokens})
             secs.append(dt)
@@ -214,7 +214,7 @@ def main():
     name, msgs, tools = CHAIN
     p, secs, last = 0, [], ""
     for _ in range(a.runs):
-        body, dt = post(a.url, {"model": "bonsai", "messages": msgs, "tools": tools,
+        body, dt = post(a.url, {"model": "chat", "messages": msgs, "tools": tools,
                                 "temperature": 0.5, "max_tokens": a.max_tokens})
         secs.append(dt)
         m = body["choices"][0]["message"]

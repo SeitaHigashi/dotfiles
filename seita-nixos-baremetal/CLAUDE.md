@@ -70,8 +70,9 @@ test suite.
 | `modules/reverse-proxy.nix` | Tailscale Serve as the single HTTPS entry point | [network.md](docs/network.md) |
 | `modules/ftb-evolution.nix` | FTB Evolution Minecraft server via podman | [minecraft.md](docs/services/minecraft.md) |
 | `modules/gpu.nix` | NVIDIA driver, 3060 Ti power limit | [gpu-driver.md](docs/gpu-driver.md) |
-| `modules/unfree.nix` | the only `allowUnfreePredicate` | [nixpkgs-channels.md](docs/nixpkgs-channels.md) |
+| `modules/unfree.nix` | the unfree policy (`allowUnfree = true`) | [nixpkgs-channels.md](docs/nixpkgs-channels.md) |
 | `modules/unstable.nix` | leaf packages from nixpkgs-unstable / nixpkgs-auto | [nixpkgs-channels.md](docs/nixpkgs-channels.md) |
+| `modules/xrdp.nix` | RDP remote desktop (xrdp, tailnet only) | [xrdp.md](docs/services/xrdp.md) |
 | `modules/notify.nix` | `host-notify` CLI + `local.notify.package`: generic n8n → Discord notification; also boot/crash report and OnFailure log tail | [notify.md](docs/services/notify.md) |
 | `modules/auto-update.nix` | unattended updates: podman auto-update (all containers), nightly `pkgs.auto` bump + switch | [auto-update.md](docs/services/auto-update.md) |
 | `../home-manager/nvim.nix` | Neovim plugins + generated init.lua from Nix (nix-lazy-nvim) | [neovim.md](docs/neovim.md) |
@@ -82,6 +83,7 @@ test suite.
 | `modules/openviking.nix` | OpenViking context DB (podman); inference via llama.cpp | [openviking.md](docs/services/openviking.md) |
 | `modules/comfyui.nix` | ComfyUI image generation (pip venv) — **disabled** since 2026-09-24 (`enable = false`) | [comfyui.md](docs/services/comfyui.md) |
 | `modules/fukurou.nix` | fukurou voice loop (built by hand in `~/src/fukurou`) | [fukurou.md](docs/services/fukurou.md) |
+| `modules/health.nix` | seita-health web UI + ingest (package from flake input `~/src/seita-health`, DB in that dir), Serve 9452 | [health.md](docs/services/health.md) |
 | `modules/desktop.nix` | KDE Plasma (X11) for the projector | [desktop.md](docs/services/desktop.md) |
 | `modules/monitoring.nix` | VictoriaMetrics + Loki + Grafana + exporters | [monitoring.md](docs/services/monitoring.md) |
 | `modules/alerting.nix` | Grafana alert rules (provisioned; git is the source of truth) | [alerting.md](docs/services/alerting.md) |
@@ -90,6 +92,9 @@ test suite.
 | `modules/multica.nix` | Multica (podman ×3), secrets via agenix | [multica.md](docs/services/multica.md) |
 | `modules/discord-bot.nix` | Discord Gateway bot → n8n webhook | [discord-bot.md](docs/services/discord-bot.md) |
 | `modules/automuteus.nix` | AutoMuteUs (podman ×5), secret via agenix, tailnet-only capture | [automuteus.md](docs/services/automuteus.md) |
+| `modules/couchdb.nix` | CouchDB (native) for Obsidian LiveSync, agenix secrets, svc:obsidian | [couchdb.md](docs/services/couchdb.md) |
+| `modules/livesync-bridge.nix` | headless LiveSync client (Deno, pinned source): CouchDB `obsidian` <-> `~/.obsidian`; off until its `.age` exists | [livesync-bridge.md](docs/services/livesync-bridge.md) |
+| `modules/qs-dev.nix` | host side of the Hyprland + Quickshell dev VM: `qsdev` wrapper, 5900 on tailscale0. Guest is the separate flake `~/src/qs-dev` (path-referenced, not an input) | `~/src/qs-dev/CLAUDE.md` |
 | `modules/resource-priority.nix` | CPU / memory priority across services (cgroup v2) | [resource-priority.md](docs/resource-priority.md) |
 
 ## Before you touch things
@@ -110,8 +115,8 @@ Each item has its full story in the linked doc; the one-liner is what must not b
 - **Resource limits for podman containers do not work via `systemd.services.podman-*.serviceConfig`** — conmon
   moves the container into `machine.slice`. Use `--cgroup-parent` and put weights on `systemd.slices`;
   `IOWeight` is ineffective on ZFS ([resource-priority.md](docs/resource-priority.md)).
-- **`allowUnfreePredicate` is defined only in `modules/unfree.nix`** (a function; two definitions collide).
-  A package can turn unfree when it moves to unstable (open-webui did).
+- **The unfree policy is defined only in `modules/unfree.nix`** (`nixpkgs.config.allowUnfree = true`).
+  A package can turn unfree when it moves to unstable (open-webui did; rtk's BSL relicense retired the allowlist in 2026-10).
 - After an NVIDIA driver version change, **reboot** — switch alone gives `Driver/library version mismatch`.
 - After changing `m.hostName` or `tailnetSuffix`, **restart `tailscale-serve` by hand**; the unit doesn't change,
   so switch won't restart it. Renaming the host has three more traps ([network.md](docs/network.md)).

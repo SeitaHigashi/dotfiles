@@ -38,6 +38,7 @@ When a `.nix` file changes, the docs it points to are updated in the same commit
 - [OpenViking](docs/services/openviking.md) — context DB for AI agents
 - [ComfyUI](docs/services/comfyui.md) — image generation, **disabled** since 2026-09-24; how to re-enable
 - [fukurou](docs/services/fukurou.md) — voice conversation loop (STT → LLM → TTS)
+- [Orca server](docs/services/orca-server.md) — headless Orca (`orca-ide serve`) for remote Orca clients, tailnet-only
 - [Desktop](docs/services/desktop.md) — KDE Plasma (X11) for the projector
 - [Monitoring](docs/services/monitoring.md) — VictoriaMetrics, Loki, Grafana, dashboards, Grafana MCP
 - [Claude Code telemetry](docs/services/claude-code-telemetry.md) — OTLP direct into VictoriaMetrics/Loki, dashboard 80
@@ -48,6 +49,8 @@ When a `.nix` file changes, the docs it points to are updated in the same commit
 - [Multica](docs/services/multica.md) — self-hosted AI coding-agent workspace
 - [Discord bot](docs/services/discord-bot.md) — Gateway → n8n webhook forwarder
 - [AutoMuteUs](docs/services/automuteus.md) — Among Us auto-mute Discord bot
+- [CouchDB](docs/services/couchdb.md) — sync server for Obsidian Self-hosted LiveSync (svc:obsidian)
+- [livesync-bridge](docs/services/livesync-bridge.md) — headless LiveSync client: Vault as plain files in `~/.obsidian`
 - [Minecraft (FTB Evolution)](docs/services/minecraft.md) — podman-hosted modpack server
 
 ## Runbooks
@@ -101,3 +104,6 @@ When a `.nix` file changes, the docs it points to are updated in the same commit
 - 2026-09-24 [ComfyUI disabled](docs/decisions/2026-09-24-comfyui-disabled.md)
 - 2026-10-04 [Claude Code OTLP straight into VictoriaMetrics / Loki](docs/decisions/2026-10-04-claude-code-otlp-direct-ingest.md)
 - 2026-10-10 [bonsai-image in llama-swap (gemlite on the 3060 Ti)](docs/decisions/2026-10-10-bonsai-image-in-llama-swap.md)
+- 2026-10-14 [nix-ld for the Claude Code remote CLI](docs/decisions/2026-10-14-nix-ld-for-claude-remote-cli.md)
+- 2026-11-11 [d1-2B (LFM3 decision model) in llama-swap](docs/decisions/2026-11-11-d1-2b-in-llama-swap.md)
+- 2026-12-04 [Qwen4-35B-A3B with the MoE expert cache (upstream v1.1.1)](docs/decisions/2026-12-04-qwen4-35b-moe-cache.md)

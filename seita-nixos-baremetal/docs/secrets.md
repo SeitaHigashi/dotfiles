@@ -25,6 +25,18 @@ sudo sh -c 'nix shell nixpkgs#ssh-to-age -c ssh-to-age -private-key \
 sudo chmod 600 /etc/age/host.key
 ```
 
+## Editing an existing secret
+
+`agenix -e` as the user fails with `age: error: no identity matched any of the recipients`: it
+looks in `~/.ssh`, but the only identity is the root-only `/etc/age/host.key`. Pass it explicitly:
+
+```sh
+cd secrets && sudo EDITOR=nvim $(which agenix) -e <name>.age -i /etc/age/host.key
+```
+
+Creating a new secret needs no identity (encryption uses only the public key), so that step works
+without sudo.
+
 ## Adding a new secret
 
 1. Encrypt the new file as `secrets/<name>.age` (agenix CLI, using the host public
