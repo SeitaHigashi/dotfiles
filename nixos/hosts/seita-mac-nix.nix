@@ -5,7 +5,6 @@
       ./seita-mac-nix-hardware.nix
       ../user.nix
       ../commons
-      inputs.hyprland.nixosModules.default
       inputs.dms.nixosModules.dank-material-shell
       inputs.dank-greeter.nixosModules.default
     ];

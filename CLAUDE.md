@@ -32,7 +32,7 @@ reference (services, ZFS/disko layout, GPU assignment, secrets via agenix, known
 | Secrets (agenix, seita-nixos-baremetal) | `seita-nixos-baremetal/secrets/` |
 | System config (seita-mac-nix / seita-wsl) | `nixos/hosts/*.nix`, `nixos/commons/` |
 | User packages, shell, git | `home-manager/home.nix` |
-| Hyprland WM | `home-manager/wm/hyprland.nix` |
+| Hyprland WM | `home-manager/wm/hyprland.lua` (Lua config, Hyprland >= 0.57), wired in by `home-manager/wm/hyprland.nix` |
 | Neovim plugins | `nvim/lua/plugins/` |
 | Neovim keybinds/LSP | `nvim/lua/keybinds.lua`, `nvim/lua/lsp-configs.lua` |
 

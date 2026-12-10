@@ -1,0 +1,212 @@
+-- Hyprland config (Lua). Hyprland 0.57 dropped hyprland.conf support, so
+-- home-manager writes this file into ~/.config/hypr/hyprland.lua via
+-- wayland.windowManager.hyprland.extraConfig (see ./hyprland.nix).
+-- API reference: https://wiki.hypr.land/configuring/
+
+local mod = "SUPER"
+
+local function key(...)
+    return table.concat({ ... }, " + ")
+end
+
+-- Run several dispatchers from a single bind, so the old "cyclenext" +
+-- "alterzorder" pair on the same key runs in a fixed order.
+local function chain(...)
+    local dispatchers = { ... }
+    return function()
+        for _, d in ipairs(dispatchers) do
+            hl.dispatch(d)
+        end
+    end
+end
+
+------------------
+---- MONITORS ----
+------------------
+
+hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "1.6" })
+
+---------------------
+---- LOOK & FEEL ----
+---------------------
+
+hl.config({
+    input = {
+        kb_layout    = "jp",
+        follow_mouse = 1,
+        touchpad = {
+            natural_scroll       = true,
+            clickfinger_behavior = true,
+        },
+        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+    },
+
+    general = {
+        gaps_in     = 3,
+        gaps_out    = 3,
+        border_size = 1,
+        col = {
+            active_border = "rgba(999999ff)",
+        },
+        layout = "dwindle",
+        -- layout = "scrolling",
+    },
+
+    decoration = {
+        rounding     = 4,
+        blur         = { size = 6 },
+        shadow       = { enabled = false },
+        dim_inactive = true,
+        dim_strength = 0.05,
+    },
+
+    misc = {
+        focus_on_activate        = true,
+        disable_hyprland_logo    = true,
+        disable_splash_rendering = true,
+    },
+})
+
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 8, bezier = "default", style = "slidefadevert" })
+
+-------------------
+---- AUTOSTART ----
+-------------------
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("fcitx5 -d -r")
+    hl.exec_cmd("fcitx5-remote -r")
+    hl.exec_cmd("discord --silent")
+    hl.exec_cmd("spotify")
+    hl.exec_cmd("tailscale systray")
+end)
+
+---------------------
+---- KEYBINDINGS ----
+---------------------
+
+hl.bind(key(mod, "SHIFT", "Q"), hl.dsp.window.close())
+hl.bind(key(mod, "M"), hl.dsp.exit())
+hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }))
+hl.bind(key(mod, "F"), hl.dsp.window.fullscreen())
+hl.bind(key(mod, "P"), hl.dsp.window.pin())
+hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"))
+
+-- Move focus / windows with mod + arrows or hjkl
+local directions = {
+    { arrow = "left",  vim = "H", dir = "left" },
+    { arrow = "right", vim = "L", dir = "right" },
+    { arrow = "up",    vim = "K", dir = "up" },
+    { arrow = "down",  vim = "J", dir = "down" },
+}
+for _, d in ipairs(directions) do
+    hl.bind(key(mod, d.arrow), hl.dsp.focus({ direction = d.dir }))
+    hl.bind(key(mod, d.vim), hl.dsp.focus({ direction = d.dir }))
+    hl.bind(key(mod, "SHIFT", d.vim), hl.dsp.window.move({ direction = d.dir }))
+end
+
+-- Switch workspaces with mod + [0-9], move the active window with mod + SHIFT + [0-9]
+for i = 1, 10 do
+    local k = tostring(i % 10) -- 10 maps to key 0
+    hl.bind(key(mod, k), hl.dsp.focus({ workspace = i }))
+    hl.bind(key(mod, "SHIFT", k), hl.dsp.window.move({ workspace = i }))
+end
+
+-- Special workspaces
+hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"))
+hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"))
+
+-- Scroll through existing workspaces with mod + scroll
+hl.bind(key(mod, "mouse_down"), hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(key(mod, "mouse_up"), hl.dsp.focus({ workspace = "e-1" }))
+
+-- Media keys
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"))
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"))
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
+
+-- Cycle windows and raise the newly focused one
+local raise = hl.dsp.window.alter_zorder({ mode = "top" })
+for _, m in ipairs({ mod, "ALT" }) do
+    hl.bind(key(m, "TAB"), chain(hl.dsp.window.cycle_next(), raise))
+    hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise))
+end
+
+-- Launcher on SUPER release (was bindr)
+hl.bind(key(mod, "SUPER_L"), hl.dsp.exec_cmd("dms ipc call spotlight open"), { release = true })
+
+-- Move/resize windows with mod + LMB/RMB and dragging (was bindm)
+hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true })
+hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true })
+
+-- Repeating brightness / volume keys (was binde)
+local function rep(k, cmd)
+    hl.bind(k, hl.dsp.exec_cmd(cmd), { repeating = true })
+end
+rep("XF86MonBrightnessDown", "brightnessctl s 5%-")
+rep("XF86MonBrightnessUp", "brightnessctl s 5%+")
+rep("XF86KbdBrightnessDown", "brightnessctl -d smc::kbd_backlight s 10%-")
+rep("XF86KbdBrightnessUp", "brightnessctl -d smc::kbd_backlight s 10%+")
+rep("XF86AudioRaiseVolume", "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 1%+")
+rep("XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-")
+
+------------------
+---- GESTURES ----
+------------------
+
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+hl.gesture({ fingers = 3, direction = "down", action = "special", workspace_name = "discord" })
+hl.gesture({ fingers = 3, direction = "up", action = "special", workspace_name = "spotify" })
+hl.gesture({ fingers = 4, direction = "swipe", action = "move" })
+hl.gesture({ fingers = 3, direction = "pinch", action = "fullscreen" })
+hl.gesture({ fingers = 4, direction = "pinch", action = "fullscreen" })
+
+----------------------
+---- WINDOW RULES ----
+----------------------
+
+-- Float every window by default, centered at 1300x900
+hl.window_rule({
+    name   = "float-by-default",
+    match  = { class = ".*" },
+    float  = true,
+    size   = "1300 900",
+    center = true,
+})
+
+-- If tiled windows are already on the workspace, open new windows tiled too
+hl.window_rule({
+    name  = "tile-when-tiled",
+    match = { workspace = "w[t2-99]" },
+    float = false,
+})
+
+-- Picture in picture
+hl.window_rule({
+    name        = "pip",
+    match       = { title = "(Picture\\s+in\\s+picture)" },
+    pin         = true,
+    size        = "320 180",
+    border_size = 0,
+    float       = true,
+    move        = "(monitor_w-320-8) (monitor_h-180-8)",
+})
+
+-- Special workspace apps
+hl.window_rule({
+    name           = "spotify",
+    match          = { class = "Spotify" },
+    float          = false,
+    workspace      = "special:spotify silent",
+    border_size    = 0,
+    suppress_event = "activate fullscreen fullscreenoutput maximize",
+})
+
+hl.window_rule({
+    name        = "discord",
+    match       = { class = "discord" },
+    float       = false,
+    workspace   = "special:discord silent",
+    border_size = 0,
+})
