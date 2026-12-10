@@ -70,6 +70,14 @@
   # The shell's QML, pinned by the irori flake input: `nix flake update irori` + switch to pull
   # new commits; `qs` (autostarted in home-manager/wm/hyprland.nix) reads ~/.config/quickshell.
   home-manager.users.seita.xdg.configFile."quickshell".source = "${inputs.irori}/quickshell";
+  # irori plugins: linked into ~/.config/irori/plugins/<id>; switch them on in Settings > Plugins
+  # (Nix only installs them). The Spotify Client ID is entered in the plugin's panel, never here.
+  home-manager.users.seita = {
+    imports = [ inputs.irori.homeManagerModules.default ];
+    programs.irori.plugins = [
+      inputs.irori-spotify.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ];
+  };
   # Feeds the shell's clipboard history panel (irori's dev VM runs this from its hyprland.conf exec-once).
   systemd.user.services.cliphist = {
     description = "Clipboard history (wl-paste -> cliphist)";
@@ -122,6 +130,7 @@
     awww matugen               # wallpaper picker + colors (swww was renamed awww)
     libsecret libnotify curl   # secret-tool (Notion token), notify-send, calendar sync
     cava                       # audio visualizer (services/Visualizer.qml)
+    qt6.qtimageformats         # WebP artwork (media player, irori-spotify playlist covers)
   ];
   # irori's ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through qtct.
   qt = { enable = true; platformTheme = "qt5ct"; };
