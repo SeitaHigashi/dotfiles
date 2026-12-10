@@ -78,36 +78,6 @@
       inputs.irori-spotify.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
-  # spotifyd (librespot): a Spotify Connect speaker without the Spotify app, so irori-spotify's
-  # Devices tab can send playback here. Logged in once with OAuth (no password, nothing in this repo):
-  #   spotifyd authenticate   # opens a browser; writes ~/.cache/spotifyd/oauth/credentials.json
-  #   systemctl --user start spotifyd
-  # LAN discovery is off (no mDNS / open port); the unit only starts once that credentials file exists,
-  # so it never restart-loops before login. MPRIS lets irori follow it locally without API calls.
-  home-manager.users.seita.xdg.configFile."spotifyd/spotifyd.conf".text = ''
-    [global]
-    device_name = "seita-mac-nix (spotifyd)"
-    device_type = "computer"
-    backend = "pulseaudio"
-    bitrate = 320
-    cache_path = "/home/seita/.cache/spotifyd"
-    no_audio_cache = true
-    use_mpris = true
-    disable_discovery = true
-  '';
-  systemd.user.services.spotifyd = {
-    description = "Spotify Connect speaker (spotifyd)";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" "pipewire-pulse.service" ];
-    unitConfig.ConditionPathExists = "%h/.cache/spotifyd/oauth/credentials.json";
-    serviceConfig = {
-      ExecStart = "${pkgs.spotifyd}/bin/spotifyd --no-daemon --config-path %h/.config/spotifyd/spotifyd.conf";
-      Restart = "on-failure";
-      RestartSec = 30;
-    };
-  };
-
   # Feeds the shell's clipboard history panel (irori's dev VM runs this from its hyprland.conf exec-once).
   systemd.user.services.cliphist = {
     description = "Clipboard history (wl-paste -> cliphist)";
@@ -160,7 +130,6 @@
     awww matugen               # wallpaper picker + colors (swww was renamed awww)
     libsecret libnotify curl   # secret-tool (Notion token), notify-send, calendar sync
     cava                       # audio visualizer (services/Visualizer.qml)
-    spotifyd                   # `spotifyd authenticate` (the speaker itself is the user service above)
     qt6.qtimageformats         # WebP artwork (media player, irori-spotify playlist covers)
   ];
   # irori's ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through qtct.
