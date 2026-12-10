@@ -31,7 +31,7 @@
     # ("wrong length for hash algorithm 'sha1'"), so it is pinned as a commit tarball.
     # To update: put the new commit of main here, then `nix flake update irori-spotify`.
     irori-spotify = {
-      url = "https://github.com/SeitaHigashi/irori-spotify/archive/24579df8db581270aa3d8c9ffebaf36d9bcbde4f2941d051a3cd56b2c872b70f.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-spotify/archive/46ed772e76f429929866823c5c19cb245fd80bb41ce5db5aa19767effc959cfc.tar.gz";
       inputs.irori.follows = "irori";
     };
   };
