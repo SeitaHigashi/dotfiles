@@ -9,8 +9,8 @@ local function key(...)
     return table.concat({ ... }, " + ")
 end
 
--- Run several dispatchers from a single bind (0.57 rejects duplicate keys,
--- so the old "cyclenext" + "alterzorder" pair must share one callback).
+-- Run several dispatchers from a single bind, so the old "cyclenext" +
+-- "alterzorder" pair on the same key runs in a fixed order.
 local function chain(...)
     local dispatchers = { ... }
     return function()
