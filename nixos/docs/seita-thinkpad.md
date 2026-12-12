@@ -45,6 +45,13 @@ Files: `hosts/seita-thinkpad.nix` (host), `hosts/seita-thinkpad-disko.nix` (disk
 ## Install
 
 Full Japanese runbook with checks: the "ThinkPad L13 Gen4 NixOS インストール手順書" doc.
+Shortest path: `nixos/scripts/install-thinkpad.sh` runs steps 1-4 below with checks:
+
+    bash <(curl -sL https://raw.githubusercontent.com/SeitaHigashi/dotfiles/main/nixos/scripts/install-thinkpad.sh)
+
+Or type nothing long on the ThinkPad: on the live USB run `passwd` (password for the `nixos`
+user) and `ip -4 a`, then `ssh nixos@<ip>` from another machine and paste from here.
+
 Commands below are the copy-paste version for the live USB (single boot, wipes nvme0n1).
 
 ```sh
