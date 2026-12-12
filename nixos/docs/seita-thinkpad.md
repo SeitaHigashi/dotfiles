@@ -19,7 +19,7 @@ Files: `hosts/seita-thinkpad.nix` (host), `hosts/seita-thinkpad-disko.nix` (disk
 | Unlock | LUKS passphrase | TPM2(+PIN) with lanzaboote may be added later as an extra keyslot, no reinstall. |
 | Sleep | lid = suspend-then-hibernate (2 h), zram for ordinary swapping | s2idle drains the battery; hibernation does not. |
 | Power | power-profiles-daemon (EPP) + thermald; scx_lavd only after measuring | TLP / auto-cpufreq fight ppd/EPP. |
-| ThinkPad | charge window 75-80 %, fwupd, fprintd (sudo) | |
+| ThinkPad | charge window 75-80 %, fwupd | No fingerprint reader on this unit (checked 2026-12-12). |
 | Daily tools | Brave, SSH config, Tailscale declarative | Manual by design: Brave Sync sign-in, `tailscale up`, new SSH key. |
 | Network | sshd only via tailscale0, no root login | The machine travels. |
 | Dual boot | **open** | Recommended: no Windows (OEM licence is in firmware, reinstall stays possible). `seita-thinkpad-disko.nix` assumes single boot. |
@@ -37,7 +37,6 @@ Files: `hosts/seita-thinkpad.nix` (host), `hosts/seita-thinkpad-disko.nix` (disk
    - Microphone and speakers (`pw-record`/`pw-play`, or a browser mic test)
    - Bluetooth: `bluetoothctl` -> `power on`, `scan on`, pair earbuds, play audio
    - Screen sharing can only be tested after install (it needs the Hyprland portal)
-   - Fingerprint sensor: `lsusb` (Synaptics/Goodix entry, or none)
    - `fwupdmgr get-devices` lists the system firmware (LVFS support)
    - Suspend/resume once (`systemctl suspend`)
 5. Generate the hardware config and commit it over the placeholder:

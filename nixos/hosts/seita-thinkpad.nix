@@ -91,15 +91,7 @@
   # Firmware updates via LVFS (`fwupdmgr refresh && fwupdmgr update`).
   services.fwupd.enable = true;
 
-  # Fingerprint (power-button sensor, if this unit has one: `lsusb` on the live USB; harmless
-  # otherwise). PAM fingerprint for sudo only. The greeter keeps the password (it also unlocks
-  # the keyring). hyprlock: PAM fprintd would make the password field wait for the sensor, so
-  # PAM stays password-only there; hyprlock's own `auth:fingerprint:enabled` is the way to add
-  # it, once tried on the real machine.
-  services.fprintd.enable = true;
-  security.pam.services.greetd.fprintAuth = false;
-  security.pam.services.login.fprintAuth = false;
-  security.pam.services.hyprlock.fprintAuth = false;
+  # No fingerprint reader on this unit (21FHS6HN00, checked 2026-12-12), so no fprintd.
 
   ############################################################################
   # Desktop basics
