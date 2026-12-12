@@ -39,6 +39,12 @@
       url = "https://github.com/SeitaHigashi/irori-spotify/archive/46ed772e76f429929866823c5c19cb245fd80bb41ce5db5aa19767effc959cfc.tar.gz";
       inputs.irori.follows = "irori";
     };
+    # irori-claude-usage: Claude 5-hour / weekly usage limits in irori's right island.
+    # Also a SHA-256 git repo, pinned as a commit tarball the same way as irori-spotify.
+    irori-claude-usage = {
+      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/9027777891ccfc8235b062098c8f4adab19ddc80a929f08a16a18adc35865f6b.tar.gz";
+      inputs.irori.follows = "irori";
+    };
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:
