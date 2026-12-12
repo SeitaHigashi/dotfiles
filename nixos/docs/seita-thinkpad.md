@@ -18,7 +18,7 @@ Files: `hosts/seita-thinkpad.nix` (host), `hosts/seita-thinkpad-disko.nix` (disk
 | Disk | ESP 1 GiB + LUKS2 -> LVM -> swap LV 18 GiB + btrfs (@root, @home, @nix) | ZFS rejected: hibernation is unsafe on ZFS, out-of-tree module, pool cannot shrink. |
 | Unlock | LUKS passphrase | TPM2(+PIN) with lanzaboote may be added later as an extra keyslot, no reinstall. |
 | Sleep | lid = suspend-then-hibernate (2 h), zram for ordinary swapping | s2idle drains the battery; hibernation does not. |
-| Power | power-profiles-daemon (EPP) + thermald; scx_lavd only after measuring | TLP / auto-cpufreq fight ppd/EPP. |
+| Power | power-profiles-daemon (EPP + DYTC), power-saver on battery / balanced on AC; ASPM powersupersave, PCI runtime PM; scx_lavd only after measuring | TLP / auto-cpufreq fight ppd/EPP. No thermald: it refuses to run on DYTC ThinkPads. |
 | ThinkPad | charge window 75-80 %, fwupd | No fingerprint reader on this unit (checked 2026-12-12). |
 | Daily tools | Brave, SSH config, Tailscale declarative | Manual by design: Brave Sync sign-in, `tailscale up`, new SSH key. |
 | Network | sshd only via tailscale0, no root login | The machine travels. |
@@ -116,7 +116,7 @@ share and a Bluetooth headset mic in a test meeting in Brave.
 With HT on, the kernel prefers P-cores (ITMT); capacity/energy-aware scheduling only exists
 for hybrid CPUs without SMT. Plan:
 
-1. Baseline with ppd + thermald: power draw (W, `powertop`) at idle, during YouTube, and with
+1. Baseline with ppd: power draw (W, `powertop`) at idle, during YouTube, and with
    many tabs, in each ppd profile; `turbostat` shows which cores are busy.
 2. Enable `services.scx-loader` with `scx_lavd` (autopower: follows the ppd profile, core
    compaction at low load), repeat the same measurements, keep it if better.
