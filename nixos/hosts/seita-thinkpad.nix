@@ -65,11 +65,13 @@
   # on this platform", measured 2026-12-12) — Lenovo's DYTC firmware owns the thermal envelope.
   services.power-profiles-daemon.enable = true;
 
-  # Follow the charger: power-saver on battery, balanced on AC. Runs at boot and on every AC
-  # plug/unplug; a profile picked by hand (irori / powerprofilesctl) holds until the next change.
+  # Follow the charger: power-saver on battery, balanced on AC. Runs whenever ppd starts and on
+  # every AC plug/unplug; a profile picked by hand (irori / powerprofilesctl) holds until the
+  # next change. Hooked to ppd, not multi-user.target: ppd is ordered after multi-user.target,
+  # so that was an ordering cycle and systemd dropped this job at boot (seen 2026-12-12).
   systemd.services.ppd-follow-ac = {
     description = "Set power profile from AC state";
-    wantedBy = [ "multi-user.target" ];
+    wantedBy = [ "power-profiles-daemon.service" ];
     after = [ "power-profiles-daemon.service" ];
     requires = [ "power-profiles-daemon.service" ];
     serviceConfig.Type = "oneshot";
@@ -222,6 +224,36 @@
     # 13.3" 1920x1200 panel: 1.25 gives a 1536x960 desktop (the shared 1.6 is for the Mac's
     # Retina panel and makes everything too big here). 1.5 (1280x800) if text is too small.
     wayland.windowManager.hyprland.settings.monitor = [ "eDP-1, preferred, auto, 1.25" ];
+
+    # hypridle (system user unit, already enabled) exited at every login for lack of a config,
+    # so the screen never dimmed, blanked or locked. irori's Stay Awake tile and Brave video
+    # playback hold idle inhibitors, which hypridle honours. hyprlock uses its packaged default
+    # config. Idle suspend only on battery: on AC the machine stays up for SSH sessions.
+    xdg.configFile."hypr/hypridle.conf".text = ''
+      general {
+        lock_cmd = pidof hyprlock || hyprlock
+        before_sleep_cmd = loginctl lock-session
+        after_sleep_cmd = hyprctl dispatch dpms on
+      }
+      listener {
+        timeout = 150
+        on-timeout = brightnessctl -s set 10%
+        on-resume = brightnessctl -r
+      }
+      listener {
+        timeout = 300
+        on-timeout = loginctl lock-session
+      }
+      listener {
+        timeout = 330
+        on-timeout = hyprctl dispatch dpms off
+        on-resume = hyprctl dispatch dpms on
+      }
+      listener {
+        timeout = 900
+        on-timeout = systemd-ac-power || systemctl suspend-then-hibernate
+      }
+    '';
 
     programs.brave = {
       enable = true;
