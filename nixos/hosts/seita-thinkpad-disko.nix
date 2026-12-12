@@ -25,7 +25,9 @@
   disko.devices = {
     disk.main = {
       type = "disk";
-      # Check with `lsblk` on the live USB; the L13 Gen4 has a single M.2 slot.
+      # Confirmed on the live USB 2026-12-12: nvme0n1, 238.5G (Windows ESP 200M, MSR, C:, recovery).
+      # Kept as /dev/nvme0n1, not by-id: the L13 Gen4 has one M.2 slot and USB sticks show up
+      # as sdX, so the name cannot point at another disk. Re-check with `lsblk` before disko.
       device = "/dev/nvme0n1";
       content = {
         type = "gpt";
