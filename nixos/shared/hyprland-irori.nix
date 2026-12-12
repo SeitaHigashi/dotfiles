@@ -51,6 +51,9 @@
       inputs.irori-spotify.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
+  # Battery for irori's right island, Control Center and low battery mode (services/Battery.qml reads
+  # UPower over D-Bus). Without the daemon the shell sees no battery and hides those parts, as on a desktop.
+  services.upower.enable = true;
   # Feeds the shell's clipboard history panel (irori's dev VM runs this from its hyprland.conf exec-once).
   systemd.user.services.cliphist = {
     description = "Clipboard history (wl-paste -> cliphist)";
