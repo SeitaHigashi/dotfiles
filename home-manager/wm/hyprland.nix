@@ -187,7 +187,9 @@ lib.mkIf osConfig.programs.hyprland.enable {
         "4, pinch, fullscreen"
       ];
 
-      monitor = [
+      # 1.6 suits the MacBook Pro's 2560x1600 Retina panel. Hosts override it (mkDefault),
+      # e.g. seita-thinkpad (1920x1200 13.3") sets 1.25 in nixos/hosts/seita-thinkpad.nix.
+      monitor = lib.mkDefault [
         "eDP-1, preferred, auto, 1.6"
       ];
     };
