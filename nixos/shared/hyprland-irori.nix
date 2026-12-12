@@ -49,6 +49,7 @@
     imports = [ inputs.irori.homeManagerModules.default ];
     programs.irori.plugins = [
       inputs.irori-spotify.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.irori-claude-usage.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
   # Battery for irori's right island, Control Center and low battery mode (services/Battery.qml reads
