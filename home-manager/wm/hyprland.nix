@@ -111,7 +111,8 @@ lib.mkIf osConfig.programs.hyprland.enable {
       ];
 
       input = {
-          kb_layout = "jp";
+          # Follows the host's xkb layout: seita-mac-nix = jp, seita-thinkpad = us.
+          kb_layout = osConfig.services.xserver.xkb.layout;
           follow_mouse = 1;
           touchpad = {
               natural_scroll = "yes";

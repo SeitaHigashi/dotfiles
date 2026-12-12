@@ -15,6 +15,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agenix.url = "github:ryantm/agenix";
+    # Declarative partitioning / LUKS / LVM / btrfs for seita-thinkpad (hosts/seita-thinkpad-disko.nix).
+    disko = {
+      url = "github:nix-community/disko/latest";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # greeter moved out of dms (dms 2026-11: nixosModules.greeter is now an empty stub)
     dank-greeter = {
       url = "github:duxlabs-dev/dux-greeter";
@@ -70,6 +75,16 @@
         specialArgs = { inherit inputs; }; # this is the important part
         modules = [
           ./hosts/seita-mac-nix.nix
+        ] ++ hm;
+      };
+      # ThinkPad L13 Gen4 (21FH). Shares this flake's lock with seita-mac-nix: update + check on
+      # the Mac first, then switch here. Design and install runbook: docs/seita-thinkpad.md.
+      seita-thinkpad = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs; };
+        modules = [
+          inputs.disko.nixosModules.disko
+          ./hosts/seita-thinkpad.nix
         ] ++ hm;
       };
 #       seita-wsl = nixpkgs.lib.nixosSystem {
