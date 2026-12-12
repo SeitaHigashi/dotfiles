@@ -13,8 +13,7 @@
 # Swap is an LV, not a btrfs swapfile, so hibernation needs no resume_offset computed after
 # install (that would be manual state). zram (host file) takes ordinary swapping first.
 #
-# PRE-CONDITION: the dual-boot question is still open (2026-12-12). This file assumes the
-# recommended single boot and WIPES the whole disk. If Windows stays, rewrite this first.
+# Single boot, decided 2026-12-12: Windows is not kept. Running disko WIPES the whole disk.
 #
 # Run from the NixOS live USB (docs/seita-thinkpad.md):
 #   sudo nix run github:nix-community/disko/latest -- --mode destroy,format,mount \

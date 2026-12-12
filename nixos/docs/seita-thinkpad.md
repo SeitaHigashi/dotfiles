@@ -22,7 +22,7 @@ Files: `hosts/seita-thinkpad.nix` (host), `hosts/seita-thinkpad-disko.nix` (disk
 | ThinkPad | charge window 75-80 %, fwupd | No fingerprint reader on this unit (checked 2026-12-12). |
 | Daily tools | Brave, SSH config, Tailscale declarative | Manual by design: Brave Sync sign-in, `tailscale up`, new SSH key. |
 | Network | sshd only via tailscale0, no root login | The machine travels. |
-| Dual boot | **open** | Recommended: no Windows (OEM licence is in firmware, reinstall stays possible). `seita-thinkpad-disko.nix` assumes single boot. |
+| Dual boot | No: NixOS only, whole disk | OEM licence is in firmware, so Windows can be reinstalled from Microsoft media if ever needed. |
 
 ## Before install (while Windows is still on the disk)
 
