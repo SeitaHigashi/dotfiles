@@ -1,0 +1,79 @@
+{ inputs, config, pkgs, ... }:
+
+##############################################################################
+# Hyprland desktop with the irori Quickshell shell, shared by the laptops
+# (seita-mac-nix, seita-thinkpad). Moved verbatim out of hosts/seita-mac-nix.nix
+# on 2026-12-12; nothing here is host-specific. Keyboard layout comes from each
+# host's services.xserver.xkb.layout (home-manager/wm/hyprland.nix reads it).
+##############################################################################
+{
+  imports = [
+    inputs.hyprland.nixosModules.default
+  ];
+
+  services.greetd = {
+    enable = true;
+    settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd Hyprland";
+  };
+
+  nix.settings = {
+    substituters = ["https://hyprland.cachix.org"];
+    trusted-substituters = ["https://hyprland.cachix.org"];
+    trusted-public-keys = ["hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="];
+  };
+
+  programs.hyprland = {
+    enable = true;
+    package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
+    # make sure to also set the portal package, so that they are in sync
+    portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+    # withUWSM = true;
+  };
+
+  # The flake Hyprland is built against its own nixpkgs; its libgbm (26.0.x) cannot load the
+  # system mesa's GBM backend (26.3.x) and Hyprland aborts with "CBackend::create() failed"
+  # (measured in a VM of this config, 2026-12-09). Align the driver with Hyprland's nixpkgs
+  # (Hyprland wiki's fix). Way back: delete these two lines once the inputs share one nixpkgs.
+  hardware.graphics.package = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mesa;
+  hardware.graphics.package32 = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.pkgsi686Linux.mesa;
+
+  # Runtime tools the irori Quickshell shell calls; missing ones fail
+  # silently (no screenshot, empty clipboard history). hyprlock via its module for the PAM service.
+  programs.hyprlock.enable = true;
+  # The shell's QML, pinned by the irori flake input: `nix flake update irori` + switch to pull
+  # new commits; `qs` (autostarted in home-manager/wm/hyprland.nix) reads ~/.config/quickshell.
+  home-manager.users.seita.xdg.configFile."quickshell".source = "${inputs.irori}/quickshell";
+  # irori plugins: linked into ~/.config/irori/plugins/<id>; switch them on in Settings > Plugins
+  # (Nix only installs them). The Spotify Client ID is entered in the plugin's panel, never here.
+  home-manager.users.seita = {
+    imports = [ inputs.irori.homeManagerModules.default ];
+    programs.irori.plugins = [
+      inputs.irori-spotify.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ];
+  };
+  # Feeds the shell's clipboard history panel (irori's dev VM runs this from its hyprland.conf exec-once).
+  systemd.user.services.cliphist = {
+    description = "Clipboard history (wl-paste -> cliphist)";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --watch ${pkgs.cliphist}/bin/cliphist store";
+      Restart = "on-failure";
+    };
+  };
+
+  environment.systemPackages = with pkgs; [
+    # irori shell runtime (see programs.hyprlock above); quickshell came from DMS before
+    quickshell
+    grim slurp wf-recorder     # capture
+    cliphist wl-clipboard      # clipboard history
+    hyprsunset brightnessctl   # night light, brightness
+    awww matugen               # wallpaper picker + colors (swww was renamed awww)
+    libsecret libnotify curl   # secret-tool (Notion token), notify-send, calendar sync
+    cava                       # audio visualizer (services/Visualizer.qml)
+    qt6.qtimageformats         # WebP artwork (media player, irori-spotify playlist covers)
+  ];
+  # irori's ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through qtct.
+  qt = { enable = true; platformTheme = "qt5ct"; };
+}
