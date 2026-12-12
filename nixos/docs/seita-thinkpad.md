@@ -44,26 +44,52 @@ Files: `hosts/seita-thinkpad.nix` (host), `hosts/seita-thinkpad-disko.nix` (disk
 
 ## Install
 
-On a machine with this repo (the Mac): `cd nixos && nix flake lock` (adds the `disko`
-input), commit, push. Then on the live USB:
+Full Japanese runbook with checks: the "ThinkPad L13 Gen4 NixOS インストール手順書" doc.
+Commands below are the copy-paste version for the live USB (single boot, wipes nvme0n1).
 
 ```sh
-git clone https://github.com/SeitaHigashi/dotfiles && cd dotfiles/nixos
-# WIPES nvme0n1; asks for the LUKS passphrase
-sudo nix --extra-experimental-features 'nix-command flakes' run github:nix-community/disko/latest -- \
-  --mode destroy,format,mount --flake .#seita-thinkpad
-sudo nixos-install --flake .#seita-thinkpad --no-root-passwd
+# 1. repo + real hardware config
+nix-shell -p git
+git clone https://github.com/SeitaHigashi/dotfiles ~/dotfiles
+cd ~/dotfiles/nixos
+sudo nixos-generate-config --no-filesystems --show-hardware-config > hosts/seita-thinkpad-hardware.nix
+
+# 2. disk: check first that nvme0n1 is the 238.5G internal disk
+lsblk
+sudo nix --extra-experimental-features 'nix-command flakes' \
+  run github:nix-community/disko/latest -- \
+  --mode destroy,format,mount --flake .#seita-thinkpad     # asks for the LUKS passphrase
+findmnt -R /mnt                                           # /mnt, /mnt/home, /mnt/nix, /mnt/boot
+
+# 3. put the repo on the new disk, install
+sudo mkdir -p /mnt/home/seita
+sudo cp -a ~/dotfiles /mnt/home/seita/dotfiles
+cd /mnt/home/seita/dotfiles/nixos
+sudo nixos-install --flake .#seita-thinkpad --no-root-passwd \
+  --option extra-substituters https://hyprland.cachix.org \
+  --option extra-trusted-public-keys hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc=
+
+# 4. user password, ownership, reboot (pull the USB stick)
 sudo nixos-enter --root /mnt -c 'passwd seita'
+sudo nixos-enter --root /mnt -c 'chown -R seita:users /home/seita'
 reboot
 ```
 
-After the first boot: `tailscale up`, `ssh-keygen -t ed25519`, add the public key to
-`seita-nixos-baremetal/machine.nix` `userSshKeys` (server rebuild), sign in to Brave Sync,
-clone this repo and point `/etc/nixos` at `nixos/` (same symlink as the Mac).
+After the first boot (manual by design):
 
-Checks: hibernate (`systemctl hibernate`, passphrase on resume), charge window
-(`cat /sys/class/power_supply/BAT0/charge_control_*_threshold`), camera / screen share in a
-test meeting in Brave, Bluetooth headset mic (HFP/mSBC) in the same meeting.
+```sh
+nmtui                                   # Wi-Fi
+sudo tailscale up
+ssh-keygen -t ed25519 -C seita-thinkpad # add .pub to seita-nixos-baremetal/machine.nix userSshKeys and to GitHub
+sudo ln -sfn ~/dotfiles/nixos /etc/nixos
+cd ~/dotfiles && git remote set-url origin git@github.com:SeitaHigashi/dotfiles.git
+git add nixos/hosts/seita-thinkpad-hardware.nix && git commit -m "seita-thinkpad: real hardware configuration" && git push
+sudo nixos-rebuild switch --flake /etc/nixos#seita-thinkpad
+```
+
+Then sign in to Brave Sync. Checks: hibernate (`systemctl hibernate`, passphrase on resume),
+charge window (`cat /sys/class/power_supply/BAT0/charge_control_*_threshold`), camera, screen
+share and a Bluetooth headset mic in a test meeting in Brave.
 
 ## Updates and rollback
 
