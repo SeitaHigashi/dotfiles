@@ -182,6 +182,7 @@
 
     programs.ssh = {
       enable = true;
+      enableDefaultConfig = false; # HM is dropping its implicit Host * defaults; plain ssh defaults
       matchBlocks."seita-nixos-baremetal" = {
         hostname = "seita-nixos-baremetal"; # Tailscale MagicDNS name
         user = "seita";
