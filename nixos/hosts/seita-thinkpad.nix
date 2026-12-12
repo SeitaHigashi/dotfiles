@@ -5,8 +5,9 @@
 # US keyboard. Portable terminal: browser (Brave), SSH to seita-nixos-baremetal over Tailscale.
 #
 # Decisions (2026-12-12): nixpkgs-unstable in this flake next to seita-mac-nix; Hyprland + irori
-# (shared module); LUKS2 passphrase -> LVM -> btrfs + swap LV with hibernation; ppd + thermald
-# baseline, sched_ext (scx_lavd) only after measuring. Details: ../docs/seita-thinkpad.md.
+# (shared module); LUKS2 passphrase -> LVM -> btrfs + swap LV with hibernation; ppd baseline
+# (thermald dropped 2026-12-12: DYTC platform), sched_ext (scx_lavd) only after measuring.
+# Details: ../docs/seita-thinkpad.md.
 ##############################################################################
 {
   imports = [
@@ -57,11 +58,42 @@
   hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
   environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
 
-  # Power: power-profiles-daemon drives intel_pstate EPP (power-saver / balanced /
-  # performance); thermald keeps the U-series inside its thermal envelope.
+  # Power: power-profiles-daemon drives intel_pstate EPP and the firmware's DYTC
+  # platform_profile (low-power / balanced / performance) together.
   # Not TLP / auto-cpufreq: they fight ppd and EPP, and scx_lavd --autopower reads ppd.
+  # No thermald: it exits at start on this machine ("dytc_lapmode present: Thermald can't run
+  # on this platform", measured 2026-12-12) — Lenovo's DYTC firmware owns the thermal envelope.
   services.power-profiles-daemon.enable = true;
-  services.thermald.enable = true;
+
+  # Follow the charger: power-saver on battery, balanced on AC. Runs at boot and on every AC
+  # plug/unplug; a profile picked by hand (irori / powerprofilesctl) holds until the next change.
+  systemd.services.ppd-follow-ac = {
+    description = "Set power profile from AC state";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "power-profiles-daemon.service" ];
+    requires = [ "power-profiles-daemon.service" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      if [ "$(cat /sys/class/power_supply/AC/online)" = 1 ]; then p=balanced; else p=power-saver; fi
+      ${config.services.power-profiles-daemon.package}/bin/powerprofilesctl set "$p"
+    '';
+  };
+
+  # Idle power. PCIe ASPM incl. L1 substates lets the package reach deep C-states at idle
+  # (kernel param: try with a one-shot boot first, docs/seita-thinkpad.md). PCI runtime PM:
+  # Wi-Fi, NVMe and AMT were left "on" (never suspended). NMI watchdog off and lazier
+  # writeback: fewer wakeups (what powertop's tunables suggest). USB autosuspend is left
+  # alone on purpose: it makes mice/keyboards lag on wake.
+  boot.kernelParams = [ "pcie_aspm.policy=powersupersave" ];
+  boot.kernel.sysctl = {
+    "kernel.nmi_watchdog" = 0;
+    "vm.dirty_writeback_centisecs" = 1500;
+  };
+  networking.networkmanager.wifi.powersave = true;
+
+  # Housekeeping only on AC: a skipped run waits for the next timer.
+  systemd.services.nix-gc.unitConfig.ConditionACPower = true;
+  systemd.services.nix-optimise.unitConfig.ConditionACPower = true;
 
   # Hybrid-core phase 2 — enable only after the baseline battery numbers are taken
   # (docs/seita-thinkpad.md "Hybrid cores"). sched_ext falls back to the kernel
@@ -83,9 +115,26 @@
   ############################################################################
   # ThinkPad specifics
   ############################################################################
-  # Charge window 75-80 % (thinkpad_acpi; the EC keeps it across reboots, this re-applies it).
+  # Charge window 75-80 %. Not a udev ATTR rule on BAT0 "add": thinkpad_acpi adds the
+  # threshold attributes ~1 s after BAT0 appears, so that rule silently did nothing (read 0/100
+  # on 2026-12-12). This waits for them. Start before end: valid from the 0/100 default.
+  systemd.services.battery-charge-threshold = {
+    description = "ThinkPad battery charge window 75-80 %";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
+    script = ''
+      b=/sys/class/power_supply/BAT0
+      for _ in $(seq 30); do [ -w $b/charge_control_end_threshold ] && break; sleep 1; done
+      echo 75 > $b/charge_control_start_threshold
+      echo 80 > $b/charge_control_end_threshold
+    '';
+  };
+
   services.udev.extraRules = ''
-    ACTION=="add", SUBSYSTEM=="power_supply", KERNEL=="BAT0", ATTR{charge_control_start_threshold}="75", ATTR{charge_control_end_threshold}="80"
+    # PCI runtime power management for every device (powertop --auto-tune, PCI part only).
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{power/control}="auto"
+    # Re-pick the power profile when the charger is plugged / unplugged.
+    SUBSYSTEM=="power_supply", KERNEL=="AC", ACTION=="change", RUN+="${pkgs.systemd}/bin/systemctl --no-block start ppd-follow-ac.service"
   '';
 
   # Firmware updates via LVFS (`fwupdmgr refresh && fwupdmgr update`).
