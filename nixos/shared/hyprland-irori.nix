@@ -1,4 +1,4 @@
-{ inputs, config, pkgs, ... }:
+{ inputs, config, lib, pkgs, ... }:
 
 ##############################################################################
 # Hyprland desktop with the irori Quickshell shell, shared by the laptops
@@ -76,7 +76,21 @@
     libsecret libnotify curl   # secret-tool (Notion token), notify-send, calendar sync
     cava                       # audio visualizer (services/Visualizer.qml)
     qt6.qtimageformats         # WebP artwork (media player, irori-spotify playlist covers)
+    adw-gtk3 glib              # Color mode: GTK3 light/dark theme, gsettings (see the end of this file)
   ];
   # irori's ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through qtct.
   qt = { enable = true; platformTheme = "qt5ct"; };
+
+  # irori Color mode (Settings > Appearance, "App color scheme" target): the shell switches dark/light
+  # at runtime with `gsettings` (color-scheme, and gtk-theme adw-gtk3 / adw-gtk3-dark for GTK3 apps).
+  # Browsers / Electron / libadwaita read color-scheme from the portal's Settings interface, which the
+  # gtk backend serves; dconf stores it. home-manager/home.nix pins a GTK theme for the other hosts:
+  # a pinned theme would reset gtk-theme on every switch and make gtk-4.0/gtk.css a read-only link
+  # that irori's GTK colours can't be written over, so these hosts leave the theme to irori.
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  programs.dconf.enable = true;
+  home-manager.users.seita.gtk = {
+    theme = lib.mkForce null;
+    gtk4.theme = lib.mkForce null;
+  };
 }
