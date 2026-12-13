@@ -241,13 +241,14 @@
   };
   # nixpkgs' wpa_supplicant module restarts wpa_supplicant whenever a wlan netdev appears or goes
   # (udev rule in 99-local.rules). Each Miracast connection adds a p2p-… group interface, so that
-  # restart tears the connection down right away. A later rules file clears RUN for those interfaces.
+  # restart tears the connection down right away. A later rules file replaces RUN for those
+  # interfaces with a no-op (systemd >= 262's `udevadm verify` rejects an empty RUN="").
   services.udev.packages = [
     (pkgs.writeTextFile {
       name = "keep-wpa-supplicant-on-p2p";
       destination = "/etc/udev/rules.d/99-zz-keep-wpa-supplicant-on-p2p.rules";
       text = ''
-        ACTION=="add|remove", SUBSYSTEM=="net", ENV{DEVTYPE}=="wlan", KERNEL=="p2p-*", RUN=""
+        ACTION=="add|remove", SUBSYSTEM=="net", ENV{DEVTYPE}=="wlan", KERNEL=="p2p-*", RUN="${pkgs.coreutils}/bin/true"
       '';
     })
   ];
