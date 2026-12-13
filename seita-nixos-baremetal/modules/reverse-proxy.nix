@@ -146,6 +146,12 @@ let
     # Tailscale Service svc:obsidian: CouchDB for Obsidian LiveSync (modules/couchdb.nix;
     # auth required). Named after the use, not the backend. Same drain + clear caveat as svc:webui.
     { path = null;       httpsPort = 443;   port = 5984;   service = "obsidian"; note = "couchdb (Obsidian LiveSync) as Tailscale Service svc:obsidian"; }
+    # Tailscale Service svc:couple2: couple/family chat PoC v2 (~/src/poc-couple2, modules/couple2.nix).
+    # Same drain + clear caveat as svc:webui. ★ No auth (X-User-Id only): never funnel.
+    { path = null;       httpsPort = 443;   port = 8096;   service = "couple2";  note = "couple2 chat PoC as Tailscale Service svc:couple2"; }
+    # Tailscale Service svc:ntfy: self-hosted ntfy for couple2 push (modules/couple2.nix).
+    # Same drain + clear caveat as svc:webui. ★ No auth (unguessable topics only): never funnel.
+    { path = null;       httpsPort = 443;   port = 2586;   service = "ntfy";     note = "ntfy for couple2 push as Tailscale Service svc:ntfy"; }
   ];
 
   # Plain rows first (routes order), then Service rows (routes order): the unit runs

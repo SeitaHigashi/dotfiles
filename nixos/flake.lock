@@ -130,6 +130,27 @@
         "type": "github"
       }
     },
+    "disko": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1768920986,
+        "narHash": "sha256-CNzzBsRhq7gg4BMBuTDObiWDH/rFYHEuDRVOwCcwXw4=",
+        "owner": "nix-community",
+        "repo": "disko",
+        "rev": "de5708739256238fb912c62f03988815db89ec9a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "latest",
+        "repo": "disko",
+        "type": "github"
+      }
+    },
     "dms": {
       "inputs": {
         "dank-qml-common": "dank-qml-common_2",
@@ -300,11 +321,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1778876681,
-        "narHash": "sha256-9XOIxYLBp+sJsPWNnNyk1aVfYXuuRJZ4Anpplm9Tn8g=",
+        "lastModified": 1797038586,
+        "narHash": "sha256-BAeblF1vhRSieACIPO/f7nRQf3Sg+SjUnzUfTohkbkg=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "c7fad8197070948d8aa02cb8922240ee129cab2e",
+        "rev": "0b24159c6be524bdfa9f757e679c3d3f35cae85e",
         "type": "github"
       },
       "original": {
@@ -662,6 +683,95 @@
         "type": "github"
       }
     },
+    "irori": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797158384,
+        "narHash": "sha256-lU1lP5wC8RFFrhUQRBMy9lI1g6uhSDUtua4UGwJx6o8=",
+        "owner": "SeitaHigashi",
+        "repo": "irori",
+        "rev": "4353c0018487eb414c6bb9379058a98cd0173155",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "irori",
+        "type": "github"
+      }
+    },
+    "irori-claude-usage": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-claude-usage",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797123560,
+        "narHash": "sha256-Yf9t5iDfmrOk6kEkgdBRpraFz9M32olTMbOrW9hVp8E=",
+        "type": "tarball",
+        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz"
+      }
+    },
+    "irori-lyrics": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-lyrics",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797157663,
+        "narHash": "sha256-gXP5a0JmN+FVOR4isqkd/AWhYgrmooHLAjxZsbh86xo=",
+        "owner": "SeitaHigashi",
+        "repo": "irori-lyrics",
+        "rev": "a81a4dc249700e719f28f1ece6f057146cda12a8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "irori-lyrics",
+        "type": "github"
+      }
+    },
+    "irori-spotify": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-spotify",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796910088,
+        "narHash": "sha256-FcqEifgkB/bmu6OzJMJlcXPQmfcsCdDtrBS8wdMCCkI=",
+        "type": "tarball",
+        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/46ed772e76f429929866823c5c19cb245fd80bb41ce5db5aa19767effc959cfc.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/46ed772e76f429929866823c5c19cb245fd80bb41ce5db5aa19767effc959cfc.tar.gz"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1754028485,
@@ -712,11 +822,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1795155813,
-        "narHash": "sha256-9dFqyDnQ8fKpkdv5pha+S7qR1HXIiJ8Ndkv+CXDzJu8=",
+        "lastModified": 1797024251,
+        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "b758f1622588b4d5ce019971748a68be80e5943c",
+        "rev": "5845f98838c97f955775009bea141c8e442b692c",
         "type": "github"
       },
       "original": {
@@ -862,11 +972,16 @@
       "inputs": {
         "agenix": "agenix",
         "dank-greeter": "dank-greeter",
+        "disko": "disko",
         "dms": "dms",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "hyprland": "hyprland",
         "hyprland-plugins": "hyprland-plugins",
+        "irori": "irori",
+        "irori-claude-usage": "irori-claude-usage",
+        "irori-lyrics": "irori-lyrics",
+        "irori-spotify": "irori-spotify",
         "nixpkgs": "nixpkgs_4"
       }
     },

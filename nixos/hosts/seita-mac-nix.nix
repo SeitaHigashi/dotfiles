@@ -5,8 +5,13 @@
       ./seita-mac-nix-hardware.nix
       ../user.nix
       ../commons
-      inputs.dms.nixosModules.dank-material-shell
-      inputs.dank-greeter.nixosModules.default
+      # Hyprland + irori shell, greetd, cliphist, shell runtime packages (shared with seita-thinkpad)
+      ../shared/hyprland-irori.nix
+      # DMS replaced by the irori Quickshell shell (2026-12-09). Way back: uncomment these two
+      # imports, programs.dms-greeter and programs.dank-material-shell below, drop the tuigreet
+      # greetd block (now in ../shared/hyprland-irori.nix), and restore the dms SUPER_L bind in home-manager/wm/hyprland.lua.
+      # inputs.dms.nixosModules.dank-material-shell
+      # inputs.dank-greeter.nixosModules.default
     ];
 
   # Bootloader.
@@ -30,32 +35,18 @@
   # Enable the GNOME Desktop Environment.
   services.desktopManager.cosmic.enable = true;
 
-  programs.dms-greeter = {
-    enable = true;
-    compositor.name = "hyprland";  # Or "hyprland" or "sway"
-  };
+  # programs.dms-greeter = {
+  #   enable = true;
+  #   compositor.name = "hyprland";  # Or "hyprland" or "sway"
+  # };
 
-  nix.settings = {
-    substituters = ["https://hyprland.cachix.org"];
-    trusted-substituters = ["https://hyprland.cachix.org"];
-    trusted-public-keys = ["hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="];
-  };
-
-  programs.hyprland = {
-    enable = true;
-    package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-    # make sure to also set the portal package, so that they are in sync
-    portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
-    # withUWSM = true;
-  };
-
-  programs.dank-material-shell = {
-    enable = true;
-    systemd = {
-      enable = true;             # Systemd service for auto-start
-      restartIfChanged = true;   # Auto-restart dms.service when dank-material-shell changes
-    };
-  };
+  # programs.dank-material-shell = {
+  #   enable = true;
+  #   systemd = {
+  #     enable = true;             # Systemd service for auto-start
+  #     restartIfChanged = true;   # Auto-restart dms.service when dank-material-shell changes
+  #   };
+  # };
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -77,9 +68,11 @@
   # $ nix search wget
   environment.systemPackages = with pkgs; [
     # For wine
-    wineWowPackages.stable # support both 32-bit and 64-bit applications
+    wineWow64Packages.stable # 32+64-bit via wow64 (wineWowPackages is deprecated and not in cache.nixos.org)
     winetricks # winetricks (all versions)
-    wineWowPackages.waylandFull # native wayland support (unstable)
+    wineWow64Packages.waylandFull # native wayland support (unstable)
+
+    # irori shell runtime packages: ../shared/hyprland-irori.nix
   ];
 
   programs.steam = {

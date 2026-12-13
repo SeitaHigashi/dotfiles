@@ -94,6 +94,7 @@ test suite.
 | `modules/automuteus.nix` | AutoMuteUs (podman ×5), secret via agenix, tailnet-only capture | [automuteus.md](docs/services/automuteus.md) |
 | `modules/couchdb.nix` | CouchDB (native) for Obsidian LiveSync, agenix secrets, svc:obsidian | [couchdb.md](docs/services/couchdb.md) |
 | `modules/livesync-bridge.nix` | headless LiveSync client (Deno, pinned source): CouchDB `obsidian` <-> `~/.obsidian`; off until its `.age` exists | [livesync-bridge.md](docs/services/livesync-bridge.md) |
+| `modules/qs-dev.nix` | host side of the Hyprland + Quickshell dev VM: `qsdev` wrapper, 5900 on tailscale0. Guest is the separate flake `~/src/qs-dev` (path-referenced, not an input) | `~/src/qs-dev/CLAUDE.md` |
 | `modules/resource-priority.nix` | CPU / memory priority across services (cgroup v2) | [resource-priority.md](docs/resource-priority.md) |
 
 ## Before you touch things

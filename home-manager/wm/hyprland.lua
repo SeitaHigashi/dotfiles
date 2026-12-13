@@ -2,6 +2,9 @@
 -- home-manager writes this file into ~/.config/hypr/hyprland.lua via
 -- wayland.windowManager.hyprland.extraConfig (see ./hyprland.nix).
 -- API reference: https://wiki.hypr.land/configuring/
+--
+-- `host` (kb_layout, super_leader) is defined above this file by home-manager
+-- from wayland.windowManager.hyprland.settings.host in ./hyprland.nix.
 
 local mod = "SUPER"
 
@@ -24,7 +27,7 @@ end
 ---- MONITORS ----
 ------------------
 
-hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "1.6" })
+-- The eDP-1 scale is per host: hl.monitor(...) is generated from settings.monitor in ./hyprland.nix.
 
 ---------------------
 ---- LOOK & FEEL ----
@@ -32,7 +35,7 @@ hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "1
 
 hl.config({
     input = {
-        kb_layout    = "jp",
+        kb_layout    = host.kb_layout,
         follow_mouse = 1,
         touchpad = {
             natural_scroll       = true,
@@ -79,7 +82,13 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("discord --silent")
     hl.exec_cmd("spotify")
     hl.exec_cmd("tailscale systray")
+    -- irori shell (replaces DMS); clipboard history is the cliphist user service in seita-mac-nix.nix
+    hl.exec_cmd("awww-daemon") -- wallpaper picker backend (swww was renamed awww)
+    hl.exec_cmd("qs")
 end)
+
+-- Blur behind the irori bar islands (WlrLayershell.namespace "qs-bar" in the QML).
+hl.layer_rule({ match = { namespace = "qs-bar" }, blur = true, ignore_alpha = 0.1 })
 
 ---------------------
 ---- KEYBINDINGS ----
@@ -133,8 +142,18 @@ for _, m in ipairs({ mod, "ALT" }) do
     hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise))
 end
 
--- Launcher on SUPER release (was bindr)
-hl.bind(key(mod, "SUPER_L"), hl.dsp.exec_cmd("dms ipc call spotlight open"), { release = true })
+-- irori Quickshell shell: clipboard history, screenshot / record
+hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
+hl.bind("Print", hl.dsp.exec_cmd("qs ipc call capture toggle"))
+-- Display key (Fn): Extend / Mirror / External only / Built-in only, applied 1 s after the last press.
+-- Some ThinkPads send Super+P for it instead (check with wev); mod+P stays pin here.
+hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
+
+-- SUPER release (was bindr): irori's leader on seita-thinkpad, the launcher elsewhere.
+-- DMS (way back: see seita-mac-nix.nix) was "dms ipc call spotlight open".
+hl.bind(key(mod, "SUPER_L"),
+    hl.dsp.exec_cmd(host.super_leader and "qs ipc call leader tap" or "qs ipc call launcher toggle"),
+    { release = true })
 
 -- Move/resize windows with mod + LMB/RMB and dragging (was bindm)
 hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true })

@@ -12,9 +12,22 @@ lib.mkIf osConfig.programs.hyprland.enable {
     ];
     # Hyprland 0.57 removed hyprland.conf (hyprlang) support and only reads
     # hyprland.lua, so generate Lua instead. The config itself lives in
-    # ./hyprland.lua; settings stay empty because the Lua settings DSL is
-    # clumsier than plain Lua for binds and rules.
+    # ./hyprland.lua; settings only carry what differs per host, because the
+    # Lua settings DSL is clumsier than plain Lua for binds and rules.
     configType = "lua";
+    settings = {
+      # `local host = { ... }`, read by ./hyprland.lua.
+      host._var = {
+        # Follows the host's xkb layout: seita-mac-nix = jp, seita-thinkpad = us.
+        kb_layout = osConfig.services.xserver.xkb.layout;
+        # seita-thinkpad: a Super tap is irori's leader (islands + 2 s for a key: a character starts the
+        # launcher search, a second tap starts hint mode). Other hosts keep the launcher on the Super tap.
+        super_leader = osConfig.networking.hostName == "seita-thinkpad";
+      };
+      # 1.6 suits the MacBook Pro's 2560x1600 Retina panel. Hosts override it (mkDefault),
+      # e.g. seita-thinkpad (1920x1200 13.3") sets 1.25 in nixos/hosts/seita-thinkpad.nix.
+      monitor = lib.mkDefault { output = "eDP-1"; mode = "preferred"; position = "auto"; scale = "1.6"; };
+    };
     extraConfig = builtins.readFile ./hyprland.lua;
     # Plugin settings (hyprexpo etc.) also go in ./hyprland.lua when re-enabled,
     # e.g. hl.config({ plugin = { hyprexpo = { columns = 3 } } }).
