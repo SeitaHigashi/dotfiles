@@ -89,6 +89,9 @@
   # that irori's GTK colours can't be written over, so these hosts leave the theme to irori.
   xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   programs.dconf.enable = true;
+  # gsettings needs the org.gnome.desktop.interface schema on XDG_DATA_DIRS, else "No schemas installed"
+  # (found in irori's dev VM: Color mode could not set color-scheme / gtk-theme).
+  environment.sessionVariables.XDG_DATA_DIRS = [ "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}" ];
   home-manager.users.seita.gtk = {
     theme = lib.mkForce null;
     gtk4.theme = lib.mkForce null;
