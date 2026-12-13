@@ -22,6 +22,7 @@ Files: `hosts/seita-thinkpad.nix` (host), `hosts/seita-thinkpad-disko.nix` (disk
 | ThinkPad | charge window 75-80 %, fwupd | No fingerprint reader on this unit (checked 2026-12-12). |
 | Daily tools | Brave, SSH config, Tailscale declarative | Manual by design: Brave Sync sign-in, `tailscale up`, new SSH key. |
 | Network | sshd only via tailscale0, no root login | The machine travels. |
+| Casting | GNOME Network Displays (Miracast + Chromecast, whole screen), opened from irori's Cast tile; avahi for Chromecast discovery; udev rule keeps wpa_supplicant from restarting on Miracast's p2p interface (2026-12-13) | Casting inside irori (own encoder/sender) was rejected: too much work and power. Untested on the hardware yet. |
 | Dual boot | No: NixOS only, whole disk | OEM licence is in firmware, so Windows can be reinstalled from Microsoft media if ever needed. |
 
 ## Before install (while Windows is still on the disk)
