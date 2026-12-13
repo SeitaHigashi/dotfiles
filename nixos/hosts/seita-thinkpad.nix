@@ -279,11 +279,11 @@
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false; # HM is dropping its implicit Host * defaults; plain ssh defaults
-      matchBlocks."seita-nixos-baremetal" = {
-        hostname = "seita-nixos-baremetal"; # Tailscale MagicDNS name
-        user = "seita";
-        identityFile = "~/.ssh/id_ed25519";
-        serverAliveInterval = 30; # keep sessions alive across Wi-Fi hiccups
+      settings."seita-nixos-baremetal" = {
+        HostName = "seita-nixos-baremetal"; # Tailscale MagicDNS name
+        User = "seita";
+        IdentityFile = "~/.ssh/id_ed25519";
+        ServerAliveInterval = 30; # keep sessions alive across Wi-Fi hiccups
       };
     };
   };

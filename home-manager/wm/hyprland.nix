@@ -9,6 +9,8 @@ in
 lib.mkIf osConfig.programs.hyprland.enable {
   wayland.windowManager.hyprland =  {
     enable = true;
+    # settings below are hyprlang; HM's default switched to "lua" at stateVersion 26.05
+    configType = "hyprlang";
     package = null;
     portalPackage = null;
     plugins = [
