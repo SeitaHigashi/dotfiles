@@ -13,7 +13,9 @@
 
   services.greetd = {
     enable = true;
-    settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd Hyprland";
+    # start-hyprland (Hyprland >= 0.53) is the supported launcher: it supervises Hyprland and
+    # offers safe mode after a crash; starting `Hyprland` directly shows a watchdog warning.
+    settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd ${config.programs.hyprland.package}/bin/start-hyprland";
   };
 
   nix.settings = {
