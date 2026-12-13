@@ -189,7 +189,9 @@
   # Bluetooth: earbuds / headsets (meetings) and mice. irori's control center only toggles
   # the adapter (Quickshell.Bluetooth), so blueman provides pairing (blueman-manager);
   # `bluetoothctl` works too. Codecs: PipeWire ships SBC/AAC/aptX/LDAC; below adds SBC-XQ,
-  # mSBC (wideband mic for calls) and headset roles so a call can switch to the mic profile.
+  # mSBC (wideband mic for calls) and the HFP roles so a call can switch to the mic profile.
+  # No HSP roles (WirePlumber default): with hsp_ag on, the WF-1000XM5 looped connect/drop
+  # on "Headset Voice gateway" during Discord calls and the mic kept cutting out.
   ############################################################################
   hardware.bluetooth = {
     enable = true;
@@ -202,7 +204,7 @@
       "bluez5.enable-sbc-xq" = true;
       "bluez5.enable-msbc" = true;
       "bluez5.enable-hw-volume" = true;
-      "bluez5.roles" = [ "a2dp_sink" "a2dp_source" "bap_sink" "bap_source" "hsp_hs" "hsp_ag" "hfp_hf" "hfp_ag" ];
+      "bluez5.roles" = [ "a2dp_sink" "a2dp_source" "bap_sink" "bap_source" "hfp_hf" "hfp_ag" ];
     };
   };
 
