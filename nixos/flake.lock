@@ -703,6 +703,28 @@
         "type": "github"
       }
     },
+    "irori-claude-usage": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-claude-usage",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797123560,
+        "narHash": "sha256-Yf9t5iDfmrOk6kEkgdBRpraFz9M32olTMbOrW9hVp8E=",
+        "type": "tarball",
+        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz"
+      }
+    },
     "irori-spotify": {
       "inputs": {
         "irori": [
@@ -932,6 +954,7 @@
         "hyprland": "hyprland",
         "hyprland-plugins": "hyprland-plugins",
         "irori": "irori",
+        "irori-claude-usage": "irori-claude-usage",
         "irori-spotify": "irori-spotify",
         "nixpkgs": "nixpkgs_4"
       }
