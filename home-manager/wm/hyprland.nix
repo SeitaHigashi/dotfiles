@@ -93,6 +93,9 @@ lib.mkIf osConfig.programs.hyprland.enable {
         # irori Quickshell shell: clipboard history, screenshot / record
         "$mod, V, exec, qs ipc call clipboard toggle"
         ", Print, exec, qs ipc call capture toggle"
+        # Display key (Fn): Extend / Mirror / External only / Built-in only, applied 1 s after the last press.
+        # Some ThinkPads send Super+P for it instead (check with wev); $mod+P stays pin here.
+        ", XF86Display, exec, qs ipc call display cycle"
       ];
 
       bindr = [
