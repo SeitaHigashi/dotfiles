@@ -177,6 +177,15 @@
   };
 
   ############################################################################
+  # Secret Service (org.freedesktop.secrets) for libsecret clients: irori's Notion calendar
+  # token (`secret-tool store service qs-notion`) failed to save without one (2026-12-13).
+  # The login keyring is unlocked by greetd's PAM with the login password; the daemon is
+  # D-Bus activated, so nothing extra runs until a client asks.
+  ############################################################################
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
+  ############################################################################
   # Bluetooth: earbuds / headsets (meetings) and mice. irori's control center only toggles
   # the adapter (Quickshell.Bluetooth), so blueman provides pairing (blueman-manager);
   # `bluetoothctl` works too. Codecs: PipeWire ships SBC/AAC/aptX/LDAC; below adds SBC-XQ,
