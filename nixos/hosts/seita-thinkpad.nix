@@ -261,7 +261,7 @@
   home-manager.users.seita = {
     # 13.3" 1920x1200 panel: 1.25 gives a 1536x960 desktop (the shared 1.6 is for the Mac's
     # Retina panel and makes everything too big here). 1.5 (1280x800) if text is too small.
-    wayland.windowManager.hyprland.settings.monitor = [ "eDP-1, preferred, auto, 1.25" ];
+    wayland.windowManager.hyprland.settings.monitor = { output = "eDP-1"; mode = "preferred"; position = "auto"; scale = "1.25"; };
 
     # hypridle (system user unit, already enabled) exited at every login for lack of a config,
     # so the screen never dimmed, blanked or locked. irori's Stay Awake tile and Brave video

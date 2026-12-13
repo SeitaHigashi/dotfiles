@@ -9,7 +9,7 @@
       ../shared/hyprland-irori.nix
       # DMS replaced by the irori Quickshell shell (2026-12-09). Way back: uncomment these two
       # imports, programs.dms-greeter and programs.dank-material-shell below, drop the tuigreet
-      # greetd block (now in ../shared/hyprland-irori.nix), and restore the dms bindr in home-manager/wm/hyprland.nix.
+      # greetd block (now in ../shared/hyprland-irori.nix), and restore the dms SUPER_L bind in home-manager/wm/hyprland.lua.
       # inputs.dms.nixosModules.dank-material-shell
       # inputs.dank-greeter.nixosModules.default
     ];

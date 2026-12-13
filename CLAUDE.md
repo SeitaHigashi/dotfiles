@@ -33,7 +33,7 @@ reference (services, ZFS/disko layout, GPU assignment, secrets via agenix, known
 | System config (seita-mac-nix / seita-thinkpad) | `nixos/hosts/*.nix`, `nixos/commons/`, `nixos/shared/` |
 | ThinkPad design, install runbook | `nixos/docs/seita-thinkpad.md` |
 | User packages, shell, git | `home-manager/home.nix` |
-| Hyprland WM | `home-manager/wm/hyprland.nix` |
+| Hyprland WM | `home-manager/wm/hyprland.lua` (Lua config, Hyprland >= 0.57), wired in by `home-manager/wm/hyprland.nix` |
 | Neovim plugins | `nvim/lua/plugins/` |
 | Neovim keybinds/LSP | `nvim/lua/keybinds.lua`, `nvim/lua/lsp-configs.lua` |
 
