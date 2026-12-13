@@ -45,6 +45,12 @@
       url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz";
       inputs.irori.follows = "irori";
     };
+    # irori-lyrics (synced lyrics under the center island): a SHA-1 repo, so a plain github: input.
+    # Needs irori with the plugin API hold() (irori PR #31); on an older irori the strip just doesn't open.
+    irori-lyrics = {
+      url = "github:SeitaHigashi/irori-lyrics";
+      inputs.irori.follows = "irori";
+    };
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:

@@ -725,6 +725,31 @@
         "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz"
       }
     },
+    "irori-lyrics": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-lyrics",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797157663,
+        "narHash": "sha256-gXP5a0JmN+FVOR4isqkd/AWhYgrmooHLAjxZsbh86xo=",
+        "owner": "SeitaHigashi",
+        "repo": "irori-lyrics",
+        "rev": "a81a4dc249700e719f28f1ece6f057146cda12a8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "irori-lyrics",
+        "type": "github"
+      }
+    },
     "irori-spotify": {
       "inputs": {
         "irori": [
@@ -955,6 +980,7 @@
         "hyprland-plugins": "hyprland-plugins",
         "irori": "irori",
         "irori-claude-usage": "irori-claude-usage",
+        "irori-lyrics": "irori-lyrics",
         "irori-spotify": "irori-spotify",
         "nixpkgs": "nixpkgs_4"
       }

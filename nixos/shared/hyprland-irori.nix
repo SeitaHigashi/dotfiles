@@ -47,12 +47,13 @@
   home-manager.users.seita.xdg.configFile."quickshell".source = "${inputs.irori}/quickshell";
   # irori plugins: linked into ~/.config/irori/plugins/<id>; switch them on in Settings > Plugins
   # (Nix only installs them). The Spotify Client ID is entered in the plugin's panel, never here;
-  # claude-usage reads Claude Code's own login (~/.claude/.credentials.json).
+  # claude-usage reads Claude Code's own login (~/.claude/.credentials.json); lyrics asks lrclib.net.
   home-manager.users.seita = {
     imports = [ inputs.irori.homeManagerModules.default ];
     programs.irori.plugins = [
       inputs.irori-spotify.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.irori-claude-usage.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.irori-lyrics.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
   # Battery for irori's right island, Control Center and low battery mode (services/Battery.qml reads
