@@ -39,6 +39,12 @@
       url = "https://github.com/SeitaHigashi/irori-spotify/archive/46ed772e76f429929866823c5c19cb245fd80bb41ce5db5aa19767effc959cfc.tar.gz";
       inputs.irori.follows = "irori";
     };
+    # irori-claude-usage (Claude 5-hour / weekly limits left): also SHA-256, pinned the same way.
+    # To update: put the new commit of main here, then `nix flake update irori-claude-usage`.
+    irori-claude-usage = {
+      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz";
+      inputs.irori.follows = "irori";
+    };
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:
