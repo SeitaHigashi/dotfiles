@@ -7,9 +7,8 @@
 # host's services.xserver.xkb.layout (home-manager/wm/hyprland.nix reads it).
 ##############################################################################
 {
-  imports = [
-    inputs.hyprland.nixosModules.default
-  ];
+  # No inputs.hyprland.nixosModules.default: Hyprland 0.57's flake no longer provides it
+  # (nixpkgs' programs.hyprland below, with the flake's package).
 
   services.greetd = {
     enable = true;
