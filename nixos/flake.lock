@@ -690,11 +690,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797140923,
-        "narHash": "sha256-CJr8B4B6p7zQ+i/temf/6FIhPAxI4RjM5expiwceOCA=",
+        "lastModified": 1797158384,
+        "narHash": "sha256-lU1lP5wC8RFFrhUQRBMy9lI1g6uhSDUtua4UGwJx6o8=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "39f9a4906cc8945bfdce291e46660adfc7b75428",
+        "rev": "4353c0018487eb414c6bb9379058a98cd0173155",
         "type": "github"
       },
       "original": {
@@ -723,6 +723,31 @@
       "original": {
         "type": "tarball",
         "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz"
+      }
+    },
+    "irori-lyrics": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-lyrics",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797157663,
+        "narHash": "sha256-gXP5a0JmN+FVOR4isqkd/AWhYgrmooHLAjxZsbh86xo=",
+        "owner": "SeitaHigashi",
+        "repo": "irori-lyrics",
+        "rev": "a81a4dc249700e719f28f1ece6f057146cda12a8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "irori-lyrics",
+        "type": "github"
       }
     },
     "irori-spotify": {
@@ -955,6 +980,7 @@
         "hyprland-plugins": "hyprland-plugins",
         "irori": "irori",
         "irori-claude-usage": "irori-claude-usage",
+        "irori-lyrics": "irori-lyrics",
         "irori-spotify": "irori-spotify",
         "nixpkgs": "nixpkgs_4"
       }
