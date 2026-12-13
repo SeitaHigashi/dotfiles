@@ -1,9 +1,9 @@
 { inputs, config, pkgs, lib, osConfig, ... }:
 
 let
-  # seita-thinkpad: tapping Super opens irori's keyboard hint mode and the launcher moves to Super+D.
-  # Other hosts keep the launcher on the Super tap.
-  superTapHints = osConfig.networking.hostName == "seita-thinkpad";
+  # seita-thinkpad: a Super tap is irori's leader (islands + 2 s for a key: a character starts the
+  # launcher search, a second tap starts hint mode). Other hosts keep the launcher on the Super tap.
+  superLeader = osConfig.networking.hostName == "seita-thinkpad";
 in
 # Only enable Hyprland related configuration when Hyprland is enabled
 lib.mkIf osConfig.programs.hyprland.enable {
@@ -91,14 +91,12 @@ lib.mkIf osConfig.programs.hyprland.enable {
         # irori Quickshell shell: clipboard history, screenshot / record
         "$mod, V, exec, qs ipc call clipboard toggle"
         ", Print, exec, qs ipc call capture toggle"
-      ] ++ lib.optionals superTapHints [
-        "$mod, D, exec, qs ipc call launcher toggle"
       ];
 
       bindr = [
         # "$mod, SUPER_L, exec, dms ipc call spotlight open"  # DMS (way back: see seita-mac-nix.nix)
-        (if superTapHints
-          then "$mod, SUPER_L, exec, qs ipc call hints toggle"
+        (if superLeader
+          then "$mod, SUPER_L, exec, qs ipc call leader tap"
           else "$mod, SUPER_L, exec, qs ipc call launcher toggle")
       ];
 
