@@ -112,6 +112,7 @@
     pkgs.powertop
     config.boot.kernelPackages.turbostat
     pkgs.v4l-utils # `v4l2-ctl --list-devices`: camera check
+    pkgs.gnome-network-displays # screen casting (see the firewall section)
   ];
 
   ############################################################################
@@ -220,10 +221,36 @@
   };
   networking.firewall = {
     enable = true;
-    trustedInterfaces = [ "tailscale0" ];
+    # p2p-wl+: the Miracast P2P group interface (p2p-wlp…-N), which carries RTSP and the stream.
+    trustedInterfaces = [ "tailscale0" "p2p-wl+" ];
     checkReversePath = "loose";
+    # Miracast (GNOME Network Displays): WFD control 7236, RTSP 7250.
+    allowedTCPPorts = [ 7236 7250 ];
+    allowedUDPPorts = [ 7236 ];
   };
   services.openssh.openFirewall = false;
+
+  # Screen casting: irori's Cast tile (Control Center) opens GNOME Network Displays, which sends the
+  # whole screen to Miracast receivers (Wi-Fi Direct via NetworkManager + wpa_supplicant P2P) and
+  # Chromecasts (found over mDNS). Capture goes through xdg-desktop-portal-hyprland. Nothing of it
+  # runs until the app is opened.
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true; # UDP 5353
+  };
+  # nixpkgs' wpa_supplicant module restarts wpa_supplicant whenever a wlan netdev appears or goes
+  # (udev rule in 99-local.rules). Each Miracast connection adds a p2p-… group interface, so that
+  # restart tears the connection down right away. A later rules file clears RUN for those interfaces.
+  services.udev.packages = [
+    (pkgs.writeTextFile {
+      name = "keep-wpa-supplicant-on-p2p";
+      destination = "/etc/udev/rules.d/99-zz-keep-wpa-supplicant-on-p2p.rules";
+      text = ''
+        ACTION=="add|remove", SUBSYSTEM=="net", ENV{DEVTYPE}=="wlan", KERNEL=="p2p-*", RUN=""
+      '';
+    })
+  ];
   services.openssh.settings.PermitRootLogin = lib.mkForce "no";
 
   ############################################################################
