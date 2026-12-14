@@ -19,6 +19,7 @@ let
     SSH_OPTS=(-p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
     ssh_() { ${pkgs.openssh}/bin/ssh "''${SSH_OPTS[@]}" dev@127.0.0.1 "$@"; }
     ENV='export XDG_RUNTIME_DIR=/run/user/$(id -u); export HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr | head -1); export WAYLAND_DISPLAY=wayland-1;'  # ls -t: newest instance; a logout leaves the dead one's dir behind
+    LUA='lua() { [ "$(hyprctl eval "return 1" 2>/dev/null)" = ok ]; };'
     case "''${1:-}" in
       up)
         mkdir -p ${state}
@@ -33,10 +34,11 @@ let
         ssh_ "$ENV grim -" > "$out" && echo "$out" ;;
       log)    ssh_ "$ENV qs log -t ''${2:-100}" ;;
       # 9p does not forward host inotify, so Quickshell's live reload misses host edits: restart it.
-      reload) ssh_ "$ENV pkill -x .quickshell-wra; hyprctl dispatch exec qs" ;;  # comm of the nix wrapper
+      # Hyprland 0.57 (Lua config) runs `dispatch X` as hl.dispatch(X); 0.55 (hyprlang) takes the old names.
+      reload) ssh_ "$ENV $LUA pkill -x .quickshell-wra; if lua; then hyprctl dispatch 'hl.dsp.exec_cmd(\"qs\")'; else hyprctl dispatch exec qs; fi" ;;  # comm of the nix wrapper
       ipc)    shift; ssh_ "$ENV qs ipc call $*" ;;
       hypr)   shift; ssh_ "$ENV hyprctl -j $*" ;;
-      click)  ssh_ "$ENV hyprctl dispatch movecursor $2 $3 && ydotool click 0xC0" ;;
+      click)  ssh_ "$ENV $LUA if lua; then hyprctl dispatch 'hl.dsp.cursor.move({ x = $2, y = $3 })'; else hyprctl dispatch movecursor $2 $3; fi && ydotool click 0xC0" ;;
       type)   shift; printf '%s' "$*" | ssh_ "$ENV wtype -" ;;
       key)    ssh_ "$ENV wtype -k $2" ;;
       *) echo "usage: qsdev up|down|ssh|shot [path]|log [n]|reload|ipc ...|hypr ...|click x y|type text|key name" >&2; exit 1 ;;
