@@ -268,11 +268,15 @@
     # so the screen never dimmed, blanked or locked. irori's Stay Awake tile and Brave video
     # playback hold idle inhibitors, which hypridle honours. hyprlock uses its packaged default
     # config. Idle suspend only on battery: on AC the machine stays up for SSH sessions.
-    xdg.configFile."hypr/hypridle.conf".text = ''
+    # Hyprland 0.57's Lua config runs `hyprctl dispatch X` as `hl.dispatch(X)`, so `dpms on` is
+    # `hl.dsp.dpms({ action = "on" })`; a script keeps the Lua braces out of the hyprlang file.
+    xdg.configFile."hypr/hypridle.conf".text = let
+      dpms = pkgs.writeShellScript "dpms" ''hyprctl dispatch "hl.dsp.dpms({ action = \"$1\" })"'';
+    in ''
       general {
         lock_cmd = pidof hyprlock || hyprlock
         before_sleep_cmd = loginctl lock-session
-        after_sleep_cmd = hyprctl dispatch dpms on
+        after_sleep_cmd = ${dpms} on
       }
       listener {
         timeout = 150
@@ -285,8 +289,8 @@
       }
       listener {
         timeout = 330
-        on-timeout = hyprctl dispatch dpms off
-        on-resume = hyprctl dispatch dpms on
+        on-timeout = ${dpms} off
+        on-resume = ${dpms} on
       }
       listener {
         timeout = 900
