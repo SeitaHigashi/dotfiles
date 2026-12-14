@@ -31,18 +31,20 @@
     irori = {
       url = "github:SeitaHigashi/irori";
       inputs.nixpkgs.follows = "nixpkgs";
+      # irori pins Hyprland v0.57.0 for its dev VM only; reuse ours instead of locking a second one.
+      inputs.hyprland.follows = "hyprland";
     };
     # irori-spotify is a SHA-256 git repo, which Nix's github:/git+ fetchers can't lock yet
     # ("wrong length for hash algorithm 'sha1'"), so it is pinned as a commit tarball.
     # To update: put the new commit of main here, then `nix flake update irori-spotify`.
     irori-spotify = {
-      url = "https://github.com/SeitaHigashi/irori-spotify/archive/46ed772e76f429929866823c5c19cb245fd80bb41ce5db5aa19767effc959cfc.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-spotify/archive/adfcca89e3b8c6198de1e651e0101af6895410600aa73e837943ce0079eb9e64.tar.gz";
       inputs.irori.follows = "irori";
     };
     # irori-claude-usage (Claude 5-hour / weekly limits left): also SHA-256, pinned the same way.
     # To update: put the new commit of main here, then `nix flake update irori-claude-usage`.
     irori-claude-usage = {
-      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/80b2b12aaf288720db002069b5b92f3bab597fceea999e939eb765440a2cc375.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/70b64743ecb25c72b1a1dcd2e7c878969e999ef1fcef5c8e5a48cd2cbbcb4087.tar.gz";
       inputs.irori.follows = "irori";
     };
     # irori-lyrics (synced lyrics strip + panel): a SHA-1 repo, so the github: fetcher locks it.
