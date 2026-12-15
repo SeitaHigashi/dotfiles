@@ -731,6 +731,31 @@
         "type": "github"
       }
     },
+    "irori-agent": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-agent",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797376998,
+        "narHash": "sha256-bALT+55xsk/29bkCSayMiQ0uJpVkLFKojm5HHD8G8zA=",
+        "owner": "SeitaHigashi",
+        "repo": "irori-agent",
+        "rev": "348faa6675d93834db3a22c0c0971ec8bb2784ca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "irori-agent",
+        "type": "github"
+      }
+    },
     "irori-claude-usage": {
       "inputs": {
         "irori": [
@@ -1006,6 +1031,7 @@
         "hyprland": "hyprland",
         "hyprland-plugins": "hyprland-plugins",
         "irori": "irori",
+        "irori-agent": "irori-agent",
         "irori-claude-usage": "irori-claude-usage",
         "irori-lyrics": "irori-lyrics",
         "irori-spotify": "irori-spotify",

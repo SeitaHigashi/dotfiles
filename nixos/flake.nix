@@ -52,6 +52,11 @@
       url = "github:SeitaHigashi/irori-lyrics";
       inputs.irori.follows = "irori";
     };
+    # irori-agent (AI agent panel on the local LLM, plugin id "ai"): a SHA-1 repo, github: fetcher.
+    irori-agent = {
+      url = "github:SeitaHigashi/irori-agent";
+      inputs.irori.follows = "irori";
+    };
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:
