@@ -100,6 +100,7 @@ hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }))
 hl.bind(key(mod, "F"), hl.dsp.window.fullscreen())
 hl.bind(key(mod, "P"), hl.dsp.window.pin())
 hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"))
+hl.bind(key(mod, "E"), hl.dsp.exec_cmd("nautilus --new-window")) -- installed by nixos/shared/nautilus.nix
 
 -- Move focus / windows with mod + arrows or hjkl
 local directions = {
