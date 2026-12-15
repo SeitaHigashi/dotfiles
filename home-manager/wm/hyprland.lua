@@ -100,7 +100,6 @@ hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }))
 hl.bind(key(mod, "F"), hl.dsp.window.fullscreen())
 hl.bind(key(mod, "P"), hl.dsp.window.pin())
 hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"))
-hl.bind(key(mod, "E"), hl.dsp.exec_cmd("thunar")) -- installed by nixos/shared/thunar.nix
 
 -- Move focus / windows with mod + arrows or hjkl
 local directions = {
