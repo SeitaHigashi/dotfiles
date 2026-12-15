@@ -7,8 +7,6 @@
 # host's services.xserver.xkb.layout (home-manager/wm/hyprland.nix reads it).
 ##############################################################################
 {
-  imports = [ ./thunar.nix ]; # file manager (Thunar + gvfs/tumbler)
-
   # No inputs.hyprland.nixosModules.default: Hyprland 0.57's flake no longer provides it
   # (nixpkgs' programs.hyprland below, with the flake's package).
 
