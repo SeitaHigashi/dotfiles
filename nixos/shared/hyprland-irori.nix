@@ -7,6 +7,8 @@
 # host's services.xserver.xkb.layout (home-manager/wm/hyprland.nix reads it).
 ##############################################################################
 {
+  imports = [ ./nautilus.nix ]; # file manager (Nautilus + gvfs)
+
   # No inputs.hyprland.nixosModules.default: Hyprland 0.57's flake no longer provides it
   # (nixpkgs' programs.hyprland below, with the flake's package).
 
