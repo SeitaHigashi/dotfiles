@@ -743,11 +743,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797376998,
-        "narHash": "sha256-bALT+55xsk/29bkCSayMiQ0uJpVkLFKojm5HHD8G8zA=",
+        "lastModified": 1797378429,
+        "narHash": "sha256-mGOVFq6xQFhJplCm2AxrYMLcjz/it9CE2X8nd5pktc0=",
         "owner": "SeitaHigashi",
         "repo": "irori-agent",
-        "rev": "348faa6675d93834db3a22c0c0971ec8bb2784ca",
+        "rev": "92bdc5253745fa9a64170cbde19535f8e78bb851",
         "type": "github"
       },
       "original": {
