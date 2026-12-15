@@ -101,5 +101,18 @@
   home-manager.users.seita.gtk = {
     theme = lib.mkForce null;
     gtk4.theme = lib.mkForce null;
+    # Without an icon theme, GTK3 apps outside GNOME (Nemo, Thunar) fall back to bare hicolor and
+    # draw missing / old-style icons, which is most of why they looked dated. Adwaita matches adw-gtk3
+    # and its symbolic icons follow irori's light/dark switch. home-manager also writes it to dconf
+    # (org/gnome/desktop/interface icon-theme), which GTK3 reads on Wayland; irori doesn't touch this key.
+    iconTheme = {
+      package = pkgs.adwaita-icon-theme;
+      name = "Adwaita";
+    };
+    # GTK's default UI font is Cantarell, which isn't installed; name the fontconfig sans explicitly.
+    font = {
+      name = "Noto Sans CJK JP";
+      size = 11;
+    };
   };
 }
