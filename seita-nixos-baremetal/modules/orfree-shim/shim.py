@@ -38,6 +38,19 @@ SECRET_RE = re.compile(
 )
 STREAM_TIMEOUT = 300
 
+# Dynamic chain (ORFREE_AUTO=1): rebuilt from OpenRouter GET /v1/models. Rules, in order:
+# ":free", text in/out, "tools" supported, context >= MIN_CTX, not expired/expiring within
+# 24 h, id not matching EXCLUDE. Order: ORFREE_MODELS entries that survive (pins) first, then
+# the rest by context desc, id asc (deterministic). At most MAX_CHAIN, then FLOOR (random free
+# router), then local. A failed refresh keeps the last chain; before the first success
+# ORFREE_MODELS is used as is.
+AUTO = E("ORFREE_AUTO", "0") == "1"
+MIN_CTX = int(E("ORFREE_MIN_CONTEXT", "128000"))
+MAX_CHAIN = int(E("ORFREE_MAX_CHAIN", "4"))
+REFRESH = float(E("ORFREE_REFRESH_SECONDS", "21600"))
+EXCLUDE = re.compile(E("ORFREE_EXCLUDE", r"embed|rerank|decider|toolcall|span-|lfm-|guard|safety"), re.I)
+FLOOR = "openrouter/free"
+
 cool = {}  # model or "*" -> unix time until which OpenRouter is skipped
 lock = threading.Lock()
 
@@ -69,9 +82,67 @@ def cooling(model):
     return cool.get("*", 0) > now or cool.get(model, 0) > now
 
 
+def pick_free(data, now=None, pins=()):
+    """Pure rule set: /models payload -> ordered list of :free ids."""
+    now = now or time.time()
+    ok = {}
+    for m in data.get("data", []):
+        mid = m.get("id", "")
+        arch = m.get("architecture") or {}
+        exp = m.get("expiration_date")
+        if exp:
+            try:
+                if datetime.fromisoformat(str(exp)).replace(tzinfo=timezone.utc).timestamp() < now + 86400:
+                    continue
+            except ValueError:
+                continue
+        if (mid.endswith(":free") and mid != FLOOR and not EXCLUDE.search(mid)
+                and "tools" in (m.get("supported_parameters") or [])
+                and "text" in (arch.get("input_modalities") or ["text"])
+                and "text" in (arch.get("output_modalities") or ["text"])
+                and (m.get("context_length") or 0) >= MIN_CTX):
+            ok[mid] = m["context_length"]
+    chain = [p for p in pins if p in ok]
+    chain += sorted((i for i in ok if i not in chain), key=lambda i: (-ok[i], i))
+    return chain[:MAX_CHAIN]
+
+
+chain_now = list(MODELS)  # replaced by refresh_chain() when AUTO
+
+
+def refresh_chain():
+    global chain_now
+    try:
+        c, r = open_get(UPSTREAM, "/v1/models", timeout=20)
+        if r.status != 200:
+            raise ValueError(f"status {r.status}")
+        new = pick_free(json.loads(r.read()), pins=MODELS)
+        c.close()
+    except (OSError, http.client.HTTPException, ValueError) as e:
+        print(f"orfree: models refresh failed, keeping {chain_now}: {e!r}", flush=True)
+        return False
+    if not new:
+        print(f"orfree: models refresh found no usable :free model, keeping {chain_now}", flush=True)
+        return False
+    if new != chain_now:
+        print(f"orfree: chain {chain_now} -> {new}", flush=True)
+    chain_now = new
+    return True
+
+
+def refresh_loop():
+    while True:
+        time.sleep(REFRESH if refresh_chain() else min(REFRESH, 600))
+
+
+def current_models():
+    return (chain_now + [FLOOR]) if AUTO else MODELS
+
+
 def open_get(base, path, timeout=5):
     u = urlsplit(base)
-    c = http.client.HTTPConnection(u.netloc, timeout=timeout)
+    cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+    c = cls(u.netloc, timeout=timeout)
     c.request("GET", u.path.rstrip("/") + path)
     return c, c.getresponse()
 
@@ -147,10 +218,10 @@ class H(BaseHTTPRequestHandler):
             trail.append("secret-in-body")
         elif overflow:
             busy, why = local_busy()
-            models = MODELS if busy else []
+            models = current_models() if busy else []
             trail.append(why)
         else:
-            models = MODELS
+            models = current_models()
         if models and not KEY:
             models = []
             trail.append("no-key")
@@ -234,5 +305,8 @@ class H(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     if not MODELS:
         sys.exit("ORFREE_MODELS is empty")
-    print(f"orfree: listening 127.0.0.1:{PORT} models={MODELS} key={'set' if KEY else 'MISSING (local only)'}", flush=True)
+    if AUTO:
+        refresh_chain()
+        threading.Thread(target=refresh_loop, daemon=True).start()
+    print(f"orfree: listening 127.0.0.1:{PORT} auto={AUTO} models={current_models()} key={'set' if KEY else 'MISSING (local only)'}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

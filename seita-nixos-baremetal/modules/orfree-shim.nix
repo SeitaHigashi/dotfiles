@@ -50,6 +50,12 @@ in
       # only after the pinned picks fail; then local "chat".
       default = [ "nvidia/nemotron-3-ultra-550b-a55b:free" "z-ai/glm-5.3:free" "recursive/flint-v1.1:free" "openrouter/free" ];
     };
+    # Dynamic chain (shim.py pick_free): rebuild the chain from OpenRouter /v1/models
+    # at start and every 6 h. `models` then acts as the preferred order (pins that
+    # disappeared upstream are dropped) and as the static list until the first fetch works.
+    auto = lib.mkOption { type = lib.types.bool; default = true; };
+    minContext = lib.mkOption { type = lib.types.int; default = 128000; };
+    maxChain = lib.mkOption { type = lib.types.int; default = 4; };
     # Role alias, not a model id: follows whatever llama-swap maps "chat" to.
     localModel = lib.mkOption { type = lib.types.str; default = "chat"; };
   };
@@ -70,6 +76,9 @@ in
         ORFREE_PORT = toString cfg.port;
         ORFREE_MODELS = lib.concatStringsSep "," cfg.models;
         ORFREE_LOCAL_MODEL = cfg.localModel;
+        ORFREE_AUTO = if cfg.auto then "1" else "0";
+        ORFREE_MIN_CONTEXT = toString cfg.minContext;
+        ORFREE_MAX_CHAIN = toString cfg.maxChain;
       };
       serviceConfig = {
         ExecStart = "${pkgs.python3}/bin/python3 ${./orfree-shim/shim.py}";
