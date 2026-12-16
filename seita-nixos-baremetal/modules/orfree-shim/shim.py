@@ -84,8 +84,9 @@ def cooling(model):
     return cool.get("*", 0) > now or cool.get(model, 0) > now
 
 
-def pick_free(data, now=None, pins=()):
-    """Pure rule set: /models payload -> ordered list of :free ids."""
+def pick_free(data, now=None, pins=(), need=frozenset()):
+    """Pure rule set: /models payload -> ordered list of :free ids.
+    need: extra input modalities (image/audio/file/video) the model must accept."""
     now = now or time.time()
     ok = {}
     paid = {}
@@ -109,6 +110,7 @@ def pick_free(data, now=None, pins=()):
         if (mid.endswith(":free") and mid != FLOOR and not EXCLUDE.search(mid)
                 and "tools" in (m.get("supported_parameters") or [])
                 and "text" in (arch.get("input_modalities") or ["text"])
+                and need <= set(arch.get("input_modalities") or ["text"])
                 and "text" in (arch.get("output_modalities") or ["text"])
                 and (m.get("context_length") or 0) >= MIN_CTX):
             ok[mid] = m["context_length"]
@@ -121,15 +123,39 @@ def pick_free(data, now=None, pins=()):
 
 
 chain_now = list(MODELS)  # replaced by refresh_chain() when AUTO
+payload = None  # last good /models body, for per-request modality filtering
+
+PART_MODALITY = {"image_url": "image", "input_audio": "audio", "file": "file", "video_url": "video"}
+# Local models behind llama-swap aliases: "chat" is text only; "vision" takes images only.
+VISION_MODEL = E("ORFREE_LOCAL_VISION_MODEL", "vision")
+
+
+def needed_modalities(req):
+    """Non-text input modalities used by the messages (OpenAI content parts)."""
+    need = set()
+    for msg in req.get("messages") or []:
+        content = msg.get("content") if isinstance(msg, dict) else None
+        for part in content if isinstance(content, list) else []:
+            if isinstance(part, dict) and part.get("type") in PART_MODALITY:
+                need.add(PART_MODALITY[part["type"]])
+    return frozenset(need)
+
+
+def local_model_for(need):
+    """Local alias able to take `need`, or None."""
+    if not need:
+        return LOCAL_MODEL
+    return VISION_MODEL if need <= {"image"} else None
 
 
 def refresh_chain():
-    global chain_now
+    global chain_now, payload
     try:
         c, r = open_get(UPSTREAM, "/v1/models", timeout=20)
         if r.status != 200:
             raise ValueError(f"status {r.status}")
-        new = pick_free(json.loads(r.read()), pins=MODELS)
+        data = json.loads(r.read())
+        new = pick_free(data, pins=MODELS)
         c.close()
     except (OSError, http.client.HTTPException, ValueError) as e:
         print(f"orfree: models refresh failed, keeping {chain_now}: {e!r}", flush=True)
@@ -139,7 +165,7 @@ def refresh_chain():
         return False
     if new != chain_now:
         print(f"orfree: chain {chain_now} -> {new}", flush=True)
-    chain_now = new
+    chain_now, payload = new, data
     return True
 
 
@@ -148,8 +174,14 @@ def refresh_loop():
         time.sleep(REFRESH if refresh_chain() else min(REFRESH, 600))
 
 
-def current_models():
-    return (chain_now + [FLOOR]) if AUTO else MODELS
+def current_models(need=frozenset()):
+    """Chain for a request. With need: only models whose architecture lists the modalities
+    (none known before the first successful fetch); openrouter/free stays as the floor
+    because it filters by request capability itself."""
+    if not AUTO:
+        return [FLOOR] if need else MODELS
+    chain = pick_free(payload, pins=MODELS, need=need) if need and payload else ([] if need else chain_now)
+    return chain + [FLOOR]
 
 
 def open_get(base, path, timeout=5):
@@ -226,15 +258,21 @@ class H(BaseHTTPRequestHandler):
         hdr_timeout = OVERFLOW_HDR_TIMEOUT if mode != "auto" else HDR_TIMEOUT
         # trail = why this request ended where it did; sent as X-Route-Reason and logged.
         trail = [mode]
+        need = needed_modalities(req)
+        local = local_model_for(need)
+        if need:
+            trail.append("need-" + "+".join(sorted(need)))
         if SECRET_RE.search(raw.decode("utf-8", "replace")):
             models = []
             trail.append("secret-in-body")
+        elif overflow and need:
+            models = current_models(need)  # busy check tracks the chat model only; media goes to OpenRouter first
         elif overflow:
             busy, why = local_busy()
-            models = current_models() if busy else []
+            models = current_models(need) if busy else []
             trail.append(why)
         else:
-            models = current_models()
+            models = current_models(need)
         if models and not KEY:
             models = []
             trail.append("no-key")
@@ -277,7 +315,10 @@ class H(BaseHTTPRequestHandler):
             return self.reply(r, "openrouter", model, t0, trail + [f"{short}:ok"], conn=c)
 
         # Local fallback.
-        body = json.dumps({**req, "model": LOCAL_MODEL}).encode()
+        if local is None:
+            print(f"orfree: no route for {sorted(need)} reason={' '.join(trail)}", flush=True)
+            return self.send_json(502, {"error": f"no free OpenRouter model took {'+'.join(sorted(need))} input and no local model can; reason: {' '.join(trail)}"})
+        body = json.dumps({**req, "model": local}).encode()
         try:
             # No timeout: llama-swap queues behind cold loads / busy chat model (observed
             # 2-7 min on 2026-11-15; a 300 s cap 502ed). The caller owns the deadline.
@@ -285,7 +326,7 @@ class H(BaseHTTPRequestHandler):
         except (OSError, http.client.HTTPException) as e:
             print(f"orfree: local failed: {e!r} reason={' '.join(trail)}", flush=True)
             return self.send_json(502, {"error": f"openrouter exhausted and local failed: {e!r}"})
-        self.reply(r, "local", LOCAL_MODEL, t0, trail + ["local"], conn=c)
+        self.reply(r, "local", local, t0, trail + ["local"], conn=c)
 
     def reply(self, r, route, model, t0, trail, body=None, conn=None):
         reason = " ".join(trail)

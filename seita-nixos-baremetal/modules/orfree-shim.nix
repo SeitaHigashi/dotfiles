@@ -56,6 +56,8 @@ in
     auto = lib.mkOption { type = lib.types.bool; default = true; };
     minContext = lib.mkOption { type = lib.types.int; default = 128000; };
     maxChain = lib.mkOption { type = lib.types.int; default = 4; };
+    # Local alias for image input when OpenRouter cannot serve it ("chat" is text only).
+    localVisionModel = lib.mkOption { type = lib.types.str; default = "vision"; };
     # Role alias, not a model id: follows whatever llama-swap maps "chat" to.
     localModel = lib.mkOption { type = lib.types.str; default = "chat"; };
   };
@@ -76,6 +78,7 @@ in
         ORFREE_PORT = toString cfg.port;
         ORFREE_MODELS = lib.concatStringsSep "," cfg.models;
         ORFREE_LOCAL_MODEL = cfg.localModel;
+        ORFREE_LOCAL_VISION_MODEL = cfg.localVisionModel;
         ORFREE_AUTO = if cfg.auto then "1" else "0";
         ORFREE_MIN_CONTEXT = toString cfg.minContext;
         ORFREE_MAX_CHAIN = toString cfg.maxChain;

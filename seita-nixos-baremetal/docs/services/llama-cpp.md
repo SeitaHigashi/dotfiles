@@ -578,6 +578,15 @@ The default list (2026-12-16: nemotron-3-ultra, glm-5.3, flint-v1.1; gemma-4-31b
 exist upstream first (pins), then the rest ranked by the price of the paid sibling (same id without `:free`, prompt+completion, dearer first; models without a paid sibling last), then `created` newest first, then id, at most `maxChain` (4), then
 `openrouter/free`, then local. A failed or empty refresh keeps the previous chain (the static `models` list
 until the first success); a change is logged as `orfree: chain [...] -> [...]`. Price is only a quality proxy; put preferred models in `models`.
+**Modalities** (2026-12-16): the shim scans `messages[].content` parts: `image_url` -> image, `input_audio` -> audio,
+`file` -> file, `video_url` -> video. For such a request the dynamic chain is filtered to `:free` models whose
+`architecture.input_modalities` contain every needed modality (same ranking and other filters; pins that lack it are
+skipped), then `openrouter/free` (capability-filtered by OpenRouter). Local fallback: image-only requests go to the
+`vision` alias (`localVisionModel`); audio/file/video have no local model, so the shim answers 502 with the route
+trail instead of sending them to the text-only `chat`. `orfree/overflow` skips the busy check for media and tries
+OpenRouter first. Credential-bearing media bodies stay local (image) or get the 502 (others), never OpenRouter.
+Route trail shows `need-image` etc. The chain for media is empty until the first successful `/models` fetch
+(then only `openrouter/free`). Static mode (`auto = false`) uses `openrouter/free` only for media.
 Self-check: `python3 modules/orfree-shim/test_shim.py`.
 
 ## SenseNova-Loop-9B and the third backend (SEI-286, 2026-11-19)
