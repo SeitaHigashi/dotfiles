@@ -41,13 +41,14 @@ in
   options.services.orfreeShim = {
     enable = lib.mkEnableOption "OpenRouter-free-first / local-fallback shim";
     port = lib.mkOption { type = lib.types.port; default = 8795; };
-    # Verified against GET https://openrouter.ai/api/v1/models on 2026-11-15.
+    # Re-checked against openrouter.ai/collections/free-models on 2026-12-16:
+    # gemma-4-31b-it:free is gone; meta/muse-ember-1.1:free ends 2026-12-16 (not used).
     # Tried in order; free ids churn, re-check if everything falls to local.
     models = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       # Last entry: OpenRouter's random free router (capability-filtered), tried
       # only after the pinned picks fail; then local "chat".
-      default = [ "google/gemma-4-31b-it:free" "nvidia/nemotron-3-ultra-550b-a55b:free" "openrouter/free" ];
+      default = [ "nvidia/nemotron-3-ultra-550b-a55b:free" "z-ai/glm-5.3:free" "recursive/flint-v1.1:free" "openrouter/free" ];
     };
     # Role alias, not a model id: follows whatever llama-swap maps "chat" to.
     localModel = lib.mkOption { type = lib.types.str; default = "chat"; };

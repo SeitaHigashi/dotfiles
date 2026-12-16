@@ -566,11 +566,11 @@ triggers a load). OpenRouter header timeout 120 s on this path (`ORFREE_OVERFLOW
 30 s elsewhere) because callers are non-stream extraction.
 Routing reason: every response carries `X-Route-Reason` (also visible in llama-swap's Capture view)
 and the journal line ends `reason=…`: space-separated steps, e.g. `overflow bonsai-busy
-gemma-4-31b-it:free:429 nemotron-3-ultra-550b-a55b:free:ok` or `auto secret-in-body local`.
+nemotron-3-ultra-550b-a55b:free:429 glm-5.3:free:ok` or `auto secret-in-body local`.
 Step words: `auto|overflow`, `bonsai-idle|bonsai-busy|bonsai-not-loaded|busy-check-failed`,
 `secret-in-body`, `no-key`, `<model>:ok|<status>|cooldown|timeout|conn-error|error-body`, `local`.
 Caller: OpenViking `vlm` ([openviking.md](openviking.md)).
-The default list ends with `openrouter/free` (OpenRouter's random, capability-filtered free router), tried only after the pinned `:free` picks fail.
+The default list (2026-12-16: nemotron-3-ultra, glm-5.3, flint-v1.1; gemma-4-31b-it was removed upstream) ends with `openrouter/free` (OpenRouter's random, capability-filtered free router), tried only after the pinned `:free` picks fail.
 Self-check: `python3 modules/orfree-shim/test_shim.py`.
 
 ## SenseNova-Loop-9B and the third backend (SEI-286, 2026-11-19)
