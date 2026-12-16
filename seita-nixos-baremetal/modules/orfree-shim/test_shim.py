@@ -2,12 +2,20 @@
 import json, os, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+def mdl(i, ctx=200000, tools=True, exp=None, out="text"):
+    return {"id": i, "context_length": ctx, "expiration_date": exp, "supported_parameters": ["tools"] if tools else [],
+            "architecture": {"input_modalities": ["text"], "output_modalities": [out]}}
+MODELS_PAYLOAD = {"data": [mdl("a/small:free", 130000), mdl("b/big:free", 1000000), mdl("c/notools:free", tools=False),
+                           mdl("d/short:free", 32000), mdl("e/gone:free", exp="2000-01-01"), mdl("f/pin:free", 150000),
+                           mdl("g/embed-x:free"), mdl("h/img:free", out="image"), mdl("i/paid", 1000000), mdl("openrouter/free", 2000000)]}
 LOCAL_STATE = {"loaded": True, "busy": False}  # what the fake llama-swap reports
 
 def fake(tag, fail):
     class F(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
-        def do_GET(self):  # llama-swap /running + /upstream/qwen4-35b/slots
+        def do_GET(self):  # llama-swap /running + /upstream/qwen4-35b/slots; OpenRouter /v1/models
+            if self.path == "/v1/models":
+                self.send_response(200); self.end_headers(); self.wfile.write(json.dumps(MODELS_PAYLOAD).encode()); return
             if self.path == "/running":
                 b = {"running": [{"model": "qwen4-35b", "state": "ready"}] if LOCAL_STATE["loaded"] else []}
             else:
@@ -30,8 +38,8 @@ orp = fake("or", lambda r: r["model"] == "bad:free")
 loc = fake("local", lambda r: False)
 env = {**os.environ, "ORFREE_PORT": "18795", "OPENROUTER_API_KEY": "k", "ORFREE_MODELS": "good:free",
        "ORFREE_UPSTREAM": f"http://127.0.0.1:{orp}", "ORFREE_LOCAL_URL": f"http://127.0.0.1:{loc}"}
-def run(models):
-    p = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), "shim.py")], env={**env, "ORFREE_MODELS": models}); time.sleep(1); return p
+def run(models, **kw):
+    p = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), "shim.py")], env={**env, "ORFREE_MODELS": models, **kw}); time.sleep(1); return p
 def call(stream, model="auto", **extra):
     r = urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:18795/v1/chat/completions", json.dumps({"model": model, "stream": stream, **extra}).encode(), {"Content-Type": "application/json"}))
     LAST["reason"] = r.headers["X-Route-Reason"]
@@ -68,5 +76,22 @@ try:
     assert LAST["reason"] == "auto bad:free:cooldown bad:free:cooldown local", LAST
     r, b = call(False, "orfree/hybrid"); assert r == "local" and b'"chat"' in b, (r, b)
     assert LAST["reason"] == "hybrid bad:free:cooldown bad:free:cooldown local", LAST
+finally: p.kill(); p.wait()
+# dynamic chain: filters, pin first, then ctx desc, floor last, local after
+p = run("f/pin:free,z/removed:free", ORFREE_AUTO="1")
+try:
+    assert call(False)[0] == "openrouter" and b'"f/pin:free"' in call(False)[1]
+    assert LAST["reason"] == "auto pin:free:ok", LAST
+finally: p.kill(); p.wait()
+MODELS_PAYLOAD["data"] += [mdl("j/mid:free", 500000)]
+import importlib.util
+spec = importlib.util.spec_from_file_location("shim", os.path.join(os.path.dirname(__file__), "shim.py")); sh = importlib.util.module_from_spec(spec); spec.loader.exec_module(sh)
+assert sh.pick_free(MODELS_PAYLOAD, pins=["f/pin:free", "z/removed:free"]) == ["f/pin:free", "b/big:free", "j/mid:free", "a/small:free"]
+assert sh.pick_free({"data": []}) == []
+# every :free fails -> floor tried, then local; refresh failure keeps chain (static list before first success)
+p = run("good:free", ORFREE_AUTO="1", ORFREE_UPSTREAM="http://127.0.0.1:1")
+try:
+    r, b = call(False); assert r == "local", r
+    assert LAST["reason"] == "auto good:free:conn-error free:conn-error local", LAST
 finally: p.kill(); p.wait()
 print("ok")

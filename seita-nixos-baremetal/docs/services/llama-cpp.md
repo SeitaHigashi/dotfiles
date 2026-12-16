@@ -571,6 +571,14 @@ Step words: `auto|overflow`, `bonsai-idle|bonsai-busy|bonsai-not-loaded|busy-che
 `secret-in-body`, `no-key`, `<model>:ok|<status>|cooldown|timeout|conn-error|error-body`, `local`.
 Caller: OpenViking `vlm` ([openviking.md](openviking.md)).
 The default list (2026-12-16: nemotron-3-ultra, glm-5.3, flint-v1.1; gemma-4-31b-it was removed upstream) ends with `openrouter/free` (OpenRouter's random, capability-filtered free router), tried only after the pinned `:free` picks fail.
+**Dynamic chain** (`services.orfreeShim.auto`, default true, 2026-12-16): the shim reads OpenRouter
+`GET /v1/models` at start and every 6 h and builds the chain itself: `:free` ids with text in/out, `tools` in
+`supported_parameters`, `context_length >= minContext` (128000), not expiring within 24 h, and not matching
+`ORFREE_EXCLUDE` (embed/rerank/decider/toolcall/span-/lfm-/guard/safety). Order: entries of `models` that still
+exist upstream first (pins), then the rest by context desc and id asc, at most `maxChain` (4), then
+`openrouter/free`, then local. A failed or empty refresh keeps the previous chain (the static `models` list
+until the first success); a change is logged as `orfree: chain [...] -> [...]`. Quality is not ranked, only
+context, so put preferred models in `models`.
 Self-check: `python3 modules/orfree-shim/test_shim.py`.
 
 ## SenseNova-Loop-9B and the third backend (SEI-286, 2026-11-19)
