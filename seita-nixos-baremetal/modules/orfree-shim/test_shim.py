@@ -1,13 +1,13 @@
 """Self-check: fake OpenRouter + fake local, real shim. Run: python3 test_shim.py"""
-import json, os, subprocess, sys, threading, time, urllib.request
+import json, os, urllib.error, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-def mdl(i, ctx=200000, tools=True, exp=None, out="text", price="0", created=0):
+def mdl(i, ctx=200000, tools=True, exp=None, out="text", price="0", created=0, inp=("text",)):
     return {"id": i, "created": created, "pricing": {"prompt": price, "completion": price}, "context_length": ctx, "expiration_date": exp, "supported_parameters": ["tools"] if tools else [],
-            "architecture": {"input_modalities": ["text"], "output_modalities": [out]}}
+            "architecture": {"input_modalities": list(inp), "output_modalities": [out]}}
 MODELS_PAYLOAD = {"data": [mdl("a/small:free", 130000), mdl("b/big:free", 1000000), mdl("c/notools:free", tools=False),
                            mdl("d/short:free", 32000), mdl("e/gone:free", exp="2000-01-01"), mdl("f/pin:free", 150000),
-                           mdl("g/embed-x:free"), mdl("h/img:free", out="image"), mdl("i/paid", 1000000), mdl("b/big", price="0.000005"), mdl("a/small", price="0.000001"), mdl("j/mid", price="0.000001"), mdl("openrouter/free", 2000000)]}
+                           mdl("g/embed-x:free"), mdl("h/img:free", out="image"), mdl("i/paid", 1000000), mdl("v/vis:free", 300000, inp=("text", "image")), mdl("m/omni:free", 300000, inp=("text", "image", "audio", "file")), mdl("b/big", price="0.000005"), mdl("a/small", price="0.000001"), mdl("j/mid", price="0.000001"), mdl("openrouter/free", 2000000)]}
 LOCAL_STATE = {"loaded": True, "busy": False}  # what the fake llama-swap reports
 
 def fake(tag, fail):
@@ -90,8 +90,32 @@ spec = importlib.util.spec_from_file_location("shim", os.path.join(os.path.dirna
 assert sh.pick_free(MODELS_PAYLOAD, pins=["f/pin:free", "z/removed:free"]) == ["f/pin:free", "b/big:free", "j/mid:free", "a/small:free"]
 # paid price desc (b>j=a), created newest first on ties (j=9 before a=5), no-sibling k/new last
 sh.MAX_CHAIN = 10
-assert sh.pick_free(MODELS_PAYLOAD, pins=["f/pin:free"]) == ["f/pin:free", "b/big:free", "j/mid:free", "a/small:free", "k/new:free"]
+assert sh.pick_free(MODELS_PAYLOAD, pins=["f/pin:free"]) == ["f/pin:free", "b/big:free", "j/mid:free", "a/small:free", "k/new:free", "m/omni:free", "v/vis:free"], sh.pick_free(MODELS_PAYLOAD, pins=["f/pin:free"])
+# modality filter: same ranking, only models listing every needed input
+assert sh.pick_free(MODELS_PAYLOAD, need=frozenset({"image"})) == ["m/omni:free", "v/vis:free"]
+assert sh.pick_free(MODELS_PAYLOAD, need=frozenset({"image", "audio"})) == ["m/omni:free"]
+assert sh.pick_free(MODELS_PAYLOAD, need=frozenset({"video"})) == []
+assert sh.needed_modalities({"messages": [{"role": "user", "content": [{"type": "text", "text": "x"}, {"type": "image_url", "image_url": {}}, {"type": "input_audio"}, {"type": "file"}]}]}) == {"image", "audio", "file"}
+assert sh.needed_modalities({"messages": [{"role": "user", "content": "plain"}]}) == frozenset()
 assert sh.pick_free({"data": []}) == []
+# modality-aware routing end to end
+IMG = [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": "data:image/png;base64,AA"}}]}]
+AUD = [{"role": "user", "content": [{"type": "input_audio", "input_audio": {"data": "AA", "format": "wav"}}]}]
+p = run("f/pin:free", ORFREE_AUTO="1")
+try:
+    r, b = call(False, messages=IMG); assert r == "openrouter" and b'"m/omni:free"' in b, b   # pin f/pin lacks image
+    assert LAST["reason"] == "auto need-image omni:free:ok", LAST
+    r, b = call(False, messages=AUD); assert b'"m/omni:free"' in b, b
+    assert call(False, "orfree/overflow", messages=IMG)[0] == "openrouter"   # local idle, but chat cannot see images
+    r, b = call(False, "orfree/hybrid", messages=IMG + [{"role": "user", "content": "ghp_" + "B" * 36}])
+    assert r == "local" and b'"vision"' in b and LAST["reason"] == "hybrid need-image secret-in-body local", (b, LAST)
+finally: p.kill(); p.wait()
+p = run("f/pin:free", ORFREE_AUTO="1", ORFREE_UPSTREAM="http://127.0.0.1:1")
+try:
+    r, b = call(False, messages=IMG); assert r == "local" and b'"vision"' in b, (r, b)   # OpenRouter down: local vision alias
+    try: call(False, messages=AUD); assert False, "audio must not reach text-only local"
+    except urllib.error.HTTPError as e: assert e.code == 502 and b"no free OpenRouter model" in e.read()
+finally: p.kill(); p.wait()
 # every :free fails -> floor tried, then local; refresh failure keeps chain (static list before first success)
 p = run("good:free", ORFREE_AUTO="1", ORFREE_UPSTREAM="http://127.0.0.1:1")
 try:
