@@ -2,12 +2,12 @@
 import json, os, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-def mdl(i, ctx=200000, tools=True, exp=None, out="text"):
-    return {"id": i, "context_length": ctx, "expiration_date": exp, "supported_parameters": ["tools"] if tools else [],
+def mdl(i, ctx=200000, tools=True, exp=None, out="text", price="0", created=0):
+    return {"id": i, "created": created, "pricing": {"prompt": price, "completion": price}, "context_length": ctx, "expiration_date": exp, "supported_parameters": ["tools"] if tools else [],
             "architecture": {"input_modalities": ["text"], "output_modalities": [out]}}
 MODELS_PAYLOAD = {"data": [mdl("a/small:free", 130000), mdl("b/big:free", 1000000), mdl("c/notools:free", tools=False),
                            mdl("d/short:free", 32000), mdl("e/gone:free", exp="2000-01-01"), mdl("f/pin:free", 150000),
-                           mdl("g/embed-x:free"), mdl("h/img:free", out="image"), mdl("i/paid", 1000000), mdl("openrouter/free", 2000000)]}
+                           mdl("g/embed-x:free"), mdl("h/img:free", out="image"), mdl("i/paid", 1000000), mdl("b/big", price="0.000005"), mdl("a/small", price="0.000001"), mdl("j/mid", price="0.000001"), mdl("openrouter/free", 2000000)]}
 LOCAL_STATE = {"loaded": True, "busy": False}  # what the fake llama-swap reports
 
 def fake(tag, fail):
@@ -83,10 +83,14 @@ try:
     assert call(False)[0] == "openrouter" and b'"f/pin:free"' in call(False)[1]
     assert LAST["reason"] == "auto pin:free:ok", LAST
 finally: p.kill(); p.wait()
-MODELS_PAYLOAD["data"] += [mdl("j/mid:free", 500000)]
+MODELS_PAYLOAD["data"] += [mdl("j/mid:free", 500000, created=9), mdl("k/new:free", created=99)]
+MODELS_PAYLOAD["data"][0]["created"] = 5
 import importlib.util
 spec = importlib.util.spec_from_file_location("shim", os.path.join(os.path.dirname(__file__), "shim.py")); sh = importlib.util.module_from_spec(spec); spec.loader.exec_module(sh)
 assert sh.pick_free(MODELS_PAYLOAD, pins=["f/pin:free", "z/removed:free"]) == ["f/pin:free", "b/big:free", "j/mid:free", "a/small:free"]
+# paid price desc (b>j=a), created newest first on ties (j=9 before a=5), no-sibling k/new last
+sh.MAX_CHAIN = 10
+assert sh.pick_free(MODELS_PAYLOAD, pins=["f/pin:free"]) == ["f/pin:free", "b/big:free", "j/mid:free", "a/small:free", "k/new:free"]
 assert sh.pick_free({"data": []}) == []
 # every :free fails -> floor tried, then local; refresh failure keeps chain (static list before first success)
 p = run("good:free", ORFREE_AUTO="1", ORFREE_UPSTREAM="http://127.0.0.1:1")
