@@ -41,7 +41,9 @@ STREAM_TIMEOUT = 300
 # Dynamic chain (ORFREE_AUTO=1): rebuilt from OpenRouter GET /v1/models. Rules, in order:
 # ":free", text in/out, "tools" supported, context >= MIN_CTX, not expired/expiring within
 # 24 h, id not matching EXCLUDE. Order: ORFREE_MODELS entries that survive (pins) first, then
-# the rest by context desc, id asc (deterministic). At most MAX_CHAIN, then FLOOR (random free
+# the rest by quality proxy: models whose paid sibling (same id without ":free") is listed come
+# first, dearest paid sibling (prompt+completion price) first; then `created` newest first;
+# then id (deterministic). At most MAX_CHAIN, then FLOOR (random free
 # router), then local. A failed refresh keeps the last chain; before the first success
 # ORFREE_MODELS is used as is.
 AUTO = E("ORFREE_AUTO", "0") == "1"
@@ -86,6 +88,14 @@ def pick_free(data, now=None, pins=()):
     """Pure rule set: /models payload -> ordered list of :free ids."""
     now = now or time.time()
     ok = {}
+    paid = {}
+    for m in data.get("data", []):
+        pr = m.get("pricing") or {}
+        try:
+            paid[m.get("id", "")] = float(pr.get("prompt") or 0) + float(pr.get("completion") or 0)
+        except (TypeError, ValueError):
+            pass
+    created = {m.get("id"): m.get("created") or 0 for m in data.get("data", [])}
     for m in data.get("data", []):
         mid = m.get("id", "")
         arch = m.get("architecture") or {}
@@ -103,7 +113,10 @@ def pick_free(data, now=None, pins=()):
                 and (m.get("context_length") or 0) >= MIN_CTX):
             ok[mid] = m["context_length"]
     chain = [p for p in pins if p in ok]
-    chain += sorted((i for i in ok if i not in chain), key=lambda i: (-ok[i], i))
+    def rank(i):
+        sib = paid.get(i[:-len(":free")])  # None: no paid sibling -> after all that have one
+        return (sib is None, -(sib or 0), -created.get(i, 0), i)
+    chain += sorted((i for i in ok if i not in chain), key=rank)
     return chain[:MAX_CHAIN]
 
 

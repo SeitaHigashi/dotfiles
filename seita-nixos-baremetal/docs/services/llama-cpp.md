@@ -575,10 +575,9 @@ The default list (2026-12-16: nemotron-3-ultra, glm-5.3, flint-v1.1; gemma-4-31b
 `GET /v1/models` at start and every 6 h and builds the chain itself: `:free` ids with text in/out, `tools` in
 `supported_parameters`, `context_length >= minContext` (128000), not expiring within 24 h, and not matching
 `ORFREE_EXCLUDE` (embed/rerank/decider/toolcall/span-/lfm-/guard/safety). Order: entries of `models` that still
-exist upstream first (pins), then the rest by context desc and id asc, at most `maxChain` (4), then
+exist upstream first (pins), then the rest ranked by the price of the paid sibling (same id without `:free`, prompt+completion, dearer first; models without a paid sibling last), then `created` newest first, then id, at most `maxChain` (4), then
 `openrouter/free`, then local. A failed or empty refresh keeps the previous chain (the static `models` list
-until the first success); a change is logged as `orfree: chain [...] -> [...]`. Quality is not ranked, only
-context, so put preferred models in `models`.
+until the first success); a change is logged as `orfree: chain [...] -> [...]`. Price is only a quality proxy; put preferred models in `models`.
 Self-check: `python3 modules/orfree-shim/test_shim.py`.
 
 ## SenseNova-Loop-9B and the third backend (SEI-286, 2026-11-19)
