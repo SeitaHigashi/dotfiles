@@ -146,6 +146,9 @@ end
 -- irori Quickshell shell: clipboard history, screenshot / record
 hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
 hl.bind("Print", hl.dsp.exec_cmd("qs ipc call capture toggle"))
+-- irori-agent (AI chat panel, plugin id "ai"). Hyprland takes Super+Space before fcitx5, whose
+-- default group switch (EnumerateGroupForwardKeys) is the same key; there is only one group.
+hl.bind(key(mod, "SPACE"), hl.dsp.exec_cmd("qs ipc call plugins toggle ai/Chat"))
 -- Display key (Fn): Extend / Mirror / External only / Built-in only, applied 1 s after the last press.
 -- Some ThinkPads send Super+P for it instead (check with wev); mod+P stays pin here.
 hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
