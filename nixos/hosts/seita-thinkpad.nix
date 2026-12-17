@@ -278,6 +278,15 @@
     # Retina panel and makes everything too big here). 1.5 (1280x800) if text is too small.
     wayland.windowManager.hyprland.settings.monitor = { output = "eDP-1"; mode = "preferred"; position = "auto"; scale = "1.25"; };
 
+    # Screen-share picker: xdg-desktop-portal-hyprland asks irori which screen / window to share
+    # (irori's scripts/irori-share-picker; without irori running it falls back to hyprland-share-picker).
+    # xdph reads this at start: restart xdg-desktop-portal-hyprland after a switch that changes it.
+    xdg.configFile."hypr/xdph.conf".text = ''
+      screencopy {
+        custom_picker_binary = /home/seita/.config/quickshell/scripts/irori-share-picker
+      }
+    '';
+
     # hypridle (system user unit, already enabled) exited at every login for lack of a config,
     # so the screen never dimmed, blanked or locked. irori's Stay Awake tile and Brave video
     # playback hold idle inhibitors, which hypridle honours. hyprlock uses its packaged default
