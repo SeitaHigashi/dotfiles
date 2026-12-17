@@ -57,6 +57,11 @@
       url = "github:SeitaHigashi/irori-agent";
       inputs.irori.follows = "irori";
     };
+    # irori-nature-remo (Nature Remo appliances, plugin id "nature-remo"): a SHA-1 repo, github: fetcher.
+    irori-nature-remo = {
+      url = "github:SeitaHigashi/irori-nature-remo";
+      inputs.irori.follows = "irori";
+    };
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:

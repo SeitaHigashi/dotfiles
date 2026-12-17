@@ -46,7 +46,8 @@
   # irori plugins: linked into ~/.config/irori/plugins/<id>; switch them on in Settings > Plugins
   # (Nix only installs them). The Spotify Client ID is entered in the plugin's panel, never here;
   # claude-usage reads Claude Code's own login (~/.claude/.credentials.json); ai (irori-agent) talks to
-  # llama-swap on the tailnet, its API key (if any) goes in the keyring from its Settings page.
+  # llama-swap on the tailnet, its API key (if any) goes in the keyring from its Settings page;
+  # nature-remo keeps its Nature Remo token in the keyring too (secret-tool, from its panel's gear).
   # The shell itself: irori's home-manager module links its QML (pinned by the irori flake input:
   # `nix flake update irori` + switch to pull new commits) at ~/.config/quickshell and runs it as the
   # user service irori.service on hyprland-session.target (home-manager's Hyprland integration, as
@@ -62,6 +63,7 @@
       inputs.irori-claude-usage.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.irori-lyrics.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.irori-agent.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.irori-nature-remo.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
   # Battery for irori's right island, Control Center and low battery mode (services/Battery.qml reads
