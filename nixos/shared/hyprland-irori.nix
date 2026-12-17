@@ -92,6 +92,7 @@
     cava                       # audio visualizer (services/Visualizer.qml)
     playerctl                  # media keys in hyprland.lua, irori-agent now_playing tool
     qt6.qtimageformats         # WebP artwork (media player, irori-spotify playlist covers)
+    socat                      # irori MCP server bridge (Claude plugin spawns it; must be on PATH)
     adw-gtk3 glib              # Color mode: GTK3 light/dark theme, gsettings (see the end of this file)
   ];
   # irori's ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through qtct.
