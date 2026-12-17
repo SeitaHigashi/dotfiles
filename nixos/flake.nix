@@ -44,7 +44,7 @@
     # irori-claude-usage (Claude 5-hour / weekly limits left): also SHA-256, pinned the same way.
     # To update: put the new commit of main here, then `nix flake update irori-claude-usage`.
     irori-claude-usage = {
-      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/70b64743ecb25c72b1a1dcd2e7c878969e999ef1fcef5c8e5a48cd2cbbcb4087.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/0099e0efaa57c435536cf76dc20993b99934fc0ab9d9c4f5b16d829e392bd8f9.tar.gz";
       inputs.irori.follows = "irori";
     };
     # irori-lyrics (synced lyrics strip + panel): a SHA-1 repo, so the github: fetcher locks it.
