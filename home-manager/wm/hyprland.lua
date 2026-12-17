@@ -201,7 +201,7 @@ hl.window_rule({
 -- If tiled windows are already on the workspace, open new windows tiled too
 hl.window_rule({
     name  = "tile-when-tiled",
-    match = { workspace = "w[t2-99]" },
+    match = { workspace = "w[t1-99]" },
     float = false,
 })
 
