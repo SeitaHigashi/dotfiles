@@ -112,7 +112,14 @@
     pkgs.powertop
     config.boot.kernelPackages.turbostat
     pkgs.v4l-utils # `v4l2-ctl --list-devices`: camera check
-    pkgs.gnome-network-displays # screen casting (see the firewall section)
+    # screen casting (see the firewall section). 0.99.0 hardcodes /usr/libexec for the stream helper the
+    # daemon starts (StartStream → a systemd user unit), so point it at the package's own libexec.
+    (pkgs.gnome-network-displays.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace src/nd-systemd-helpers.c \
+          --replace-fail /usr/libexec/gnome-network-displays-stream $out/libexec/gnome-network-displays-stream
+      '';
+    }))
   ];
 
   ############################################################################
