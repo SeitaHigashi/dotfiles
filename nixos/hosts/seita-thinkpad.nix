@@ -231,7 +231,7 @@
     # GND opens on a random ephemeral port (32768-60999), so allow that range from private LANs only.
     extraCommands = ''
       for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do
-        iptables -A nixos-fw -p tcp -s "$net" --dport 32768:60999 -j nixos-fw-accept
+        iptables -I nixos-fw -p tcp -s "$net" --dport 32768:60999 -j nixos-fw-accept
       done
     '';
   };
