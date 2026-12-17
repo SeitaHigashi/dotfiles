@@ -803,6 +803,31 @@
         "type": "github"
       }
     },
+    "irori-nature-remo": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-nature-remo",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797484352,
+        "narHash": "sha256-P1o7uLTtGB0Lcfv1woCM479DqyuEnJGJSvF6jxvsAPM=",
+        "owner": "SeitaHigashi",
+        "repo": "irori-nature-remo",
+        "rev": "0443e2284dd224ff68dca7b419654ca2b99e2b56",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "irori-nature-remo",
+        "type": "github"
+      }
+    },
     "irori-spotify": {
       "inputs": {
         "irori": [
@@ -1034,6 +1059,7 @@
         "irori-agent": "irori-agent",
         "irori-claude-usage": "irori-claude-usage",
         "irori-lyrics": "irori-lyrics",
+        "irori-nature-remo": "irori-nature-remo",
         "irori-spotify": "irori-spotify",
         "nixpkgs": "nixpkgs_4"
       }
