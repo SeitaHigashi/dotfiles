@@ -6,6 +6,30 @@
 # on 2026-12-12; nothing here is host-specific. Keyboard layout comes from each
 # host's services.xserver.xkb.layout (home-manager/wm/hyprland.nix reads it).
 ##############################################################################
+let
+  # irori runs as a systemd user service (home-manager's programs.quickshell) instead of a Hyprland
+  # autostart, so `nixos-rebuild switch` restarts it: the restart triggers put the shell's QML, the
+  # plugins and the quickshell package in the unit, and home-manager's sd-switch restarts units that
+  # changed. A switch that changes none of them leaves the running shell alone.
+  # Started by hyprland-session.target (home-manager's Hyprland systemd integration, as cliphist);
+  # PartOf stops it with the session, so it doesn't crash-loop after Hyprland exits.
+  irori-service = { config, ... }: {
+    programs.quickshell = {
+      enable = true;
+      systemd = { enable = true; target = "hyprland-session.target"; };
+    };
+    systemd.user.services.quickshell.Unit = {
+      PartOf = [ "hyprland-session.target" ];
+      X-Restart-Triggers = map toString ([
+        "${inputs.irori}/quickshell"
+        config.programs.quickshell.package
+      ] ++ config.programs.irori.plugins);
+    };
+    # The service only sees the systemd user environment: hand it all of Hyprland's (fcitx5's
+    # QT_IM_MODULE / XMODIFIERS, QT_QPA_PLATFORMTHEME for qtct, ...) as `qs` from hyprland.lua had.
+    wayland.windowManager.hyprland.systemd.variables = [ "--all" ];
+  };
+in
 {
   imports = [ ./nemo.nix ]; # file manager (Nemo + gvfs)
 
@@ -44,14 +68,14 @@
   # silently (no screenshot, empty clipboard history). hyprlock via its module for the PAM service.
   programs.hyprlock.enable = true;
   # The shell's QML, pinned by the irori flake input: `nix flake update irori` + switch to pull
-  # new commits; `qs` (autostarted in home-manager/wm/hyprland.nix) reads ~/.config/quickshell.
+  # new commits; `qs` (the quickshell user service, irori-service above) reads ~/.config/quickshell.
   home-manager.users.seita.xdg.configFile."quickshell".source = "${inputs.irori}/quickshell";
   # irori plugins: linked into ~/.config/irori/plugins/<id>; switch them on in Settings > Plugins
   # (Nix only installs them). The Spotify Client ID is entered in the plugin's panel, never here;
   # claude-usage reads Claude Code's own login (~/.claude/.credentials.json); ai (irori-agent) talks to
   # llama-swap on the tailnet, its API key (if any) goes in the keyring from its Settings page.
   home-manager.users.seita = {
-    imports = [ inputs.irori.homeManagerModules.default ];
+    imports = [ inputs.irori.homeManagerModules.default irori-service ];
     programs.irori.plugins = [
       inputs.irori-spotify.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.irori-claude-usage.packages.${pkgs.stdenv.hostPlatform.system}.default

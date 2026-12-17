@@ -82,9 +82,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("discord --silent")
     hl.exec_cmd("spotify")
     hl.exec_cmd("tailscale systray")
-    -- irori shell (replaces DMS); clipboard history is the cliphist user service in seita-mac-nix.nix
+    -- irori shell (replaces DMS) is the quickshell user service and clipboard history the cliphist
+    -- one, both in nixos/shared/hyprland-irori.nix (a switch restarts irori when it changes)
     hl.exec_cmd("awww-daemon") -- wallpaper picker backend (swww was renamed awww)
-    hl.exec_cmd("qs")
 end)
 
 -- Blur behind the irori bar islands (WlrLayershell.namespace "qs-bar" in the QML).
