@@ -82,8 +82,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("discord --silent")
     hl.exec_cmd("spotify")
     hl.exec_cmd("tailscale systray")
-    -- irori shell (replaces DMS) is the quickshell user service and clipboard history the cliphist
-    -- one, both in nixos/shared/hyprland-irori.nix (a switch restarts irori when it changes)
+    -- irori shell (replaces DMS) is irori.service and clipboard history the cliphist user service,
+    -- both from nixos/shared/hyprland-irori.nix (a switch restarts irori when it changes)
     hl.exec_cmd("awww-daemon") -- wallpaper picker backend (swww was renamed awww)
 end)
 
