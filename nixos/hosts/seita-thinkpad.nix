@@ -227,6 +227,13 @@
     # Miracast (GNOME Network Displays): WFD control 7236, RTSP 7250.
     allowedTCPPorts = [ 7236 7250 ];
     allowedUDPPorts = [ 7236 ];
+    # Chromecast (GNOME Network Displays): the Chromecast pulls the stream over HTTP from a server
+    # GND opens on a random ephemeral port (32768-60999), so allow that range from private LANs only.
+    extraCommands = ''
+      for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do
+        iptables -A nixos-fw -p tcp -s "$net" --dport 32768:60999 -j nixos-fw-accept
+      done
+    '';
   };
   services.openssh.openFirewall = false;
 
