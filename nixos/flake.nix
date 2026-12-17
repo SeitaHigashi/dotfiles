@@ -38,13 +38,13 @@
     # ("wrong length for hash algorithm 'sha1'"), so it is pinned as a commit tarball.
     # To update: put the new commit of main here, then `nix flake update irori-spotify`.
     irori-spotify = {
-      url = "https://github.com/SeitaHigashi/irori-spotify/archive/adfcca89e3b8c6198de1e651e0101af6895410600aa73e837943ce0079eb9e64.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-spotify/archive/753c4c3a615570fca7efcfee133f2c3c8319d299bf330d780074ee2aa60ba6c5.tar.gz";
       inputs.irori.follows = "irori";
     };
     # irori-claude-usage (Claude 5-hour / weekly limits left): also SHA-256, pinned the same way.
     # To update: put the new commit of main here, then `nix flake update irori-claude-usage`.
     irori-claude-usage = {
-      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/0099e0efaa57c435536cf76dc20993b99934fc0ab9d9c4f5b16d829e392bd8f9.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/988818e8c08e374f95198086ea3cd2a400a0ca01a1658e29f6f0f5b0a40c849d.tar.gz";
       inputs.irori.follows = "irori";
     };
     # irori-lyrics (synced lyrics strip + panel): a SHA-1 repo, so the github: fetcher locks it.
