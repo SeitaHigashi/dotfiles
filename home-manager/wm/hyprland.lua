@@ -8,6 +8,10 @@
 
 local mod = "SUPER"
 
+-- Shared by general settings and the bottom-aligned window rule below
+local gaps_out    = 3
+local border_size = 1
+
 local function key(...)
     return table.concat({ ... }, " + ")
 end
@@ -46,8 +50,8 @@ hl.config({
 
     general = {
         gaps_in     = 3,
-        gaps_out    = 3,
-        border_size = 1,
+        gaps_out    = gaps_out,
+        border_size = border_size,
         col = {
             active_border = "rgba(999999ff)",
         },
@@ -189,13 +193,13 @@ hl.gesture({ fingers = 4, direction = "pinch", action = "fullscreen" })
 ---- WINDOW RULES ----
 ----------------------
 
--- Float every window by default: 1300x900, horizontally centered, bottom edge at gaps_out(3)+border_size(1) above the screen bottom
+-- Float every window by default: 1300x900, horizontally centered, bottom edge at gaps_out+border_size above the screen bottom
 hl.window_rule({
     name   = "float-by-default",
     match  = { class = ".*" },
     float  = true,
     size   = "1300 900",
-    move   = "((monitor_w-window_w)/2) (monitor_h-window_h-4)",
+    move   = "((monitor_w-window_w)/2) (monitor_h-window_h-" .. (gaps_out + border_size) .. ")",
 })
 
 -- If tiled windows are already on the workspace, open new windows tiled too
