@@ -28,18 +28,22 @@ local function chain(...)
 end
 
 -- Super press state for the tap / long-press binds near the end (see there).
-local super_down, super_used, super_list = false, false, false
+local super_down, super_used, super_list, super_held = false, false, false, false
 local function qs(call) hl.dispatch(hl.dsp.exec_cmd("qs ipc call " .. call)) end
 local function super_use()
     if super_down and not super_used then
         super_used = true
-        if super_list then qs("keyhelp close") end
+        if super_list then super_list = false; qs("keyhelp close") end
     end
 end
 hl.on("input.keyboard.key", function(keycode, _, state)
     if keycode == 133 or keycode == 134 then -- XKB Super_L / Super_R
-        if state == 1 then super_down, super_used, super_list = true, false, false
-        elseif state == 0 then super_down = false end
+        if state == 1 then super_down, super_used, super_list, super_held = true, false, false, false
+        elseif state == 0 then
+            -- Hyprland skips the release bind after a chord: close the list here too.
+            if super_list then super_list = false; qs("keyhelp close") end
+            super_down = false
+        end
     elseif state == 1 then
         super_use()
     end
@@ -182,11 +186,11 @@ hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
 -- Any other key, mouse button or scroll while Super is down makes the press "used": no list (an open
 -- one closes) and no tap on release. Mouse buttons are seen only through the Super + mouse binds below.
 hl.bind(key(mod, "SUPER_L"), function()
-    if not super_used then super_list = true; qs("keyhelp open") end
+    if not super_used then super_list, super_held = true, true; qs("keyhelp open") end
 end, { long_press = true })
 hl.bind(key(mod, "SUPER_L"), function()
     local tap = host.super_leader and "leader" or "launcher"
-    qs("keyhelp release " .. (super_used and '""' or tap))
+    qs("keyhelp release " .. ((super_used or super_held) and '""' or tap))
 end, { release = true })
 
 -- Move/resize windows with mod + LMB/RMB and dragging (was bindm)
