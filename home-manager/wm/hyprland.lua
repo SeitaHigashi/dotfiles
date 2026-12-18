@@ -98,13 +98,13 @@ hl.layer_rule({ match = { namespace = "qs-bar" }, blur = true, ignore_alpha = 0.
 ---- KEYBINDINGS ----
 ---------------------
 
-hl.bind(key(mod, "SHIFT", "Q"), hl.dsp.window.close())
-hl.bind(key(mod, "M"), hl.dsp.exit())
-hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }))
-hl.bind(key(mod, "F"), hl.dsp.window.fullscreen())
-hl.bind(key(mod, "P"), hl.dsp.window.pin())
-hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"))
-hl.bind(key(mod, "E"), hl.dsp.exec_cmd("nemo")) -- installed by nixos/shared/nemo.nix
+hl.bind(key(mod, "SHIFT", "Q"), hl.dsp.window.close(), { description = "Windows: Close" })
+hl.bind(key(mod, "M"), hl.dsp.exit(), { description = "Windows: Exit Hyprland" })
+hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }), { description = "Windows: Toggle floating" })
+hl.bind(key(mod, "F"), hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
+hl.bind(key(mod, "P"), hl.dsp.window.pin(), { description = "Windows: Pin" })
+hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"), { description = "Apps: Terminal (WezTerm)" })
+hl.bind(key(mod, "E"), hl.dsp.exec_cmd("nemo"), { description = "Apps: Files (Nemo)" }) -- installed by nixos/shared/nemo.nix
 
 -- Move focus / windows with mod + arrows or hjkl
 local directions = {
@@ -114,25 +114,25 @@ local directions = {
     { arrow = "down",  vim = "J", dir = "down" },
 }
 for _, d in ipairs(directions) do
-    hl.bind(key(mod, d.arrow), hl.dsp.focus({ direction = d.dir }))
-    hl.bind(key(mod, d.vim), hl.dsp.focus({ direction = d.dir }))
-    hl.bind(key(mod, "SHIFT", d.vim), hl.dsp.window.move({ direction = d.dir }))
+    hl.bind(key(mod, d.arrow), hl.dsp.focus({ direction = d.dir }), { description = "Focus & move: Focus window" })
+    hl.bind(key(mod, d.vim), hl.dsp.focus({ direction = d.dir }), { description = "Focus & move: Focus window" })
+    hl.bind(key(mod, "SHIFT", d.vim), hl.dsp.window.move({ direction = d.dir }), { description = "Focus & move: Move window" })
 end
 
 -- Switch workspaces with mod + [0-9], move the active window with mod + SHIFT + [0-9]
 for i = 1, 10 do
     local k = tostring(i % 10) -- 10 maps to key 0
-    hl.bind(key(mod, k), hl.dsp.focus({ workspace = i }))
-    hl.bind(key(mod, "SHIFT", k), hl.dsp.window.move({ workspace = i }))
+    hl.bind(key(mod, k), hl.dsp.focus({ workspace = i }), { description = "Workspaces: Go to workspace 1–10" })
+    hl.bind(key(mod, "SHIFT", k), hl.dsp.window.move({ workspace = i }), { description = "Workspaces: Send window to workspace 1–10" })
 end
 
 -- Special workspaces
-hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"))
-hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"))
+hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"), { description = "Workspaces: Spotify" })
+hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"), { description = "Workspaces: Discord" })
 
 -- Scroll through existing workspaces with mod + scroll
-hl.bind(key(mod, "mouse_down"), hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(key(mod, "mouse_up"), hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(key(mod, "mouse_down"), hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Next workspace" })
+hl.bind(key(mod, "mouse_up"), hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: Previous workspace" })
 
 -- Media keys
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
@@ -143,29 +143,32 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
 -- Cycle windows and raise the newly focused one
 local raise = hl.dsp.window.alter_zorder({ mode = "top" })
 for _, m in ipairs({ mod, "ALT" }) do
-    hl.bind(key(m, "TAB"), chain(hl.dsp.window.cycle_next(), raise))
-    hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise))
+    hl.bind(key(m, "TAB"), chain(hl.dsp.window.cycle_next(), raise), { description = "Windows: Next window" })
+    hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise), { description = "Windows: Previous window" })
 end
 
 -- irori Quickshell shell: clipboard history, screenshot / record
-hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
+hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"), { description = "irori: Clipboard history" })
 hl.bind("Print", hl.dsp.exec_cmd("qs ipc call capture toggle"))
 -- irori-agent (AI chat panel, plugin id "ai"). Hyprland takes Super+Space before fcitx5, whose
 -- default group switch (EnumerateGroupForwardKeys) is the same key; there is only one group.
-hl.bind(key(mod, "SPACE"), hl.dsp.exec_cmd("qs ipc call plugins toggle ai/Chat"))
+hl.bind(key(mod, "SPACE"), hl.dsp.exec_cmd("qs ipc call plugins toggle ai/Chat"), { description = "irori: AI chat" })
 -- Display key (Fn): Extend / Mirror / External only / Built-in only, applied 1 s after the last press.
 -- Some ThinkPads send Super+P for it instead (check with wev); mod+P stays pin here.
 hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
 
--- SUPER release (was bindr): irori's leader on seita-thinkpad, the launcher elsewhere.
+-- SUPER tap (release, was bindr): irori's leader on seita-thinkpad, the launcher elsewhere.
 -- DMS (way back: see seita-mac-nix.nix) was "dms ipc call spotlight open".
+-- SUPER held (long_press: after input.repeat_delay) shows irori's keybind list built from the
+-- descriptions above ("Category: text"); irori then ignores the release instead of running the tap.
+hl.bind(key(mod, "SUPER_L"), hl.dsp.exec_cmd("qs ipc call keyhelp show"), { long_press = true })
 hl.bind(key(mod, "SUPER_L"),
-    hl.dsp.exec_cmd(host.super_leader and "qs ipc call leader tap" or "qs ipc call launcher toggle"),
+    hl.dsp.exec_cmd("qs ipc call keyhelp release " .. (host.super_leader and "leader" or "launcher")),
     { release = true })
 
 -- Move/resize windows with mod + LMB/RMB and dragging (was bindm)
-hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true })
-hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true })
+hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true, description = "Windows: Move with the mouse" })
+hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true, description = "Windows: Resize with the mouse" })
 
 -- Repeating brightness / volume keys (was binde)
 local function rep(k, cmd)
