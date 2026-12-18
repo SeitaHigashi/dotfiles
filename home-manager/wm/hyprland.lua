@@ -98,15 +98,27 @@ hl.layer_rule({ match = { namespace = "qs-bar" }, blur = true, ignore_alpha = 0.
 ---- KEYBINDINGS ----
 ---------------------
 
-hl.bind(key(mod, "SHIFT", "Q"), hl.dsp.window.close())
-hl.bind(key(mod, "M"), hl.dsp.exit())
-hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }))
-hl.bind(key(mod, "F"), hl.dsp.window.fullscreen())
-hl.bind(key(mod, "P"), hl.dsp.window.pin())
+-- Layout: apps, window management, focus / move, workspaces, irori shell, mouse, hardware keys.
+
+-- Apps
 hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"))
 hl.bind(key(mod, "E"), hl.dsp.exec_cmd("nemo")) -- installed by nixos/shared/nemo.nix
 
--- Move focus / windows with mod + arrows or hjkl
+-- Window state
+hl.bind(key(mod, "SHIFT", "Q"), hl.dsp.window.close())
+hl.bind(key(mod, "F"), hl.dsp.window.fullscreen())
+hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }))
+hl.bind(key(mod, "P"), hl.dsp.window.pin())
+hl.bind(key(mod, "M"), hl.dsp.exit())
+
+-- Cycle windows and raise the newly focused one
+local raise = hl.dsp.window.alter_zorder({ mode = "top" })
+for _, m in ipairs({ mod, "ALT" }) do
+    hl.bind(key(m, "TAB"), chain(hl.dsp.window.cycle_next(), raise))
+    hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise))
+end
+
+-- Move focus with mod + arrows or hjkl, move windows with mod + SHIFT + hjkl
 local directions = {
     { arrow = "left",  vim = "H", dir = "left" },
     { arrow = "right", vim = "L", dir = "right" },
@@ -119,33 +131,19 @@ for _, d in ipairs(directions) do
     hl.bind(key(mod, "SHIFT", d.vim), hl.dsp.window.move({ direction = d.dir }))
 end
 
--- Switch workspaces with mod + [0-9], move the active window with mod + SHIFT + [0-9]
+-- Workspaces: mod + [0-9] switches, mod + SHIFT + [0-9] moves the active window
 for i = 1, 10 do
     local k = tostring(i % 10) -- 10 maps to key 0
     hl.bind(key(mod, k), hl.dsp.focus({ workspace = i }))
     hl.bind(key(mod, "SHIFT", k), hl.dsp.window.move({ workspace = i }))
 end
-
--- Special workspaces
-hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"))
-hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"))
-
 -- Scroll through existing workspaces with mod + scroll
 hl.bind(key(mod, "mouse_down"), hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(key(mod, "mouse_up"), hl.dsp.focus({ workspace = "e-1" }))
 
--- Media keys
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"))
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"))
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
-
--- Cycle windows and raise the newly focused one
-local raise = hl.dsp.window.alter_zorder({ mode = "top" })
-for _, m in ipairs({ mod, "ALT" }) do
-    hl.bind(key(m, "TAB"), chain(hl.dsp.window.cycle_next(), raise))
-    hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise))
-end
+-- Special workspaces
+hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"))
+hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"))
 
 -- irori Quickshell shell: clipboard history, screenshot / record
 hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
@@ -153,10 +151,6 @@ hl.bind("Print", hl.dsp.exec_cmd("qs ipc call capture toggle"))
 -- irori-agent (AI chat panel, plugin id "ai"). Hyprland takes Super+Space before fcitx5, whose
 -- default group switch (EnumerateGroupForwardKeys) is the same key; there is only one group.
 hl.bind(key(mod, "SPACE"), hl.dsp.exec_cmd("qs ipc call plugins toggle ai/Chat"))
--- Display key (Fn): Extend / Mirror / External only / Built-in only, applied 1 s after the last press.
--- Some ThinkPads send Super+P for it instead (check with wev); mod+P stays pin here.
-hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
-
 -- SUPER release (was bindr): irori's leader on seita-thinkpad, the launcher elsewhere.
 -- DMS (way back: see seita-mac-nix.nix) was "dms ipc call spotlight open".
 hl.bind(key(mod, "SUPER_L"),
@@ -167,7 +161,16 @@ hl.bind(key(mod, "SUPER_L"),
 hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true })
 hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true })
 
--- Repeating brightness / volume keys (was binde)
+-- Hardware keys: media
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"))
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"))
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
+-- Display key (Fn): Extend / Mirror / External only / Built-in only, applied 1 s after the last press.
+-- Some ThinkPads send Super+P for it instead (check with wev); mod+P stays pin here.
+hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
+
+-- Hardware keys: repeating brightness / volume (was binde)
 local function rep(k, cmd)
     hl.bind(k, hl.dsp.exec_cmd(cmd), { repeating = true })
 end
