@@ -62,6 +62,18 @@
       url = "github:SeitaHigashi/irori-nature-remo";
       inputs.irori.follows = "irori";
     };
+    # Neovim plugins fetched by Nix and loaded by lazy.nvim (../home-manager/nvim.nix). Its presence
+    # here is what switches that module on; without it the hosts only got a plain, unconfigured nvim.
+    # It takes pkgs from the system, so there is no nixpkgs input to follow.
+    nix-lazy-nvim.url = "github:SeitaHigashi/nix-lazy-nvim";
+    # Plugins not in nixpkgs (git only); flake = false: plain source trees pinned by flake.lock.
+    nvim-smoothcursor = { url = "github:gen740/SmoothCursor.nvim"; flake = false; };
+    nvim-cmp-nerdfont = { url = "github:chrisgrieser/cmp-nerdfont"; flake = false; };
+    nvim-lsp-lens = { url = "github:VidocqH/lsp-lens.nvim"; flake = false; };
+    nvim-telescope-lazy = { url = "github:tsakirist/telescope-lazy.nvim"; flake = false; };
+    nvim-telescope-luasnip = { url = "github:benfowler/telescope-luasnip.nvim"; flake = false; };
+    nvim-vim-translator = { url = "github:voldikss/vim-translator"; flake = false; };
+    nvim-cmp-tabnine = { url = "github:tzachar/cmp-tabnine"; flake = false; }; # removed from nixpkgs; source only
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:
@@ -74,6 +86,9 @@
         home-manager.users.seita = import ../home-manager/home.nix;
         home-manager.extraSpecialArgs = { inherit inputs; };
         home-manager.backupFileExtension = "backup";
+        # home-manager/nvim.nix takes plugins from pkgs.auto (nightly-bumped nixpkgs-unstable on
+        # seita-nixos-baremetal). These hosts already track nixpkgs-unstable, so auto is just pkgs.
+        nixpkgs.overlays = [ (final: prev: { auto = final; }) ];
       }
     ];
   in
