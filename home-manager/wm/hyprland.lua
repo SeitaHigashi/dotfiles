@@ -27,6 +27,24 @@ local function chain(...)
     end
 end
 
+-- Super press state for the tap / long-press binds near the end (see there).
+local super_down, super_used, super_list = false, false, false
+local function qs(call) hl.dispatch(hl.dsp.exec_cmd("qs ipc call " .. call)) end
+local function super_use()
+    if super_down and not super_used then
+        super_used = true
+        if super_list then qs("keyhelp close") end
+    end
+end
+hl.on("input.keyboard.key", function(keycode, _, state)
+    if keycode == 133 or keycode == 134 then -- XKB Super_L / Super_R
+        if state == 1 then super_down, super_used, super_list = true, false, false
+        elseif state == 0 then super_down = false end
+    elseif state == 1 then
+        super_use()
+    end
+end)
+
 ------------------
 ---- MONITORS ----
 ------------------
@@ -131,8 +149,8 @@ hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"), { des
 hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"), { description = "Workspaces: Discord" })
 
 -- Scroll through existing workspaces with mod + scroll
-hl.bind(key(mod, "mouse_down"), hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Next workspace" })
-hl.bind(key(mod, "mouse_up"), hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: Previous workspace" })
+hl.bind(key(mod, "mouse_down"), function() super_use(); hl.dispatch(hl.dsp.focus({ workspace = "e+1" })) end, { description = "Workspaces: Next workspace" })
+hl.bind(key(mod, "mouse_up"), function() super_use(); hl.dispatch(hl.dsp.focus({ workspace = "e-1" })) end, { description = "Workspaces: Previous workspace" })
 
 -- Media keys
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
@@ -161,14 +179,23 @@ hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
 -- DMS (way back: see seita-mac-nix.nix) was "dms ipc call spotlight open".
 -- SUPER held (long_press: after input.repeat_delay) shows irori's keybind list built from the
 -- descriptions above ("Category: text"); irori then ignores the release instead of running the tap.
-hl.bind(key(mod, "SUPER_L"), hl.dsp.exec_cmd("qs ipc call keyhelp open"), { long_press = true })
-hl.bind(key(mod, "SUPER_L"),
-    hl.dsp.exec_cmd("qs ipc call keyhelp release " .. (host.super_leader and "leader" or "launcher")),
-    { release = true })
+-- Any other key, mouse button or scroll while Super is down makes the press "used": no list (an open
+-- one closes) and no tap on release. Mouse buttons are seen only through the Super + mouse binds below.
+hl.bind(key(mod, "SUPER_L"), function()
+    if not super_used then super_list = true; qs("keyhelp open") end
+end, { long_press = true })
+hl.bind(key(mod, "SUPER_L"), function()
+    local tap = host.super_leader and "leader" or "launcher"
+    qs("keyhelp release " .. (super_used and '""' or tap))
+end, { release = true })
 
 -- Move/resize windows with mod + LMB/RMB and dragging (was bindm)
 hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true, description = "Windows: Move with the mouse" })
 hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true, description = "Windows: Resize with the mouse" })
+-- Mark a Super press as used on any mouse button (non_consuming: the drag / resize binds still run).
+for _, b in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
+    hl.bind(key(mod, b), super_use, { non_consuming = true, description = "-" })
+end
 
 -- Repeating brightness / volume keys (was binde)
 local function rep(k, cmd)
