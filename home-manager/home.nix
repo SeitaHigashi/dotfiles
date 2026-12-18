@@ -130,14 +130,16 @@
       rm = "trash-put";
     };
     # Auto-attach to herdr's "default" persistent session on interactive shell
-    # start, mirroring zellij's attachExistingSession. HERDR_ENV=1 guards
-    # against re-launching from inside a herdr-managed pane. Deliberately not
+    # start, but only when the shell was reached over SSH (SSH_CONNECTION /
+    # SSH_TTY are set by sshd; local terminals are left alone).
+    # HERDR_ENV=1 guards against re-launching from inside a herdr-managed pane. Deliberately not
     # `exec`: if herdr is missing/broken (e.g. mid nix-profile/home-manager
     # switch), falling through to a normal shell is required, not optional —
     # `exec herdr` once left an SSH login shell unusable when herdr briefly
     # wasn't resolvable on PATH.
     bashrcExtra = ''
-      if [[ -z "''${HERDR_ENV:-}" ]] && [[ $- == *i* ]] && command -v herdr >/dev/null 2>&1; then
+      if [[ -z "''${HERDR_ENV:-}" ]] && [[ $- == *i* ]] \
+        && [[ -n "''${SSH_CONNECTION:-}''${SSH_TTY:-}" ]] && command -v herdr >/dev/null 2>&1; then
         herdr
       fi
     '';
