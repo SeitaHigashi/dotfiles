@@ -161,7 +161,7 @@ hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
 -- DMS (way back: see seita-mac-nix.nix) was "dms ipc call spotlight open".
 -- SUPER held (long_press: after input.repeat_delay) shows irori's keybind list built from the
 -- descriptions above ("Category: text"); irori then ignores the release instead of running the tap.
-hl.bind(key(mod, "SUPER_L"), hl.dsp.exec_cmd("qs ipc call keyhelp show"), { long_press = true })
+hl.bind(key(mod, "SUPER_L"), hl.dsp.exec_cmd("qs ipc call keyhelp open"), { long_press = true })
 hl.bind(key(mod, "SUPER_L"),
     hl.dsp.exec_cmd("qs ipc call keyhelp release " .. (host.super_leader and "leader" or "launcher")),
     { release = true })
