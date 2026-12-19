@@ -7,7 +7,10 @@
 # host's services.xserver.xkb.layout (home-manager/wm/hyprland.nix reads it).
 ##############################################################################
 {
-  imports = [ ./nemo.nix ]; # file manager (Nemo + gvfs)
+  imports = [
+    ./nemo.nix # file manager (Nemo + gvfs)
+    inputs.irori.nixosModules.default
+  ];
 
   options.local.idleSuspendCommand = lib.mkOption {
     type = lib.types.str;
@@ -48,9 +51,11 @@
   hardware.graphics.package = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mesa;
   hardware.graphics.package32 = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.pkgsi686Linux.mesa;
 
-  # Runtime tools the irori Quickshell shell calls; missing ones fail
-  # silently (no screenshot, empty clipboard history). hyprlock via its module for the PAM service.
-  programs.hyprlock.enable = true;
+  # What irori needs from the system comes from its own NixOS module: runtime tools (capture, clipboard,
+  # awww/matugen, secret-tool, cava, socat, ...), fonts, UPower, dconf + the GTK portal and gsettings schemas
+  # (Color mode), qt5ct, hyprlock, the cliphist user service, and a Secret Service. keyring "auto" turns on
+  # gnome-keyring (no other one here) and unlocks it from login + greetd's PAM, as this file did by hand.
+  services.irori.enable = true;
   # irori plugins: linked into ~/.config/irori/plugins/<id>; switch them on in Settings > Plugins
   # (Nix only installs them). The Spotify Client ID is entered in the plugin's panel, never here;
   # claude-usage reads Claude Code's own login (~/.claude/.credentials.json); ai (irori-agent) talks to
@@ -74,49 +79,12 @@
       inputs.irori-nature-remo.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
-  # Battery for irori's right island, Control Center and low battery mode (services/Battery.qml reads
-  # UPower over D-Bus). Without the daemon the shell sees no battery and hides those parts, as on a desktop.
-  services.upower.enable = true;
-  # Feeds the shell's clipboard history panel (irori's dev VM runs this from its hyprland.conf exec-once).
-  systemd.user.services.cliphist = {
-    description = "Clipboard history (wl-paste -> cliphist)";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --watch ${pkgs.cliphist}/bin/cliphist store";
-      Restart = "on-failure";
-    };
-  };
-
-  environment.systemPackages = with pkgs; [
-    # irori shell runtime (see programs.hyprlock above); quickshell came from DMS before
-    quickshell
-    grim slurp wf-recorder     # capture
-    cliphist wl-clipboard      # clipboard history
-    hyprsunset brightnessctl   # night light, brightness
-    awww matugen               # wallpaper picker + colors (swww was renamed awww)
-    libsecret libnotify curl   # secret-tool (Notion token), notify-send, calendar sync
-    cava                       # audio visualizer (services/Visualizer.qml)
-    playerctl                  # media keys in hyprland.lua, irori-agent now_playing tool
-    qt6.qtimageformats         # WebP artwork (media player, irori-spotify playlist covers)
-    socat                      # irori MCP server bridge (Claude plugin spawns it; must be on PATH)
-    adw-gtk3 glib              # Color mode: GTK3 light/dark theme, gsettings (see the end of this file)
-  ];
-  # irori's ThemeSync writes qt5ct/qt6ct color schemes; Qt apps read them through qtct.
-  qt = { enable = true; platformTheme = "qt5ct"; };
-
   # irori Color mode (Settings > Appearance, "App color scheme" target): the shell switches dark/light
   # at runtime with `gsettings` (color-scheme, and gtk-theme adw-gtk3 / adw-gtk3-dark for GTK3 apps).
   # Browsers / Electron / libadwaita read color-scheme from the portal's Settings interface, which the
   # gtk backend serves; dconf stores it. home-manager/home.nix pins a GTK theme for the other hosts:
   # a pinned theme would reset gtk-theme on every switch and make gtk-4.0/gtk.css a read-only link
   # that irori's GTK colours can't be written over, so these hosts leave the theme to irori.
-  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-  programs.dconf.enable = true;
-  # gsettings needs the org.gnome.desktop.interface schema on XDG_DATA_DIRS, else "No schemas installed"
-  # (found in irori's dev VM: Color mode could not set color-scheme / gtk-theme).
-  environment.sessionVariables.XDG_DATA_DIRS = [ "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}" ];
   home-manager.users.seita.gtk = {
     theme = lib.mkForce null;
     gtk4.theme = lib.mkForce null;
@@ -134,15 +102,6 @@
       size = 11;
     };
   };
-
-  ############################################################################
-  # Secret Service (org.freedesktop.secrets) for libsecret clients: irori's Notion calendar
-  # token (`secret-tool store service qs-notion`) failed to save without one (2026-12-13).
-  # The login keyring is unlocked by greetd's PAM with the login password; the daemon is
-  # D-Bus activated, so nothing extra runs until a client asks.
-  ############################################################################
-  services.gnome.gnome-keyring.enable = true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
 
   ############################################################################
   # Bluetooth: earbuds / headsets (meetings) and mice. irori's control center only toggles
