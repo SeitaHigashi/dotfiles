@@ -185,38 +185,6 @@
   };
 
   ############################################################################
-  # Secret Service (org.freedesktop.secrets) for libsecret clients: irori's Notion calendar
-  # token (`secret-tool store service qs-notion`) failed to save without one (2026-12-13).
-  # The login keyring is unlocked by greetd's PAM with the login password; the daemon is
-  # D-Bus activated, so nothing extra runs until a client asks.
-  ############################################################################
-  services.gnome.gnome-keyring.enable = true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
-
-  ############################################################################
-  # Bluetooth: earbuds / headsets (meetings) and mice. irori's control center only toggles
-  # the adapter (Quickshell.Bluetooth), so blueman provides pairing (blueman-manager);
-  # `bluetoothctl` works too. Codecs: PipeWire ships SBC/AAC/aptX/LDAC; below adds SBC-XQ,
-  # mSBC (wideband mic for calls) and the HFP roles so a call can switch to the mic profile.
-  # No HSP roles (WirePlumber default): with hsp_ag on, the WF-1000XM5 looped connect/drop
-  # on "Headset Voice gateway" during Discord calls and the mic kept cutting out.
-  ############################################################################
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
-    settings.General.Experimental = true; # battery level of connected devices in BlueZ/UPower
-  };
-  services.blueman.enable = true;
-  services.pipewire.wireplumber.extraConfig."10-bluez" = {
-    "monitor.bluez.properties" = {
-      "bluez5.enable-sbc-xq" = true;
-      "bluez5.enable-msbc" = true;
-      "bluez5.enable-hw-volume" = true;
-      "bluez5.roles" = [ "a2dp_sink" "a2dp_source" "bap_sink" "bap_source" "hfp_hf" "hfp_ag" ];
-    };
-  };
-
-  ############################################################################
   # Network. This machine travels: sshd only over Tailscale, no root login.
   # (commons.nix enables sshd with PermitRootLogin=yes for the other hosts.)
   ############################################################################
@@ -278,49 +246,6 @@
     # Retina panel and makes everything too big here). 1.5 (1280x800) if text is too small.
     wayland.windowManager.hyprland.settings.monitor = { output = "eDP-1"; mode = "preferred"; position = "auto"; scale = "1.25"; };
 
-    # Screen-share picker: xdg-desktop-portal-hyprland asks irori which screen / window to share
-    # (irori's scripts/irori-share-picker; without irori running it falls back to hyprland-share-picker).
-    # xdph reads this at start: restart xdg-desktop-portal-hyprland after a switch that changes it.
-    xdg.configFile."hypr/xdph.conf".text = ''
-      screencopy {
-        custom_picker_binary = /home/seita/.config/quickshell/scripts/irori-share-picker
-      }
-    '';
-
-    # hypridle (system user unit, already enabled) exited at every login for lack of a config,
-    # so the screen never dimmed, blanked or locked. irori's Stay Awake tile and Brave video
-    # playback hold idle inhibitors, which hypridle honours. hyprlock uses its packaged default
-    # config. Idle suspend only on battery: on AC the machine stays up for SSH sessions.
-    # Hyprland 0.57's Lua config runs `hyprctl dispatch X` as `hl.dispatch(X)`, so `dpms on` is
-    # `hl.dsp.dpms({ action = "on" })`; a script keeps the Lua braces out of the hyprlang file.
-    xdg.configFile."hypr/hypridle.conf".text = let
-      dpms = pkgs.writeShellScript "dpms" ''hyprctl dispatch "hl.dsp.dpms({ action = \"$1\" })"'';
-    in ''
-      general {
-        lock_cmd = pidof hyprlock || hyprlock
-        before_sleep_cmd = loginctl lock-session
-        after_sleep_cmd = ${dpms} on
-      }
-      listener {
-        timeout = 150
-        on-timeout = brightnessctl -s set 10%
-        on-resume = brightnessctl -r
-      }
-      listener {
-        timeout = 300
-        on-timeout = loginctl lock-session
-      }
-      listener {
-        timeout = 330
-        on-timeout = ${dpms} off
-        on-resume = ${dpms} on
-      }
-      listener {
-        timeout = 900
-        on-timeout = systemd-ac-power || systemctl suspend-then-hibernate
-      }
-    '';
-
     programs.brave = {
       enable = true;
       commandLineArgs = [
@@ -344,5 +269,7 @@
   };
 
   # First install of this host happens on unstable during the 26.11 cycle.
+  local.idleSuspendCommand = "systemctl suspend-then-hibernate"; # hibernation is set up here (LUKS + swap LV)
+
   system.stateVersion = "26.11";
 }
