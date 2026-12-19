@@ -25,7 +25,7 @@ return function()
           nvim_lua = " Lua",
           luasnip = " Snip",
           path = " Path",
-          buffer = " Buffer",
+          buffer = " Buffer",
           treesitter = " TS",
           calc = " Calc",
           rg = " RG",
