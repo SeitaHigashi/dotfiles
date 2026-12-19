@@ -18,6 +18,9 @@
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
+    # Use the Wayland input-method frontend: stops NixOS exporting GTK_IM_MODULE / QT_IM_MODULE
+    # (fcitx5's Wayland diagnostics warn about them); XMODIFIERS stays for XWayland apps.
+    fcitx5.waylandFrontend = true;
     fcitx5.addons = with pkgs; [
       # fcitx5-mozc
       fcitx5-mozc-ut
