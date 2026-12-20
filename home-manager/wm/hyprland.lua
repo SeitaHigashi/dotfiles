@@ -122,7 +122,18 @@ hl.layer_rule({ match = { namespace = "qs-bar" }, blur = true, ignore_alpha = 0.
 
 hl.bind(key(mod, "SHIFT", "Q"), hl.dsp.window.close(), { description = "Windows: Close" })
 hl.bind(key(mod, "M"), hl.dsp.exit(), { description = "Windows: Exit Hyprland" })
-hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }), { description = "Windows: Toggle floating" })
+-- Toggle floating for the whole workspace: if the active window floats, tile all; otherwise float all, stacked at the center
+hl.bind(key(mod, "SHIFT", "F"), function()
+    local active = hl.get_active_window()
+    if not (active and active.workspace) then return end
+    local to_float = not active.floating
+    for _, w in ipairs(hl.get_workspace_windows(active.workspace)) do
+        if w.floating ~= to_float then
+            hl.dispatch(hl.dsp.window.float({ action = to_float and "enable" or "disable", window = w }))
+            if to_float then hl.dispatch(hl.dsp.window.center({ window = w })) end
+        end
+    end
+end, { description = "Windows: Toggle floating for all windows in workspace" })
 hl.bind(key(mod, "F"), hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
 hl.bind(key(mod, "P"), hl.dsp.window.pin(), { description = "Windows: Pin" })
 hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"), { description = "Apps: Terminal (WezTerm)" })
