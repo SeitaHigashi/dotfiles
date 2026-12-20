@@ -55,6 +55,7 @@ GPU/VRAM allocation and measurements are collected in
 | `minimax-h3` | MiniMax-H3 (`sd-server`), pruned FL2VA DiT Q4_K_M + Qwen3-VL-32B Q2_K_M + video VAE fp16 + audio VAE fp32 | 3060 Ti | video + stereo audio generation |
 | `sensenova-loop-9b` | SenseNova-Loop-9B Q4_K_M (5.5 GiB, text only, 16K ctx, **SenseTime fork** llama-server via macro `serverSensenova`) | 3060 Ti | general generation / reasoning; evicts bonsai (own `sensenova` matrix set, evict cost 10) |
 | `qwen4-35b` (`chat`) | Qwen4-35B-A3B Q4_K_M (MoE, ~3-3.8B active; **upstream** llama-server v1.1.1 via macro `serverLatest`), experts in host RAM (`-cmoe`) + GPU expert cache `--moe-cache-mib 3072`, 120K ctx (q8_0 KV, measured ceiling 7.7 GiB) | 3060 Ti | general generation; evicts bonsai (own `qwen4` matrix set, evict cost 40) ([decision](../decisions/2026-12-04-qwen4-35b-moe-cache.md)) |
+| `muse-glimmer-30b` | Muse-Glimmer 1.5 30B UD-Q4_K_XL (Meta, dense, 15.7 GB; text only, no mmproj yet; **upstream** v1.1.1 via `serverLatest`), no `-ngl` (auto fit, layer count **not measured**), 8K ctx, ttl 600. 2026-12-20 test: 6.8 GB VRAM, 3.4 tok/s gen, 35 tok/s prompt | 3060 Ti | on-demand trial, no alias; evicts bonsai/qwen4 (own `muse` matrix set, evict cost 10) |
 
 **Aliases** (`aliases:` in the llama-swap config) are role names for callers: they work in the
 `"model"` field and in `/upstream/<alias>/...` (verified on llama-swap 249, 2026-10-03), resolve to the
@@ -68,7 +69,7 @@ is a separate namespace and does not conflict (loaded and listed by llama-swap 2
 `image-photo` (`z-image-turbo`) and `image-sdxl` (`realvisxl`) follow the same pattern (added 2026-10-30);
 `image-edit` (`flux2-klein`) too (added 2026-10-31).
 
-The four `ternary-bonsai-*` entries, `qwen-image`, `bonsai-image`, `z-image-turbo`, `realvisxl`, `flux2-klein`, `minimax-h3`, `sensenova-loop-9b` and `qwen4-35b` occupy
+The four `ternary-bonsai-*` entries, `qwen-image`, `bonsai-image`, `z-image-turbo`, `realvisxl`, `flux2-klein`, `minimax-h3`, `sensenova-loop-9b`, `qwen4-35b` and `muse-glimmer-30b` occupy
 the same 3060 Ti so none of them coexist (the matrix swaps between them). The five image models
 are alternatives (`|`) in the `image` set. Every other combination can be
 loaded at the same time.
