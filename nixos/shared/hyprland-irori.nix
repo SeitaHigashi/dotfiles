@@ -85,6 +85,24 @@
   # gtk backend serves; dconf stores it. home-manager/home.nix pins a GTK theme for the other hosts:
   # a pinned theme would reset gtk-theme on every switch and make gtk-4.0/gtk.css a read-only link
   # that irori's GTK colours can't be written over, so these hosts leave the theme to irori.
+  # Cursor: Bibata Modern Classic (hyprcursor build included). home-manager installs it under
+  # ~/.icons / XDG data and writes GTK's cursor-theme; the variables go through PAM's session env
+  # (environment.sessionVariables) because greetd starts Hyprland without a login shell, so
+  # home.sessionVariables would never reach it.
+  home-manager.users.seita.home.pointerCursor = {
+    package = pkgs.bibata-cursors;
+    name = "Bibata-Modern-Classic";
+    size = 24;
+    gtk.enable = true;
+    hyprcursor.enable = true;
+  };
+  environment.sessionVariables = {
+    XCURSOR_THEME = "Bibata-Modern-Classic";
+    XCURSOR_SIZE = "24";
+    HYPRCURSOR_THEME = "Bibata-Modern-Classic";
+    HYPRCURSOR_SIZE = "24";
+  };
+
   home-manager.users.seita.gtk = {
     theme = lib.mkForce null;
     gtk4.theme = lib.mkForce null;
