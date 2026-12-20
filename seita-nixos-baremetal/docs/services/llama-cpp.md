@@ -192,6 +192,12 @@ on CPU when CUDA is unavailable (a slower answer beats a dead branch).
 
 ### Calling Jeff
 
+Since llama-swap v262 (pkgs.auto, 2026-12-20) decision models are also reachable the plain way:
+`POST http://127.0.0.1:8888/v1/systemone` with `"model": "d1-2b"` or `"jeff-qwen3.5-0.8b"` (llama-swap rewrites
+Jeff's to `jeff-latest`, `useModelName`), and `/v1/models` marks them with `architecture.output_modalities: ["decisions"]`
+and `capabilities.decisions: true` (`capabilities.out` in the config; laya has no `/v1/systemone`, so it is not marked).
+irori-agent's judge finds and calls them this way. The `/upstream/` calls below keep working.
+
 Jeff's API is not OpenAI-shaped either; use `/upstream/`. The alias `decision` can be swapped to
 another decision model later without touching callers (the request shape is still Jeff's own, and
 differs from Laya's: endpoint `/v1/systemone`, `"model"` is required, `noul` instead of yes/no).

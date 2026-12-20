@@ -1069,6 +1069,10 @@ let
       # No "decision"/"jeff" alias: those stay with jeff-qwen3.5-0.8b.
       "d1-2b":
         name: "d1-2B (decision)"
+        # listed as a decision model (/v1/models architecture.output_modalities); also auto-detected
+        # from llama-server once loaded, set here so clients see it before the first load
+        capabilities:
+          out: [decisions]
         ttl: 600
         env:
           - "CUDA_VISIBLE_DEVICES=0"
@@ -1089,6 +1093,10 @@ let
       "jeff-qwen3.5-0.8b":
         name: "Jeff v1.2 Qwen3.5 0.8B (decision)"
         aliases: ["decision", "jeff"]
+        # POST /v1/systemone with "model": "jeff-qwen3.5-0.8b" reaches it; jeff-serve only takes its own names
+        useModelName: "jeff-latest"
+        capabilities:
+          out: [decisions]
         checkEndpoint: /health
         concurrencyLimit: 1
         # Unload after 10 min idle to free ~1 GiB on the 1660 SUPER; the next
@@ -1582,7 +1590,9 @@ in
       # changes only take effect via rebuild -> ExecStart's store path
       # changes -> restart.
       ExecStart = lib.concatStringsSep " " [
-        "${pkgs.unstable.llama-swap}/bin/llama-swap"
+        # pkgs.auto (nightly): v262+ routes POST /v1/systemone by the body's "model" and lists
+        # decision models with architecture.output_modalities ["decisions"] (was unstable's v249).
+        "${pkgs.auto.llama-swap}/bin/llama-swap"
         "--config ${swapConfig}"
         "--listen 127.0.0.1:${toString port}"
       ];
