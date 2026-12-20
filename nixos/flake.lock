@@ -718,11 +718,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797644677,
-        "narHash": "sha256-Di3H7QyJ/GN410OwMyBgZUcmoWGguzRtdor/gvMLjOM=",
+        "lastModified": 1797733594,
+        "narHash": "sha256-oHQF07mqJIE757WStoxMGKjGkDUQu9HqGVrMExNJ9/g=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "8c7f8a43057080e0cdb0e367cd2b1ccc4f52f2ef",
+        "rev": "c0c8edab5bdbe4ca623c28499317587ec1f1934e",
         "type": "github"
       },
       "original": {
@@ -743,11 +743,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797500720,
-        "narHash": "sha256-MQ/rwSi35+iGKy1d4CnYpZdxGzUkAYyzvygjwpwnQUo=",
+        "lastModified": 1797678400,
+        "narHash": "sha256-A/xsnVtblkMut5Wv0DPpqKM5N5jFYe1bBI0w3gYSscU=",
         "owner": "SeitaHigashi",
         "repo": "irori-agent",
-        "rev": "e365a6095784832ff8023eec4a40fa334a9d70a0",
+        "rev": "ba5bda59727602677fed1fe151387e50a3777016",
         "type": "github"
       },
       "original": {
@@ -850,6 +850,21 @@
         "url": "https://github.com/SeitaHigashi/irori-spotify/archive/753c4c3a615570fca7efcfee133f2c3c8319d299bf330d780074ee2aa60ba6c5.tar.gz"
       }
     },
+    "nix-lazy-nvim": {
+      "locked": {
+        "lastModified": 1791602989,
+        "narHash": "sha256-a3BbAGxawyizTQK1DbY/DDsOFx1mWkc4T85FUQ4ue6A=",
+        "owner": "SeitaHigashi",
+        "repo": "nix-lazy-nvim",
+        "rev": "b6fcae21e45d9c10dc827baa835ae8635b7a6739",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "nix-lazy-nvim",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1754028485,
@@ -932,6 +947,118 @@
       "original": {
         "owner": "jeslie0",
         "repo": "npm-lockfile-fix",
+        "type": "github"
+      }
+    },
+    "nvim-cmp-nerdfont": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1732723172,
+        "narHash": "sha256-alHMwjzYZO5rCgQUUUEcGNkW3PuYJFfGyo531wNw7p4=",
+        "owner": "chrisgrieser",
+        "repo": "cmp-nerdfont",
+        "rev": "e97482344ebed29093015a18c155057adf5c842b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "chrisgrieser",
+        "repo": "cmp-nerdfont",
+        "type": "github"
+      }
+    },
+    "nvim-cmp-tabnine": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1726124377,
+        "narHash": "sha256-g7H6dO+SfYSVjSs24+RcngtecuxsgntaAXb6aodFF3w=",
+        "owner": "tzachar",
+        "repo": "cmp-tabnine",
+        "rev": "c0167cdc86c15e782c5461ee62aebee89231c2ed",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tzachar",
+        "repo": "cmp-tabnine",
+        "type": "github"
+      }
+    },
+    "nvim-lsp-lens": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1701948425,
+        "narHash": "sha256-zj/Gn/40jnDNh05OFc23LNNuFn1PnIAUDfPquEWpAlk=",
+        "owner": "VidocqH",
+        "repo": "lsp-lens.nvim",
+        "rev": "48bb1a7e271424c15f3d588d54adc9b7c319d977",
+        "type": "github"
+      },
+      "original": {
+        "owner": "VidocqH",
+        "repo": "lsp-lens.nvim",
+        "type": "github"
+      }
+    },
+    "nvim-smoothcursor": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1726648986,
+        "narHash": "sha256-P0jGm5ODEVbtmqPGgDFBPDeuOF49CFq5x1PzubEJgaM=",
+        "owner": "gen740",
+        "repo": "SmoothCursor.nvim",
+        "rev": "12518b284e1e3f7c6c703b346815968e1620bee2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gen740",
+        "repo": "SmoothCursor.nvim",
+        "type": "github"
+      }
+    },
+    "nvim-telescope-lazy": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1760118841,
+        "narHash": "sha256-h7SK6BowB2SsYMbdWeTrfLSnhDYSeJ667hEwa2FWqi8=",
+        "owner": "tsakirist",
+        "repo": "telescope-lazy.nvim",
+        "rev": "0f017103b2946fc0c14498f769ea0ec8ba964cd1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tsakirist",
+        "repo": "telescope-lazy.nvim",
+        "type": "github"
+      }
+    },
+    "nvim-telescope-luasnip": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1734145237,
+        "narHash": "sha256-9XsV2hPjt05q+y5FiSbKYYXnznDKYOsDwsVmfskYd3M=",
+        "owner": "benfowler",
+        "repo": "telescope-luasnip.nvim",
+        "rev": "07a2a2936a7557404c782dba021ac0a03165b343",
+        "type": "github"
+      },
+      "original": {
+        "owner": "benfowler",
+        "repo": "telescope-luasnip.nvim",
+        "type": "github"
+      }
+    },
+    "nvim-vim-translator": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796047600,
+        "narHash": "sha256-85wxLg0tb0nWJh8tHRy+YxNdT0HfBfxIkMSiMmXZ/m8=",
+        "owner": "voldikss",
+        "repo": "vim-translator",
+        "rev": "48355f4531c494428d0ccc51bf57c2918be66d3c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "voldikss",
+        "repo": "vim-translator",
         "type": "github"
       }
     },
@@ -1061,7 +1188,15 @@
         "irori-lyrics": "irori-lyrics",
         "irori-nature-remo": "irori-nature-remo",
         "irori-spotify": "irori-spotify",
-        "nixpkgs": "nixpkgs_4"
+        "nix-lazy-nvim": "nix-lazy-nvim",
+        "nixpkgs": "nixpkgs_4",
+        "nvim-cmp-nerdfont": "nvim-cmp-nerdfont",
+        "nvim-cmp-tabnine": "nvim-cmp-tabnine",
+        "nvim-lsp-lens": "nvim-lsp-lens",
+        "nvim-smoothcursor": "nvim-smoothcursor",
+        "nvim-telescope-lazy": "nvim-telescope-lazy",
+        "nvim-telescope-luasnip": "nvim-telescope-luasnip",
+        "nvim-vim-translator": "nvim-vim-translator"
       }
     },
     "systems": {

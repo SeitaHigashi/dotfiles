@@ -201,7 +201,10 @@
     checkReversePath = "loose";
     # Miracast (GNOME Network Displays): WFD control 7236, RTSP 7250.
     allowedTCPPorts = [ 7236 7250 ];
-    allowedUDPPorts = [ 7236 ];
+    allowedUDPPorts = [
+      7236
+      4242 # lan-mouse (shares this host's keyboard/mouse with the other PC)
+    ];
     # Chromecast (GNOME Network Displays): the Chromecast pulls the stream over HTTP from a server
     # GND opens on a random ephemeral port (32768-60999), so allow that range from private LANs only.
     extraCommands = ''
@@ -254,6 +257,25 @@
         "--enable-features=AcceleratedVideoDecodeLinuxGL,WebRTCPipeWireCapturer,WebRtcPipeWireCamera"
       ];
       # extensions = [ { id = "..."; } ]; # Chrome Web Store ids; Sync also restores them
+    };
+
+    # lan-mouse receives keyboard/mouse from another PC through Wayland's virtual-input protocols (Deskflow
+    # needs the RemoteDesktop portal, which xdg-desktop-portal-hyprland does not implement). No HM module in
+    # the locked home-manager, so the daemon is a plain user service. ~/.config/lan-mouse/config.toml (clients,
+    # authorized fingerprints) and the TLS cert are left unmanaged: they hold per-machine pairing state.
+    home.packages = [ pkgs.lan-mouse ];
+    systemd.user.services.lan-mouse = {
+      Unit = {
+        Description = "lan-mouse daemon (software KVM)";
+        PartOf = [ "hyprland-session.target" ];
+        After = [ "hyprland-session.target" ];
+      };
+      Service = {
+        ExecStart = "${pkgs.lan-mouse}/bin/lan-mouse daemon";
+        Restart = "on-failure";
+        RestartSec = 3;
+      };
+      Install.WantedBy = [ "hyprland-session.target" ];
     };
 
     programs.ssh = {
