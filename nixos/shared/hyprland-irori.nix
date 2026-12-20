@@ -90,6 +90,7 @@
   # (environment.sessionVariables) because greetd starts Hyprland without a login shell, so
   # home.sessionVariables would never reach it.
   home-manager.users.seita.home.pointerCursor = {
+    enable = true;
     package = pkgs.bibata-cursors;
     name = "Bibata-Modern-Classic";
     size = 24;
