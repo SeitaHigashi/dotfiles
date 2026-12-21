@@ -66,7 +66,7 @@
   # user service irori.service on hyprland-session.target (home-manager's Hyprland integration, as
   # cliphist). A switch restarts it only when the QML, a plugin or Quickshell changed.
   home-manager.users.seita = {
-    imports = [ inputs.irori.homeManagerModules.default ];
+    imports = [ inputs.irori.homeManagerModules.default inputs.nixcord.homeModules.nixcord ];
     programs.irori.enable = true;
     # The service sees only the systemd user environment: hand it all of Hyprland's (fcitx5's
     # QT_IM_MODULE / XMODIFIERS, QT_QPA_PLATFORMTHEME for qtct, ...) as `qs` from hyprland.lua had.
@@ -146,6 +146,11 @@
   };
 
   home-manager.users.seita = {
+    programs.nixcord = {
+      enable = true;
+      discord.phoenix = { enable = true; clientMod = "sunbird"; };
+    };
+
     # Screen-share picker: xdg-desktop-portal-hyprland asks irori which screen / window to share
     # (irori's scripts/irori-share-picker; without irori running it falls back to hyprland-share-picker).
     # xdph reads this at start: restart xdg-desktop-portal-hyprland after a switch that changes it.

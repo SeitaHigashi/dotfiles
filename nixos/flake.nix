@@ -70,6 +70,8 @@
     # Neovim plugins fetched by Nix and loaded by lazy.nvim (../home-manager/nvim.nix). Its presence
     # here is what switches that module on; without it the hosts only got a plain, unconfigured nvim.
     # It takes pkgs from the system, so there is no nixpkgs input to follow.
+    # Discord Phoenix (native client) + Sunbird mod, as a home-manager module (nixos/shared/hyprland-irori.nix).
+    nixcord.url = "github:4evy/nixcord";
     nix-lazy-nvim.url = "github:SeitaHigashi/nix-lazy-nvim";
     # Plugins not in nixpkgs (git only); flake = false: plain source trees pinned by flake.lock.
     nvim-smoothcursor = { url = "github:gen740/SmoothCursor.nvim"; flake = false; };

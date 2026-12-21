@@ -312,6 +312,28 @@
         "type": "github"
       }
     },
+    "home-manager_3": {
+      "inputs": {
+        "nixpkgs": [
+          "nixcord",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796789813,
+        "narHash": "sha256-xM7h7yqLkcKaEeRxS8BCQp1h+CJFV/e7UpSgYVuA8jc=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "2020811f261f0a8257e5da64fcff740fb11e6b2e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "release-26.11",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
     "hyprcursor": {
       "inputs": {
         "hyprlang": [
@@ -718,11 +740,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797733594,
-        "narHash": "sha256-oHQF07mqJIE757WStoxMGKjGkDUQu9HqGVrMExNJ9/g=",
+        "lastModified": 1797751592,
+        "narHash": "sha256-6DgEfajVmgIimCfRQ1DQHPbfrfknW8uqD7a+sELSYgA=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "c0c8edab5bdbe4ca623c28499317587ec1f1934e",
+        "rev": "5e25eb317902cde23481d3fbb2e21560cb823527",
         "type": "github"
       },
       "original": {
@@ -743,11 +765,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797739937,
-        "narHash": "sha256-JgDex7jGxE3RnJ/oj79fS+mgzxh6S6Z8zEkE4pMOltU=",
+        "lastModified": 1797774592,
+        "narHash": "sha256-gsAY9+PdxUDK9rpsizqrIFDIh5ks6MsQOhTw0CR5nIg=",
         "owner": "SeitaHigashi",
         "repo": "irori-agent",
-        "rev": "c9c948ed44cbdb6e33200f497d8d6c4efcf43ba1",
+        "rev": "59cbdda72d35d828dcc506bbb6a4bee7eecb3f01",
         "type": "github"
       },
       "original": {
@@ -850,6 +872,28 @@
         "url": "https://github.com/SeitaHigashi/irori-spotify/archive/753c4c3a615570fca7efcfee133f2c3c8319d299bf330d780074ee2aa60ba6c5.tar.gz"
       }
     },
+    "nix-darwin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixcord",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796951616,
+        "narHash": "sha256-ZhNMA0s3tq73tuDASYMTegvYR+zJB1pEtjI2YOn+t1Y=",
+        "owner": "nix-darwin",
+        "repo": "nix-darwin",
+        "rev": "90450f8d2603387ac9b59e1c967ff6074d42a087",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-darwin",
+        "ref": "nix-darwin-26.11",
+        "repo": "nix-darwin",
+        "type": "github"
+      }
+    },
     "nix-lazy-nvim": {
       "locked": {
         "lastModified": 1791602989,
@@ -862,6 +906,29 @@
       "original": {
         "owner": "SeitaHigashi",
         "repo": "nix-lazy-nvim",
+        "type": "github"
+      }
+    },
+    "nixcord": {
+      "inputs": {
+        "home-manager": "home-manager_3",
+        "nix-darwin": "nix-darwin",
+        "nixpkgs": "nixpkgs_4",
+        "nixpkgs-ci": "nixpkgs-ci",
+        "nixpkgs-packages": "nixpkgs-packages",
+        "treefmt-nix": "treefmt-nix"
+      },
+      "locked": {
+        "lastModified": 1797768797,
+        "narHash": "sha256-mN+ohIgnsEM655Uo4afP/AskICpUpSTx05+k+i6hnxA=",
+        "owner": "4evy",
+        "repo": "nixcord",
+        "rev": "0f9955832533e93e2a883fa3154bfeb120ac5afd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "4evy",
+        "repo": "nixcord",
         "type": "github"
       }
     },
@@ -879,6 +946,32 @@
         "ref": "nixos-25.05",
         "repo": "nixpkgs",
         "type": "github"
+      }
+    },
+    "nixpkgs-ci": {
+      "locked": {
+        "lastModified": 1796878850,
+        "narHash": "sha256-qDlAwzbyYrbYm/PIKYPlpLKOV+fi2da5fuK0QT/69SM=",
+        "rev": "aa994752b26810444f71141fd14eb427c0748824",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1139721.aa994752b268/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
+      }
+    },
+    "nixpkgs-packages": {
+      "locked": {
+        "lastModified": 1796878850,
+        "narHash": "sha256-qDlAwzbyYrbYm/PIKYPlpLKOV+fi2da5fuK0QT/69SM=",
+        "rev": "aa994752b26810444f71141fd14eb427c0748824",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1139721.aa994752b268/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
       }
     },
     "nixpkgs_2": {
@@ -914,6 +1007,19 @@
       }
     },
     "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1796759870,
+        "narHash": "sha256-mmnEk77AphSjhcMOY7CCmtB/PfQIg0iNzMWOxLbOgO0=",
+        "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.1731.4d32be5ef474/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst"
+      }
+    },
+    "nixpkgs_5": {
       "locked": {
         "lastModified": 1797024251,
         "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
@@ -1189,7 +1295,8 @@
         "irori-nature-remo": "irori-nature-remo",
         "irori-spotify": "irori-spotify",
         "nix-lazy-nvim": "nix-lazy-nvim",
-        "nixpkgs": "nixpkgs_4",
+        "nixcord": "nixcord",
+        "nixpkgs": "nixpkgs_5",
         "nvim-cmp-nerdfont": "nvim-cmp-nerdfont",
         "nvim-cmp-tabnine": "nvim-cmp-tabnine",
         "nvim-lsp-lens": "nvim-lsp-lens",
@@ -1226,6 +1333,27 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default-linux",
+        "type": "github"
+      }
+    },
+    "treefmt-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixcord",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796678579,
+        "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
         "type": "github"
       }
     },
