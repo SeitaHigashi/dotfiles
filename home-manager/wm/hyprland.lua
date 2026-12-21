@@ -105,7 +105,7 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 8, bezier = "d
 hl.on("hyprland.start", function()
     hl.exec_cmd("fcitx5 -d -r")
     hl.exec_cmd("fcitx5-remote -r")
-    hl.exec_cmd("discord --silent")
+    hl.exec_cmd("discord-phoenix --silent")
     hl.exec_cmd("spotify")
     hl.exec_cmd("tailscale systray")
     -- irori shell (replaces DMS) is irori.service and clipboard history the cliphist user service,
@@ -277,7 +277,7 @@ hl.window_rule({
 
 hl.window_rule({
     name        = "discord",
-    match       = { class = "discord" },
+    match       = { class = "com.discord.libdiscord" },
     float       = false,
     workspace   = "special:discord silent",
     border_size = 0,
