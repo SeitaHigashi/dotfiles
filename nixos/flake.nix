@@ -26,6 +26,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    # edgepad: touchpad edge gestures (evdev daemon); used on seita-thinkpad via shared/edgepad.nix.
+    edgepad = {
+      url = "github:assembledev/edgepad";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # irori: the Quickshell desktop shell (dev VM tooling name: qs-dev). quickshell/ is the shell's
     # QML; the flake also gives the home-manager module for its plugins (programs.irori.plugins).
     irori = {

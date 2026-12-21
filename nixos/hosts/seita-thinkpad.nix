@@ -16,6 +16,7 @@
     ../user.nix
     ../commons
     ../shared/hyprland-irori.nix
+    ../shared/edgepad.nix
   ];
 
   networking.hostName = "seita-thinkpad";
