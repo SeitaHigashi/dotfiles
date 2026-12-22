@@ -740,11 +740,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797751592,
-        "narHash": "sha256-6DgEfajVmgIimCfRQ1DQHPbfrfknW8uqD7a+sELSYgA=",
+        "lastModified": 1797898718,
+        "narHash": "sha256-74MVS5eCzSrjk+IGJddaw+SJ5nyKbPxDDXkWUX6exOI=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "5e25eb317902cde23481d3fbb2e21560cb823527",
+        "rev": "fe66e798925dc4e9f63ccc51ebc4663c93a7d101",
         "type": "github"
       },
       "original": {
@@ -765,11 +765,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797774592,
-        "narHash": "sha256-gsAY9+PdxUDK9rpsizqrIFDIh5ks6MsQOhTw0CR5nIg=",
+        "lastModified": 1797900103,
+        "narHash": "sha256-PDbkEI9PYmH2DtZ8qcofo60yVZt79B1Z5w62DawTa/A=",
         "owner": "SeitaHigashi",
         "repo": "irori-agent",
-        "rev": "59cbdda72d35d828dcc506bbb6a4bee7eecb3f01",
+        "rev": "087bf7449c44a4fdedfd2577b5bf4f3f0c371134",
         "type": "github"
       },
       "original": {
@@ -790,14 +790,14 @@
         ]
       },
       "locked": {
-        "lastModified": 1797500747,
-        "narHash": "sha256-mIbAZrnPsNm8u3XN4ZoMwB9Og66RedHWg/FxYjgaTAk=",
+        "lastModified": 1797898358,
+        "narHash": "sha256-stf2HVN9V6ZFjEE7fVazbrNdun+3x2CokftGbzCHIaQ=",
         "type": "tarball",
-        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/988818e8c08e374f95198086ea3cd2a400a0ca01a1658e29f6f0f5b0a40c849d.tar.gz"
+        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/8f8022a9ca319131c77b2303aa90575f5000363930fc4b4057321ea661f35fa6.tar.gz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/988818e8c08e374f95198086ea3cd2a400a0ca01a1658e29f6f0f5b0a40c849d.tar.gz"
+        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/8f8022a9ca319131c77b2303aa90575f5000363930fc4b4057321ea661f35fa6.tar.gz"
       }
     },
     "irori-lyrics": {
@@ -812,11 +812,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797502469,
-        "narHash": "sha256-y3jpNDlCh2TYb/wxbYTKDGLm2Edj/OEd1XIBGMoXMbY=",
+        "lastModified": 1797898336,
+        "narHash": "sha256-Q6FoGrmxfJpfLkPrAgN32hnUEEIURXo90bfIOjhVaFg=",
         "owner": "SeitaHigashi",
         "repo": "irori-lyrics",
-        "rev": "29d75b86a6e20534f897520cb2019e8b06b54837",
+        "rev": "bc954a5804b116bc18b6e48b20009dca68fba44e",
         "type": "github"
       },
       "original": {
@@ -837,11 +837,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797500734,
-        "narHash": "sha256-VgexcBRkdAedEjkTkcSC7sDHFp3C4CtQyEhUPoSxc2Q=",
+        "lastModified": 1797898372,
+        "narHash": "sha256-ASKSPKpYrgB7th7yuuRC/kFBWcOGq6gNeMxWeZRyd2k=",
         "owner": "SeitaHigashi",
         "repo": "irori-nature-remo",
-        "rev": "dc5911039139c09fe1f678376a7dedbe1386bf6b",
+        "rev": "de230b5b4e41080d5fe0f3374620d737224cd74f",
         "type": "github"
       },
       "original": {
@@ -862,14 +862,14 @@
         ]
       },
       "locked": {
-        "lastModified": 1797500731,
-        "narHash": "sha256-yWVi0/opQhRslyEZcQLRa76HRxeRzEe7B3kFX1I7TBU=",
+        "lastModified": 1797898238,
+        "narHash": "sha256-Fxc1wD3tUs2FpLvhkt3QCLGGBJ6sxhVMOQXvL+jv+tc=",
         "type": "tarball",
-        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/753c4c3a615570fca7efcfee133f2c3c8319d299bf330d780074ee2aa60ba6c5.tar.gz"
+        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/8ba97328bd93f5168ba891b0faafbea85553b17ad11aea40b31e6dd4ae7ffd05.tar.gz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/753c4c3a615570fca7efcfee133f2c3c8319d299bf330d780074ee2aa60ba6c5.tar.gz"
+        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/8ba97328bd93f5168ba891b0faafbea85553b17ad11aea40b31e6dd4ae7ffd05.tar.gz"
       }
     },
     "nix-darwin": {
