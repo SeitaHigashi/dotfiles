@@ -10,6 +10,7 @@
   imports = [
     ./nemo.nix # file manager (Nemo + gvfs)
     inputs.irori.nixosModules.default
+    ./default-apps.nix # images, PDF, browser, text, archives, audio
   ];
 
   options.local.idleSuspendCommand = lib.mkOption {

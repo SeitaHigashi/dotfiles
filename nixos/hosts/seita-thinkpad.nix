@@ -250,8 +250,7 @@
     # Retina panel and makes everything too big here). 1.5 (1280x800) if text is too small.
     wayland.windowManager.hyprland.settings.monitor = { output = "eDP-1"; mode = "preferred"; position = "auto"; scale = "1.25"; };
 
-    programs.brave = {
-      enable = true;
+    programs.brave = { # enabled in ../shared/default-apps.nix
       commandLineArgs = [
         "--ozone-platform-hint=auto"
         # VA-API decode; PipeWire screen capture and camera (portal-based, Wayland).
