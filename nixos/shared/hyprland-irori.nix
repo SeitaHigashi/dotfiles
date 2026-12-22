@@ -9,6 +9,7 @@
 {
   imports = [
     ./nemo.nix # file manager (Nemo + gvfs)
+    ./mpv.nix # video player (mpv + ModernZ)
     inputs.irori.nixosModules.default
   ];
 
