@@ -11,6 +11,7 @@
     ./nemo.nix # file manager (Nemo + gvfs)
     ./mpv.nix # video player (mpv + ModernZ)
     inputs.irori.nixosModules.default
+    ./default-apps.nix # images, PDF, browser, text, archives, audio
   ];
 
   options.local.idleSuspendCommand = lib.mkOption {
