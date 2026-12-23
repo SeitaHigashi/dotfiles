@@ -63,7 +63,7 @@ same process as the real ID, and show up in `/v1/models` only under `meta.llamas
 The matrix and `evict_costs` use the **real ID**. IDs and aliases must not contain `/`
 (`/upstream/a/b/` is a 404). `laya`, `jeff-qwen3.5-0.8b`, `lfm3-audio` and `d1-2b` are alternatives (`|`) in every matrix
 set: they do not fit the 1660 SUPER together.
-`image` is the role name for `bonsai-image` (like `chat` for `qwen4-35b`); `qwen-image` has no alias,
+`image` is the role name for `bonsai-image` (like `chat` for `ternary-bonsai-2.5-27b`); `qwen-image` has no alias,
 so `"model": "image"` always means bonsai-image. The matrix set that is also called `image`
 is a separate namespace and does not conflict (loaded and listed by llama-swap 249, 2026-10-10).
 `image-photo` (`z-image-turbo`) and `image-sdxl` (`realvisxl`) follow the same pattern (added 2026-10-30);
@@ -151,7 +151,7 @@ vs Illustrious XL.
 Things the migration work and n8n side nailed down by measurement when
 moving from the Ollama format to the OpenAI format:
 
-- **The model name is the llama-swap model ID** (e.g. `qwen4-35b`; prefer the alias `chat`), not an ollama tag.
+- **The model name is the llama-swap model ID** (e.g. `qwen4-35b`; prefer the alias `chat` for the chat model, `ternary-bonsai-2.5-27b`), not an ollama tag.
 - `options.temperature` -> top-level `temperature`.
 - There is **no** equivalent of `options.num_ctx`. Context is fixed per
   preset at server startup (`chat` is 120K).
@@ -641,7 +641,7 @@ Background and the full list of what is not verified:
   Put the recommended `--moe-cache-mib` / `--moe-cache-cpu-share` into `modules/llama-cpp.nix`,
   then measure VRAM (`nvidia-smi`) and raise or lower `-c` from that measurement; record the
   numbers here and in [gpu-vram-budget.md](../gpu-vram-budget.md).
-- **Calling**: alias `chat` since 2026-12-04 (was `ternary-bonsai-2.5-27b`); no ttl, stays resident.
+- **Calling**: call it by its id; the alias `chat` moved back to `ternary-bonsai-2.5-27b` on 2026-12-23 (it was on this model 2026-12-04..12-23). No ttl.
   It is a thinking model: send `reasoning_effort: "none"` (or `chat_template_kwargs.enable_thinking=false`)
   for direct answers, or give `max_tokens` room for the reasoning (256 tokens returned empty `content`).
   Requests for `vision` (bonsai 2.5 + mmproj, same 3060 Ti) evict it, and the next `chat` request

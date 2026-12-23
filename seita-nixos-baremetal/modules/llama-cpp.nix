@@ -965,11 +965,11 @@ let
 
       # Ternary Bonsai 2.5 / PTQ1_0 (SEI-312 trial, SEI-313 rollout). Same launch
       # parameters as the Bonsai 2 entries above. Alias "chat" moved to qwen4-35b
-      # on 2026-12-04; to move it back, restore the line below and drop it there
-      # (also ORFREE_BUSY_MODEL in modules/orfree-shim/shim.py).
+      # on 2026-12-04 and back here on 2026-12-23 (ORFREE_BUSY_MODEL in
+      # modules/orfree-shim/shim.py must name this id).
       "ternary-bonsai-2.5-27b":
         name: "Ternary Bonsai 2.5 27B (80K)"
-        # aliases: ["chat"]
+        aliases: ["chat"]
         env:
           - "CUDA_VISIBLE_DEVICES=1"
         cmd: |
@@ -1435,12 +1435,11 @@ let
       # Default mmap load mode on purpose: -lm mlock would pin up to ~34 GiB of RAM (Q4_K_M file is 36.0 GB).
       # No MTP draft: depth >= 2 crashes on CUDA with this model (llama.cpp #33673).
       # Same card as bonsai: own matrix set, evicts bonsai and vice versa.
-      # Alias "chat" (role name) since 2026-12-04, so no ttl: stays resident like the
-      # previous chat model (was ttl: 1800). Callers that want no thinking send
-      # reasoning_effort "none" (honored by this template; OpenViking does).
+      # Was the "chat" model 2026-12-04..12-23 (alias now on ternary-bonsai-2.5-27b);
+      # not auto-unloaded (no ttl). Callers that want no thinking send
+      # reasoning_effort "none" (honored by this template).
       "qwen4-35b":
         name: "Qwen4 35B-A3B (MoE cache, 120K)"
-        aliases: ["chat"]
         env:
           - "CUDA_VISIBLE_DEVICES=1"
         cmd: |
@@ -1541,7 +1540,7 @@ let
               moss-image: 10
               minimax-h3: 10
               sensenova-loop-9b: 10
-              # The "chat" model since 2026-12-04: as expensive to evict as bonsai
+              # Was the "chat" model 2026-12-04..12-23: as expensive to evict as bonsai
               # (cold load pages experts in from rpool, expert cache starts empty).
               qwen4-35b: 50
               # Trial model: cheap to evict, so chat/bonsai win any contention.
