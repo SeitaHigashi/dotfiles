@@ -165,6 +165,11 @@ in
     autoStart = false;
   };
 
+  # A switch that changes this unit must not restart it: the restart ends
+  # lazymc's wrapper and the unit comes back unowned, so lazymc can never idle-stop
+  # it (2026-11-16 to 12-23, docs/services/minecraft.md). Way back: delete this line.
+  systemd.services.podman-ftb-evolution.restartIfChanged = false;
+
   # systemd-side timeouts are already set by the oci-containers module
   # (TimeoutStartSec=0 = unlimited, TimeoutStopSec=120), so the first modpack
   # download won't get killed.

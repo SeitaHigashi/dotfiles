@@ -130,6 +130,12 @@ Added 2026-10-29. `lazymc.service` (modules/ftb-evolution.nix) owns the LAN port
   each lazymc restart (switch, reboot) wakes the server until the 10 min idle stop.
   Verified 2026-10-29: without it, a container started outside lazymc was never stopped
   (`Failed to stop server, no more suitable stopping method`).
+- Orphaned container (found 2026-12-23): the unit had been up since 2026-11-16 04:13 with no
+  wrapper alive, so lazymc logged `Failed to stop server` every 2 s (~800k lines) and the
+  server never slept. A restart of `podman-ftb-evolution` outside lazymc (a switch that changed
+  the unit) ends the wrapper and the unit returns unowned. Hence `restartIfChanged = false`
+  on the unit. Recovery: `sudo systemctl restart lazymc` (adopts it, idle stop after 10 min).
+  After any manual `systemctl restart podman-ftb-evolution`, also restart lazymc.
 - mc-monitor runs with `--network=host` so it can reach the loopback-only backend.
 - If clients fail the handshake, try `server.forge = false` in the lazymc config.
 - Way back to always-on: restore the old `ports` line, `autoStart = true`, remove the
