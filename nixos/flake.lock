@@ -765,11 +765,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797985136,
-        "narHash": "sha256-trceXsUJ6lp4PMiXxBTHdt8g08KSgs3UJTeEkdFl4r8=",
+        "lastModified": 1797995573,
+        "narHash": "sha256-5WGRkKxoD0ajbERjy8fkzFkzp8+7wn1ECj6aemR31hQ=",
         "owner": "SeitaHigashi",
         "repo": "irori-agent",
-        "rev": "421c1f2f69b48a50153480d35500ff255ca5c20d",
+        "rev": "96c69c8c7cbed5633314acf5edd2cd077dda4476",
         "type": "github"
       },
       "original": {
@@ -790,14 +790,14 @@
         ]
       },
       "locked": {
-        "lastModified": 1797898358,
-        "narHash": "sha256-stf2HVN9V6ZFjEE7fVazbrNdun+3x2CokftGbzCHIaQ=",
+        "lastModified": 1797993561,
+        "narHash": "sha256-Fvtza0osenVWXohe1J9FU65pcdhsVDDKDL/2KvyoyEo=",
         "type": "tarball",
-        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/8f8022a9ca319131c77b2303aa90575f5000363930fc4b4057321ea661f35fa6.tar.gz"
+        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/745ee5e0290e4d240c17e132840461aaea7ba59dfa2855f41791687b9ab77cb6.tar.gz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/8f8022a9ca319131c77b2303aa90575f5000363930fc4b4057321ea661f35fa6.tar.gz"
+        "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/745ee5e0290e4d240c17e132840461aaea7ba59dfa2855f41791687b9ab77cb6.tar.gz"
       }
     },
     "irori-lyrics": {
