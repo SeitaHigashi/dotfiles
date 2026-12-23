@@ -850,6 +850,32 @@
         "type": "github"
       }
     },
+    "irori-openrouter": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-openrouter",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798013276,
+        "narHash": "sha256-0ZR4jkBBwGKmDBgR1O761RmJRjjww+BbE7sb81S2QcA=",
+        "owner": "SeitaHigashi",
+        "repo": "irori-openrouter",
+        "rev": "7bf861314f8ee61dbdcce29d2fa906cb3bf09ec5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "ref": "main",
+        "repo": "irori-openrouter",
+        "type": "github"
+      }
+    },
     "irori-spotify": {
       "inputs": {
         "irori": [
@@ -1293,6 +1319,7 @@
         "irori-claude-usage": "irori-claude-usage",
         "irori-lyrics": "irori-lyrics",
         "irori-nature-remo": "irori-nature-remo",
+        "irori-openrouter": "irori-openrouter",
         "irori-spotify": "irori-spotify",
         "nix-lazy-nvim": "nix-lazy-nvim",
         "nixcord": "nixcord",

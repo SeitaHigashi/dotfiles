@@ -74,6 +74,11 @@
       url = "github:SeitaHigashi/irori-nature-remo";
       inputs.irori.follows = "irori";
     };
+    # irori-openrouter (OpenRouter credit left, plugin id "openrouter"): a SHA-1 repo, github: fetcher.
+    irori-openrouter = {
+      url = "github:SeitaHigashi/irori-openrouter/main";
+      inputs.irori.follows = "irori";
+    };
     # Neovim plugins fetched by Nix and loaded by lazy.nvim (../home-manager/nvim.nix). Its presence
     # here is what switches that module on; without it the hosts only got a plain, unconfigured nvim.
     # It takes pkgs from the system, so there is no nixpkgs input to follow.
