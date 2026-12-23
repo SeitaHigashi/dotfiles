@@ -183,6 +183,7 @@ end
 -- irori Quickshell shell: clipboard history, screenshot / record
 hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"), { description = "irori: Clipboard history" })
 hl.bind("Print", hl.dsp.exec_cmd("qs ipc call capture toggle"))
+hl.bind(key(mod, "SHIFT", "S"), hl.dsp.exec_cmd("qs ipc call capture screenshot region"), { description = "irori: Region screenshot" })
 -- irori-agent (AI chat panel, plugin id "ai"). Hyprland takes Super+Space before fcitx5, whose
 -- default group switch (EnumerateGroupForwardKeys) is the same key; there is only one group.
 hl.bind(key(mod, "SPACE"), hl.dsp.exec_cmd("qs ipc call plugins toggle ai/Chat"), { description = "irori: AI chat" })
