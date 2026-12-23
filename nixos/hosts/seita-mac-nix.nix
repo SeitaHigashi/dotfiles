@@ -7,6 +7,7 @@
       ../commons
       # Hyprland + irori shell, greetd, cliphist, shell runtime packages (shared with seita-thinkpad)
       ../shared/hyprland-irori.nix
+      ../shared/lan-mouse.nix
       # DMS replaced by the irori Quickshell shell (2026-12-09). Way back: uncomment these two
       # imports, programs.dms-greeter and programs.dank-material-shell below, drop the tuigreet
       # greetd block (now in ../shared/hyprland-irori.nix), and restore the dms SUPER_L bind in home-manager/wm/hyprland.lua.
