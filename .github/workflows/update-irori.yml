@@ -1,0 +1,102 @@
+name: Update irori
+
+# Proposes new commits of irori and its plugins (every `irori*` input of nixos/flake.nix) as one PR, so the
+# shell and the plugins that need it move together. Polls instead of being triggered by those repos: they are
+# public, so no cross-repo token is needed. The branch is rewritten on each update; closing the PR skips that
+# update until the next commit upstream.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-irori
+
+env:
+  BRANCH: bot/irori-update
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nixos
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: cachix/install-nix-action@v32
+
+      - name: Update the irori inputs
+        id: update
+        run: |
+          revs() {
+            jq -r '.nodes as $n | .nodes.root.inputs | to_entries[] | select(.key | startswith("irori"))
+              | $n[.value].locked | "\(.owner // "SeitaHigashi")/" as $o
+              | if .rev then "\($o)\(.repo) \(.rev)"
+                else (.url | capture("github.com/(?<r>[^/]+/[^/]+)/archive/(?<s>[0-9a-f]+)") | "\(.r) \(.s)") end' flake.lock | sort
+          }
+          revs > "$RUNNER_TEMP/old"
+
+          # SHA-256 repos are pinned as commit tarballs in flake.nix: point them at the head of main first.
+          grep -oE 'github\.com/SeitaHigashi/irori[a-z-]*/archive/[0-9a-f]+' flake.nix | while IFS=/ read -r _ owner repo _ old; do
+            new=$(gh api "repos/$owner/$repo/commits/main" --jq .sha)
+            sed -i "s/$old/$new/" flake.nix
+          done
+          mapfile -t inputs < <(jq -r '.nodes.root.inputs | keys[] | select(startswith("irori"))' flake.lock)
+          nix flake update "${inputs[@]}"
+          revs > "$RUNNER_TEMP/new"
+
+          if git diff --quiet; then
+            echo "already up to date"
+            exit 0
+          fi
+          # Same update already proposed (PR open, or closed on purpose): nothing to do.
+          proposed=$(gh pr list --head "$BRANCH" --state all --limit 1 --json headRefOid --jq '.[0].headRefOid // empty')
+          if [ -n "$proposed" ] && git fetch -q origin "$proposed" && git diff --quiet "$proposed" -- flake.nix flake.lock; then
+            echo "already proposed"
+            exit 0
+          fi
+          join "$RUNNER_TEMP/old" "$RUNNER_TEMP/new" | while read -r repo old new; do
+            [ "$old" = "$new" ] || echo "- [$repo](https://github.com/$repo/compare/$old...$new) \`${old:0:7}\` → \`${new:0:7}\`"
+          done > "$RUNNER_TEMP/body"
+          cat "$RUNNER_TEMP/body"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # A PR opened with GITHUB_TOKEN starts no other workflow, so nixos-test.yml's check runs here.
+      - name: Check flake
+        id: check
+        if: steps.update.outputs.changed
+        continue-on-error: true
+        run: nix flake check
+
+      - name: Open or update the PR
+        if: steps.update.outputs.changed
+        run: |
+          {
+            echo
+            if [ "${{ steps.check.outcome }}" = success ]; then echo "✅ \`nix flake check\` passed"; else echo "❌ \`nix flake check\` failed"; fi
+            echo
+            echo "[Run log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } >> "$RUNNER_TEMP/body"
+          title="chore(nixos): update irori and its plugins"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -qm "$title" -- flake.nix flake.lock
+          git push -f origin "$BRANCH"
+          pr=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --body-file "$RUNNER_TEMP/body"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body"
+          fi
+
+      - name: Report a failed check
+        if: steps.check.outcome == 'failure'
+        run: exit 1
