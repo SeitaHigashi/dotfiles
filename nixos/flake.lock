@@ -195,6 +195,27 @@
         "type": "github"
       }
     },
+    "edgepad": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1797444329,
+        "narHash": "sha256-0F3s+NEgYjFaAnVKH/4DllWBVyQ0bsgTRG/N79/P9J0=",
+        "owner": "assembledev",
+        "repo": "edgepad",
+        "rev": "e089875675d6e14301f42de142bcb22d734112ff",
+        "type": "github"
+      },
+      "original": {
+        "owner": "assembledev",
+        "repo": "edgepad",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -740,11 +761,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798012880,
-        "narHash": "sha256-GuEmLAKfTc5H7iUTN9qFrKh42eGT6fIjSjbbspjiQk8=",
+        "lastModified": 1798073242,
+        "narHash": "sha256-ZYjguSM4819ahAFbFOWB0auwkYn2nn7IASJWkXFCjl8=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "aed3dc8ae5df8a312e2ae1c8fc8526be08176167",
+        "rev": "df3ea3ebfa5211e93fe4c6ab0e749f2540230452",
         "type": "github"
       },
       "original": {
@@ -765,11 +786,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797995573,
-        "narHash": "sha256-5WGRkKxoD0ajbERjy8fkzFkzp8+7wn1ECj6aemR31hQ=",
+        "lastModified": 1798072905,
+        "narHash": "sha256-TMugQWjBrDKUiMEzQQyauq58XF7QDt19Y/+KC1X/SOs=",
         "owner": "SeitaHigashi",
         "repo": "irori-agent",
-        "rev": "96c69c8c7cbed5633314acf5edd2cd077dda4476",
+        "rev": "2e8331bb185918821eb25c04c885207853b43a23",
         "type": "github"
       },
       "original": {
@@ -812,11 +833,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797898336,
-        "narHash": "sha256-Q6FoGrmxfJpfLkPrAgN32hnUEEIURXo90bfIOjhVaFg=",
+        "lastModified": 1798072896,
+        "narHash": "sha256-i/zD47FagpBPFxlCiJVpKdPpAsMnE1leH+9k+2IsF0M=",
         "owner": "SeitaHigashi",
         "repo": "irori-lyrics",
-        "rev": "bc954a5804b116bc18b6e48b20009dca68fba44e",
+        "rev": "e8ae02b316e89216f15f5b516afc7a2224bfecf1",
         "type": "github"
       },
       "original": {
@@ -896,6 +917,28 @@
       "original": {
         "type": "tarball",
         "url": "https://github.com/SeitaHigashi/irori-spotify/archive/8ba97328bd93f5168ba891b0faafbea85553b17ad11aea40b31e6dd4ae7ffd05.tar.gz"
+      }
+    },
+    "lan-mouse": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1797999757,
+        "narHash": "sha256-tO9iKFbTf2qEw/Q+19iilVNJwMbLWUi7fAFYZvqllVc=",
+        "owner": "SeitaHigashi",
+        "repo": "lan-mouse",
+        "rev": "e278b9d9d365932ac9cf5e87fbc6a77c3900cc22",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "lan-mouse",
+        "rev": "e278b9d9d365932ac9cf5e87fbc6a77c3900cc22",
+        "type": "github"
       }
     },
     "nix-darwin": {
@@ -1310,6 +1353,7 @@
         "dank-greeter": "dank-greeter",
         "disko": "disko",
         "dms": "dms",
+        "edgepad": "edgepad",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "hyprland": "hyprland",
@@ -1321,6 +1365,7 @@
         "irori-nature-remo": "irori-nature-remo",
         "irori-openrouter": "irori-openrouter",
         "irori-spotify": "irori-spotify",
+        "lan-mouse": "lan-mouse",
         "nix-lazy-nvim": "nix-lazy-nvim",
         "nixcord": "nixcord",
         "nixpkgs": "nixpkgs_5",
@@ -1331,6 +1376,48 @@
         "nvim-telescope-lazy": "nvim-telescope-lazy",
         "nvim-telescope-luasnip": "nvim-telescope-luasnip",
         "nvim-vim-translator": "nvim-vim-translator"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "edgepad",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1783058364,
+        "narHash": "sha256-felUcVUtcdI15evRNkVfLq3opwceShhbrJt6hDlZvrk=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "e7a078c7feb51f37955a832b22a96de5fccb1f7a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "lan-mouse",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796037704,
+        "narHash": "sha256-RPXxaeH+QYru3gHcECgrhECLiFpFBjnzrg+/bXbpNQQ=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "b444040d9bdb292abbd223922d24d57f7ee8b7cd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
       }
     },
     "systems": {
