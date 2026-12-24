@@ -46,6 +46,8 @@
     # pkgs.auto = nightly auto-updated nixos-unstable (seita-nixos-baremetal/modules/auto-update.nix);
     # write pkgs.unstable.<name> instead to take a package out of auto-update.
     (if pkgs ? auto then pkgs.auto.herdr else pkgs.herdr)
+    # graphify: same pattern as rtk (unstable-only package, auto-updated on baremetal).
+    (if pkgs ? auto then pkgs.auto.graphify else pkgs.graphify)
   ];
 
   home.sessionVariables = {
