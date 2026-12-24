@@ -1,9 +1,10 @@
 name: Update irori
 
 # Proposes new commits of irori and its plugins (every `irori*` input of nixos/flake.nix) as one PR, so the
-# shell and the plugins that need it move together. Polls instead of being triggered by those repos: they are
-# public, so no cross-repo token is needed. The branch is rewritten on each update; closing the PR skips that
-# update until the next commit upstream.
+# shell and the plugins that need it move together. Those repos dispatch this on push to main
+# (their notify-dotfiles.yml, with a DOTFILES_DISPATCH_TOKEN secret: Actions write on this repo only). The
+# schedule is only a fallback, as GitHub drops most scheduled runs. The branch is rewritten on each update;
+# closing the PR skips that update until the next commit upstream.
 on:
   schedule:
     - cron: "23 * * * *"
