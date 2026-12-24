@@ -26,6 +26,18 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    # edgepad: touchpad edge gestures (evdev daemon); used on seita-thinkpad via shared/edgepad.nix.
+    edgepad = {
+      url = "github:assembledev/edgepad";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # lan-mouse with two unmerged fixes (https://github.com/SeitaHigashi/lan-mouse/pull/1): the pointer
+    # trapped on this host, and a listener that dies after a lost connection. Pinned to the commit, so
+    # `nix flake update` neither moves it nor breaks once the branch is gone; used by shared/lan-mouse.nix.
+    lan-mouse = {
+      url = "github:SeitaHigashi/lan-mouse/e278b9d9d365932ac9cf5e87fbc6a77c3900cc22";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # irori: the Quickshell desktop shell (dev VM tooling name: qs-dev). quickshell/ is the shell's
     # QML; the flake also gives the home-manager module for its plugins (programs.irori.plugins).
     irori = {
@@ -38,13 +50,13 @@
     # ("wrong length for hash algorithm 'sha1'"), so it is pinned as a commit tarball.
     # To update: put the new commit of main here, then `nix flake update irori-spotify`.
     irori-spotify = {
-      url = "https://github.com/SeitaHigashi/irori-spotify/archive/adfcca89e3b8c6198de1e651e0101af6895410600aa73e837943ce0079eb9e64.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-spotify/archive/8ba97328bd93f5168ba891b0faafbea85553b17ad11aea40b31e6dd4ae7ffd05.tar.gz";
       inputs.irori.follows = "irori";
     };
     # irori-claude-usage (Claude 5-hour / weekly limits left): also SHA-256, pinned the same way.
     # To update: put the new commit of main here, then `nix flake update irori-claude-usage`.
     irori-claude-usage = {
-      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/70b64743ecb25c72b1a1dcd2e7c878969e999ef1fcef5c8e5a48cd2cbbcb4087.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-claude-usage/archive/745ee5e0290e4d240c17e132840461aaea7ba59dfa2855f41791687b9ab77cb6.tar.gz";
       inputs.irori.follows = "irori";
     };
     # irori-lyrics (synced lyrics strip + panel): a SHA-1 repo, so the github: fetcher locks it.
@@ -57,6 +69,30 @@
       url = "github:SeitaHigashi/irori-agent";
       inputs.irori.follows = "irori";
     };
+    # irori-nature-remo (Nature Remo appliances, plugin id "nature-remo"): a SHA-1 repo, github: fetcher.
+    irori-nature-remo = {
+      url = "github:SeitaHigashi/irori-nature-remo";
+      inputs.irori.follows = "irori";
+    };
+    # irori-openrouter (OpenRouter credit left, plugin id "openrouter"): a SHA-1 repo, github: fetcher.
+    irori-openrouter = {
+      url = "github:SeitaHigashi/irori-openrouter/main";
+      inputs.irori.follows = "irori";
+    };
+    # Neovim plugins fetched by Nix and loaded by lazy.nvim (../home-manager/nvim.nix). Its presence
+    # here is what switches that module on; without it the hosts only got a plain, unconfigured nvim.
+    # It takes pkgs from the system, so there is no nixpkgs input to follow.
+    # Discord Phoenix (native client) + Sunbird mod, as a home-manager module (nixos/shared/hyprland-irori.nix).
+    nixcord.url = "github:4evy/nixcord";
+    nix-lazy-nvim.url = "github:SeitaHigashi/nix-lazy-nvim";
+    # Plugins not in nixpkgs (git only); flake = false: plain source trees pinned by flake.lock.
+    nvim-smoothcursor = { url = "github:gen740/SmoothCursor.nvim"; flake = false; };
+    nvim-cmp-nerdfont = { url = "github:chrisgrieser/cmp-nerdfont"; flake = false; };
+    nvim-lsp-lens = { url = "github:VidocqH/lsp-lens.nvim"; flake = false; };
+    nvim-telescope-lazy = { url = "github:tsakirist/telescope-lazy.nvim"; flake = false; };
+    nvim-telescope-luasnip = { url = "github:benfowler/telescope-luasnip.nvim"; flake = false; };
+    nvim-vim-translator = { url = "github:voldikss/vim-translator"; flake = false; };
+    nvim-cmp-tabnine = { url = "github:tzachar/cmp-tabnine"; flake = false; }; # removed from nixpkgs; source only
   };
 
   outputs = inputs @ { nixpkgs, home-manager, hermes-agent, agenix, ... }:
@@ -69,6 +105,9 @@
         home-manager.users.seita = import ../home-manager/home.nix;
         home-manager.extraSpecialArgs = { inherit inputs; };
         home-manager.backupFileExtension = "backup";
+        # home-manager/nvim.nix takes plugins from pkgs.auto (nightly-bumped nixpkgs-unstable on
+        # seita-nixos-baremetal). These hosts already track nixpkgs-unstable, so auto is just pkgs.
+        nixpkgs.overlays = [ (final: prev: { auto = final; }) ];
       }
     ];
   in

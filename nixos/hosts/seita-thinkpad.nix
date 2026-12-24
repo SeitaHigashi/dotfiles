@@ -16,6 +16,8 @@
     ../user.nix
     ../commons
     ../shared/hyprland-irori.nix
+    ../shared/edgepad.nix
+    ../shared/lan-mouse.nix
   ];
 
   networking.hostName = "seita-thinkpad";
@@ -65,7 +67,7 @@
   # on this platform", measured 2026-12-12) — Lenovo's DYTC firmware owns the thermal envelope.
   services.power-profiles-daemon.enable = true;
 
-  # Follow the charger: power-saver on battery, balanced on AC. Runs whenever ppd starts and on
+  # Follow the charger: power-saver on battery, performance on AC. Runs whenever ppd starts and on
   # every AC plug/unplug; a profile picked by hand (irori / powerprofilesctl) holds until the
   # next change. Hooked to ppd, not multi-user.target: ppd is ordered after multi-user.target,
   # so that was an ordering cycle and systemd dropped this job at boot (seen 2026-12-12).
@@ -76,7 +78,7 @@
     requires = [ "power-profiles-daemon.service" ];
     serviceConfig.Type = "oneshot";
     script = ''
-      if [ "$(cat /sys/class/power_supply/AC/online)" = 1 ]; then p=balanced; else p=power-saver; fi
+      if [ "$(cat /sys/class/power_supply/AC/online)" = 1 ]; then p=performance; else p=power-saver; fi
       ${config.services.power-profiles-daemon.package}/bin/powerprofilesctl set "$p"
     '';
   };
@@ -112,7 +114,14 @@
     pkgs.powertop
     config.boot.kernelPackages.turbostat
     pkgs.v4l-utils # `v4l2-ctl --list-devices`: camera check
-    pkgs.gnome-network-displays # screen casting (see the firewall section)
+    # screen casting (see the firewall section). 0.99.0 hardcodes /usr/libexec for the stream helper the
+    # daemon starts (StartStream → a systemd user unit), so point it at the package's own libexec.
+    (pkgs.gnome-network-displays.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace src/nd-systemd-helpers.c \
+          --replace-fail /usr/libexec/gnome-network-displays-stream $out/libexec/gnome-network-displays-stream
+      '';
+    }))
   ];
 
   ############################################################################
@@ -178,38 +187,6 @@
   };
 
   ############################################################################
-  # Secret Service (org.freedesktop.secrets) for libsecret clients: irori's Notion calendar
-  # token (`secret-tool store service qs-notion`) failed to save without one (2026-12-13).
-  # The login keyring is unlocked by greetd's PAM with the login password; the daemon is
-  # D-Bus activated, so nothing extra runs until a client asks.
-  ############################################################################
-  services.gnome.gnome-keyring.enable = true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
-
-  ############################################################################
-  # Bluetooth: earbuds / headsets (meetings) and mice. irori's control center only toggles
-  # the adapter (Quickshell.Bluetooth), so blueman provides pairing (blueman-manager);
-  # `bluetoothctl` works too. Codecs: PipeWire ships SBC/AAC/aptX/LDAC; below adds SBC-XQ,
-  # mSBC (wideband mic for calls) and the HFP roles so a call can switch to the mic profile.
-  # No HSP roles (WirePlumber default): with hsp_ag on, the WF-1000XM5 looped connect/drop
-  # on "Headset Voice gateway" during Discord calls and the mic kept cutting out.
-  ############################################################################
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
-    settings.General.Experimental = true; # battery level of connected devices in BlueZ/UPower
-  };
-  services.blueman.enable = true;
-  services.pipewire.wireplumber.extraConfig."10-bluez" = {
-    "monitor.bluez.properties" = {
-      "bluez5.enable-sbc-xq" = true;
-      "bluez5.enable-msbc" = true;
-      "bluez5.enable-hw-volume" = true;
-      "bluez5.roles" = [ "a2dp_sink" "a2dp_source" "bap_sink" "bap_source" "hfp_hf" "hfp_ag" ];
-    };
-  };
-
-  ############################################################################
   # Network. This machine travels: sshd only over Tailscale, no root login.
   # (commons.nix enables sshd with PermitRootLogin=yes for the other hosts.)
   ############################################################################
@@ -227,6 +204,13 @@
     # Miracast (GNOME Network Displays): WFD control 7236, RTSP 7250.
     allowedTCPPorts = [ 7236 7250 ];
     allowedUDPPorts = [ 7236 ];
+    # Chromecast (GNOME Network Displays): the Chromecast pulls the stream over HTTP from a server
+    # GND opens on a random ephemeral port (32768-60999), so allow that range from private LANs only.
+    extraCommands = ''
+      for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do
+        iptables -I nixos-fw -p tcp -s "$net" --dport 32768:60999 -j nixos-fw-accept
+      done
+    '';
   };
   services.openssh.openFirewall = false;
 
@@ -264,42 +248,7 @@
     # Retina panel and makes everything too big here). 1.5 (1280x800) if text is too small.
     wayland.windowManager.hyprland.settings.monitor = { output = "eDP-1"; mode = "preferred"; position = "auto"; scale = "1.25"; };
 
-    # hypridle (system user unit, already enabled) exited at every login for lack of a config,
-    # so the screen never dimmed, blanked or locked. irori's Stay Awake tile and Brave video
-    # playback hold idle inhibitors, which hypridle honours. hyprlock uses its packaged default
-    # config. Idle suspend only on battery: on AC the machine stays up for SSH sessions.
-    # Hyprland 0.57's Lua config runs `hyprctl dispatch X` as `hl.dispatch(X)`, so `dpms on` is
-    # `hl.dsp.dpms({ action = "on" })`; a script keeps the Lua braces out of the hyprlang file.
-    xdg.configFile."hypr/hypridle.conf".text = let
-      dpms = pkgs.writeShellScript "dpms" ''hyprctl dispatch "hl.dsp.dpms({ action = \"$1\" })"'';
-    in ''
-      general {
-        lock_cmd = pidof hyprlock || hyprlock
-        before_sleep_cmd = loginctl lock-session
-        after_sleep_cmd = ${dpms} on
-      }
-      listener {
-        timeout = 150
-        on-timeout = brightnessctl -s set 10%
-        on-resume = brightnessctl -r
-      }
-      listener {
-        timeout = 300
-        on-timeout = loginctl lock-session
-      }
-      listener {
-        timeout = 330
-        on-timeout = ${dpms} off
-        on-resume = ${dpms} on
-      }
-      listener {
-        timeout = 900
-        on-timeout = systemd-ac-power || systemctl suspend-then-hibernate
-      }
-    '';
-
-    programs.brave = {
-      enable = true;
+    programs.brave = { # enabled in ../shared/default-apps.nix
       commandLineArgs = [
         "--ozone-platform-hint=auto"
         # VA-API decode; PipeWire screen capture and camera (portal-based, Wayland).
@@ -321,5 +270,7 @@
   };
 
   # First install of this host happens on unstable during the 26.11 cycle.
+  local.idleSuspendCommand = "systemctl suspend-then-hibernate"; # hibernation is set up here (LUKS + swap LV)
+
   system.stateVersion = "26.11";
 }

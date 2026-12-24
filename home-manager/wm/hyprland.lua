@@ -8,6 +8,10 @@
 
 local mod = "SUPER"
 
+-- Shared by general settings and the bottom-aligned window rule below
+local gaps_out    = 3
+local border_size = 1
+
 local function key(...)
     return table.concat({ ... }, " + ")
 end
@@ -22,6 +26,28 @@ local function chain(...)
         end
     end
 end
+
+-- Super press state for the tap / long-press binds near the end (see there).
+local super_down, super_used, super_list, super_held = false, false, false, false
+local function qs(call) hl.dispatch(hl.dsp.exec_cmd("qs ipc call " .. call)) end
+local function super_use()
+    if super_down and not super_used then
+        super_used = true
+        if super_list then super_list = false; qs("keyhelp close") end
+    end
+end
+hl.on("input.keyboard.key", function(keycode, _, state)
+    if keycode == 133 or keycode == 134 then -- XKB Super_L / Super_R
+        if state == 1 then super_down, super_used, super_list, super_held = true, false, false, false
+        elseif state == 0 then
+            -- Hyprland skips the release bind after a chord: close the list here too.
+            if super_list then super_list = false; qs("keyhelp close") end
+            super_down = false
+        end
+    elseif state == 1 then
+        super_use()
+    end
+end)
 
 ------------------
 ---- MONITORS ----
@@ -46,8 +72,8 @@ hl.config({
 
     general = {
         gaps_in     = 3,
-        gaps_out    = 3,
-        border_size = 1,
+        gaps_out    = gaps_out,
+        border_size = border_size,
         col = {
             active_border = "rgba(999999ff)",
         },
@@ -79,12 +105,12 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 8, bezier = "d
 hl.on("hyprland.start", function()
     hl.exec_cmd("fcitx5 -d -r")
     hl.exec_cmd("fcitx5-remote -r")
-    hl.exec_cmd("discord --silent")
+    hl.exec_cmd("discord-phoenix --silent")
     hl.exec_cmd("spotify")
     hl.exec_cmd("tailscale systray")
-    -- irori shell (replaces DMS); clipboard history is the cliphist user service in seita-mac-nix.nix
+    -- irori shell (replaces DMS) is irori.service and clipboard history the cliphist user service,
+    -- both from nixos/shared/hyprland-irori.nix (a switch restarts irori when it changes)
     hl.exec_cmd("awww-daemon") -- wallpaper picker backend (swww was renamed awww)
-    hl.exec_cmd("qs")
 end)
 
 -- Blur behind the irori bar islands (WlrLayershell.namespace "qs-bar" in the QML).
@@ -94,13 +120,24 @@ hl.layer_rule({ match = { namespace = "qs-bar" }, blur = true, ignore_alpha = 0.
 ---- KEYBINDINGS ----
 ---------------------
 
-hl.bind(key(mod, "SHIFT", "Q"), hl.dsp.window.close())
-hl.bind(key(mod, "M"), hl.dsp.exit())
-hl.bind(key(mod, "SHIFT", "F"), hl.dsp.window.float({ action = "toggle" }))
-hl.bind(key(mod, "F"), hl.dsp.window.fullscreen())
-hl.bind(key(mod, "P"), hl.dsp.window.pin())
-hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"))
-hl.bind(key(mod, "E"), hl.dsp.exec_cmd("nemo")) -- installed by nixos/shared/nemo.nix
+hl.bind(key(mod, "SHIFT", "Q"), hl.dsp.window.close(), { description = "Windows: Close" })
+hl.bind(key(mod, "M"), hl.dsp.exit(), { description = "Windows: Exit Hyprland" })
+-- Toggle floating for the whole workspace: if the active window floats, tile all; otherwise float all, stacked at the center
+hl.bind(key(mod, "SHIFT", "F"), function()
+    local active = hl.get_active_window()
+    if not (active and active.workspace) then return end
+    local to_float = not active.floating
+    for _, w in ipairs(hl.get_workspace_windows(active.workspace)) do
+        if w.floating ~= to_float then
+            hl.dispatch(hl.dsp.window.float({ action = to_float and "enable" or "disable", window = w }))
+            if to_float then hl.dispatch(hl.dsp.window.center({ window = w })) end
+        end
+    end
+end, { description = "Windows: Toggle floating for all windows in workspace" })
+hl.bind(key(mod, "F"), hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
+hl.bind(key(mod, "P"), hl.dsp.window.pin(), { description = "Windows: Pin" })
+hl.bind(key(mod, "return"), hl.dsp.exec_cmd("wezterm"), { description = "Apps: Terminal (WezTerm)" })
+hl.bind(key(mod, "E"), hl.dsp.exec_cmd("nemo"), { description = "Apps: Files (Nemo)" }) -- installed by nixos/shared/nemo.nix
 
 -- Move focus / windows with mod + arrows or hjkl
 local directions = {
@@ -110,25 +147,25 @@ local directions = {
     { arrow = "down",  vim = "J", dir = "down" },
 }
 for _, d in ipairs(directions) do
-    hl.bind(key(mod, d.arrow), hl.dsp.focus({ direction = d.dir }))
-    hl.bind(key(mod, d.vim), hl.dsp.focus({ direction = d.dir }))
-    hl.bind(key(mod, "SHIFT", d.vim), hl.dsp.window.move({ direction = d.dir }))
+    hl.bind(key(mod, d.arrow), hl.dsp.focus({ direction = d.dir }), { description = "Focus & move: Focus window" })
+    hl.bind(key(mod, d.vim), hl.dsp.focus({ direction = d.dir }), { description = "Focus & move: Focus window" })
+    hl.bind(key(mod, "SHIFT", d.vim), hl.dsp.window.move({ direction = d.dir }), { description = "Focus & move: Move window" })
 end
 
 -- Switch workspaces with mod + [0-9], move the active window with mod + SHIFT + [0-9]
 for i = 1, 10 do
     local k = tostring(i % 10) -- 10 maps to key 0
-    hl.bind(key(mod, k), hl.dsp.focus({ workspace = i }))
-    hl.bind(key(mod, "SHIFT", k), hl.dsp.window.move({ workspace = i }))
+    hl.bind(key(mod, k), hl.dsp.focus({ workspace = i }), { description = "Workspaces: Go to workspace 1–10" })
+    hl.bind(key(mod, "SHIFT", k), hl.dsp.window.move({ workspace = i }), { description = "Workspaces: Send window to workspace 1–10" })
 end
 
 -- Special workspaces
-hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"))
-hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"))
+hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"), { description = "Workspaces: Spotify" })
+hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"), { description = "Workspaces: Discord" })
 
 -- Scroll through existing workspaces with mod + scroll
-hl.bind(key(mod, "mouse_down"), hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(key(mod, "mouse_up"), hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(key(mod, "mouse_down"), function() super_use(); hl.dispatch(hl.dsp.focus({ workspace = "e+1" })) end, { description = "Workspaces: Next workspace" })
+hl.bind(key(mod, "mouse_up"), function() super_use(); hl.dispatch(hl.dsp.focus({ workspace = "e-1" })) end, { description = "Workspaces: Previous workspace" })
 
 -- Media keys
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
@@ -139,26 +176,42 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
 -- Cycle windows and raise the newly focused one
 local raise = hl.dsp.window.alter_zorder({ mode = "top" })
 for _, m in ipairs({ mod, "ALT" }) do
-    hl.bind(key(m, "TAB"), chain(hl.dsp.window.cycle_next(), raise))
-    hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise))
+    hl.bind(key(m, "TAB"), chain(hl.dsp.window.cycle_next(), raise), { description = "Windows: Next window" })
+    hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise), { description = "Windows: Previous window" })
 end
 
 -- irori Quickshell shell: clipboard history, screenshot / record
-hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
+hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"), { description = "irori: Clipboard history" })
 hl.bind("Print", hl.dsp.exec_cmd("qs ipc call capture toggle"))
+hl.bind(key(mod, "SHIFT", "S"), hl.dsp.exec_cmd("qs ipc call capture screenshot region"), { description = "irori: Region screenshot" })
+-- irori-agent (AI chat panel, plugin id "ai"). Hyprland takes Super+Space before fcitx5, whose
+-- default group switch (EnumerateGroupForwardKeys) is the same key; there is only one group.
+hl.bind(key(mod, "SPACE"), hl.dsp.exec_cmd("qs ipc call plugins toggle ai/Chat"), { description = "irori: AI chat" })
 -- Display key (Fn): Extend / Mirror / External only / Built-in only, applied 1 s after the last press.
 -- Some ThinkPads send Super+P for it instead (check with wev); mod+P stays pin here.
 hl.bind("XF86Display", hl.dsp.exec_cmd("qs ipc call display cycle"))
 
--- SUPER release (was bindr): irori's leader on seita-thinkpad, the launcher elsewhere.
+-- SUPER tap (release, was bindr): irori's leader on seita-thinkpad, the launcher elsewhere.
 -- DMS (way back: see seita-mac-nix.nix) was "dms ipc call spotlight open".
-hl.bind(key(mod, "SUPER_L"),
-    hl.dsp.exec_cmd(host.super_leader and "qs ipc call leader tap" or "qs ipc call launcher toggle"),
-    { release = true })
+-- SUPER held (long_press: after input.repeat_delay) shows irori's keybind list built from the
+-- descriptions above ("Category: text"); irori then ignores the release instead of running the tap.
+-- Any other key, mouse button or scroll while Super is down makes the press "used": no list (an open
+-- one closes) and no tap on release. Mouse buttons are seen only through the Super + mouse binds below.
+hl.bind(key(mod, "SUPER_L"), function()
+    if not super_used then super_list, super_held = true, true; qs("keyhelp open") end
+end, { long_press = true })
+hl.bind(key(mod, "SUPER_L"), function()
+    local tap = host.super_leader and "leader" or "launcher"
+    qs("keyhelp release " .. ((super_used or super_held) and '""' or tap))
+end, { release = true })
 
 -- Move/resize windows with mod + LMB/RMB and dragging (was bindm)
-hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true })
-hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true })
+hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true, description = "Windows: Move with the mouse" })
+hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true, description = "Windows: Resize with the mouse" })
+-- Mark a Super press as used on any mouse button (non_consuming: the drag / resize binds still run).
+for _, b in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
+    hl.bind(key(mod, b), super_use, { non_consuming = true, description = "-" })
+end
 
 -- Repeating brightness / volume keys (was binde)
 local function rep(k, cmd)
@@ -186,19 +239,19 @@ hl.gesture({ fingers = 4, direction = "pinch", action = "fullscreen" })
 ---- WINDOW RULES ----
 ----------------------
 
--- Float every window by default, centered at 1300x900
+-- Float every window by default: 1300x900, horizontally centered, bottom edge at gaps_out+border_size above the screen bottom
 hl.window_rule({
     name   = "float-by-default",
     match  = { class = ".*" },
     float  = true,
     size   = "1300 900",
-    center = true,
+    move   = "((monitor_w-window_w)/2) (monitor_h-window_h-" .. (gaps_out + border_size) .. ")",
 })
 
 -- If tiled windows are already on the workspace, open new windows tiled too
 hl.window_rule({
     name  = "tile-when-tiled",
-    match = { workspace = "w[t2-99]" },
+    match = { workspace = "w[t1-99]" },
     float = false,
 })
 
@@ -225,7 +278,7 @@ hl.window_rule({
 
 hl.window_rule({
     name        = "discord",
-    match       = { class = "discord" },
+    match       = { class = "com.discord.libdiscord" },
     float       = false,
     workspace   = "special:discord silent",
     border_size = 0,
