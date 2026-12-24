@@ -1,0 +1,55 @@
+{ config, lib, pkgs, ... }:
+
+##############################################################################
+# kiki (聴, renamed from discord-agent 2026-12-01; autonomous Discord agent, Rust, developed at ~/src/kiki)
+# as a systemd *user* unit of the main user, so it can be restarted without sudo.
+#
+# Runs the latest commit on `main`: every start first builds
+# git+file://~/src/kiki?ref=main (committed code only, the working
+# tree is ignored) into a GC-rooted out-link, then runs that binary.
+# Deploy a new commit:  systemctl --user restart kiki
+# A failed build is non-fatal ("-" prefix): the previous out-link keeps running.
+#
+# Config/secrets: ~/src/kiki/.env (not in the store). DB_PATH is
+# relative there, so WorkingDirectory must stay the repo root.
+# Logs: journalctl --user -u kiki
+#
+# To disable: set `enable = false` below (keeps the unit definition).
+##############################################################################
+
+let
+  m = import ../machine.nix;
+  enable = true;
+  repo = "/home/${m.userName}/src/kiki";
+  outLink = "/home/${m.userName}/.local/state/kiki/result";
+in
+lib.mkIf enable {
+  # Keep the user manager (and this unit) running without a login session.
+  users.users.${m.userName}.linger = true;
+
+  systemd.user.services.kiki = {
+    description = "kiki (聴, autonomous Discord agent, latest main commit)";
+    # User units cannot order after system units (llama-cpp.service);
+    # Restart covers the LLM not being up yet.
+    wantedBy = [ "default.target" ];
+    # Only start for the main user.
+    unitConfig.ConditionUser = m.userName;
+
+    path = [ config.nix.package pkgs.git ];
+    environment = {
+      RUST_LOG = "info,serenity=warn";
+      NO_COLOR = "1";
+    };
+
+    serviceConfig = {
+      Type = "simple";
+      WorkingDirectory = repo;
+      EnvironmentFile = "${repo}/.env";
+      ExecStartPre = "-${config.nix.package}/bin/nix build git+file://${repo}?ref=main --out-link ${outLink}";
+      ExecStart = "${outLink}/bin/kiki";
+      TimeoutStartSec = "20min"; # cold cargo build
+      Restart = "on-failure";
+      RestartSec = "10s";
+    };
+  };
+}

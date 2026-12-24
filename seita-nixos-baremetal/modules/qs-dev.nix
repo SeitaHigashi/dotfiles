@@ -4,14 +4,14 @@
 # qs-dev: host side of the Hyprland + Quickshell dev VM.
 #
 # The guest (NixOS config, hyprland.conf, Quickshell QML) is a separate flake
-# at ~/src/qs-dev, referenced by path only — it is NOT a flake input here, so
+# at ~/src/irori (the irori shell; ~/src/qs-dev is a compat symlink), referenced by path only — it is NOT a flake input here, so
 # changing the guest never needs a host rebuild. `qsdev up` builds and boots it.
 #
 # Design: https://claude.ai/artifact/WhtDHL8zLpcY4JcEuvcHF4
 # Way back: drop this file from flake.nix's module list.
 ##############################################################################
 let
-  flake = "/home/seita/src/qs-dev";
+  flake = "/home/seita/src/irori";
   state = "/home/seita/.local/state/qs-dev";
   qsdev = pkgs.writeShellScriptBin "qsdev" ''
     set -euo pipefail
