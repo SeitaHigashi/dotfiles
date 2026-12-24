@@ -239,13 +239,20 @@ hl.gesture({ fingers = 4, direction = "pinch", action = "fullscreen" })
 ---- WINDOW RULES ----
 ----------------------
 
--- Float every window by default: 1300x900, horizontally centered, bottom edge at gaps_out+border_size above the screen bottom
+-- Float every window by default: 80% of the monitor, horizontally centered, bottom edge at gaps_out+border_size above the screen bottom
 hl.window_rule({
     name   = "float-by-default",
     match  = { class = ".*" },
     float  = true,
-    size   = "1300 900",
+    size   = "(monitor_w*0.8) (monitor_h*0.8)",
     move   = "((monitor_w-window_w)/2) (monitor_h-window_h-" .. (gaps_out + border_size) .. ")",
+})
+
+-- If floating windows are already on the workspace, let new windows pick their own size (an empty size unsets the 80%)
+hl.window_rule({
+    name  = "own-size-when-floating",
+    match = { workspace = "w[f1-99]" },
+    size  = "",
 })
 
 -- If tiled windows are already on the workspace, open new windows tiled too
