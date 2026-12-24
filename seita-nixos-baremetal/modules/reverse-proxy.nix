@@ -146,6 +146,13 @@ let
     # Tailscale Service svc:obsidian: CouchDB for Obsidian LiveSync (modules/couchdb.nix;
     # auth required). Named after the use, not the backend. Same drain + clear caveat as svc:webui.
     { path = null;       httpsPort = 443;   port = 5984;   service = "obsidian"; note = "couchdb (Obsidian LiveSync) as Tailscale Service svc:obsidian"; }
+    # Tailscale Service svc:quiz: current-affairs quiz PoC, public API + Flutter Web (~/src/poc-quiz,
+    # delivery's PUBLIC listener only). Same drain + clear caveat as svc:webui.
+    # ★ Never serve 127.0.0.1:8191 (delivery's internal ingest API).
+    { path = null;       httpsPort = 443;   port = 8190;   service = "quiz";     note = "quiz PoC delivery (public API + web) as Tailscale Service svc:quiz"; }
+    # Tailscale Service svc:couple: couple/family chat PoC (~/src/poc-couple, modules/couple.nix).
+    # Same drain + clear caveat as svc:webui. ★ No auth (X-User-Id only): never funnel.
+    { path = null;       httpsPort = 443;   port = 8095;   service = "couple";   note = "couple chat PoC as Tailscale Service svc:couple"; }
     # Tailscale Service svc:couple2: couple/family chat PoC v2 (~/src/poc-couple2, modules/couple2.nix).
     # Same drain + clear caveat as svc:webui. ★ No auth (X-User-Id only): never funnel.
     { path = null;       httpsPort = 443;   port = 8096;   service = "couple2";  note = "couple2 chat PoC as Tailscale Service svc:couple2"; }

@@ -42,6 +42,9 @@
     # seita-health app (~/src/seita-health, own crane flake); used by modules/health.nix.
     # git+file: only sees committed files; update with `nix flake update seita-health`.
     seita-health.url = "git+file:///home/seita/src/seita-health";
+    # poc-couple (~/src/poc-couple): couple/family chat PoC server; used by modules/couple.nix.
+    # git+file: only sees committed files; update with `nix flake update poc-couple`.
+    poc-couple.url = "git+file:///home/seita/src/poc-couple";
     # poc-couple2 (~/src/poc-couple2): room-agent rewrite of poc-couple; used by modules/couple2.nix.
     # git+file: only sees committed files; update with `nix flake update poc-couple2`.
     poc-couple2.url = "git+file:///home/seita/src/poc-couple2";
@@ -124,11 +127,13 @@
         ./modules/livesync-bridge.nix  # headless LiveSync client: CouchDB obsidian DB <-> ~/.obsidian
         ./modules/discord-bot.nix      # Discord Gateway bot -> n8n webhook
         ./modules/discord-agent.nix    # discord-agent (~/src/discord-agent) user unit, runs latest main commit
+        ./modules/kiki.nix             # kiki (~/src/kiki, formerly discord-agent) user unit, runs latest main commit
         ./modules/orfree-shim.nix      # OpenRouter-free-first + local fallback shim (off until services.orfreeShim.enable)
         ./modules/fukurou.nix          # systemd wiring for fukurou (voice dialogue loop, ~/src/fukurou)
         ./modules/orca-server.nix      # Orca headless server (orca-ide serve), tailnet-only on 6768
         ./modules/qs-dev.nix           # qsdev wrapper + tailnet VNC for the Hyprland/Quickshell dev VM (~/src/qs-dev)
         ./modules/health.nix           # seita-health web UI / ingest endpoint (flake input ~/src/seita-health, Serve 9452)
+        ./modules/couple.nix           # couple chat PoC server (flake input ~/src/poc-couple, svc:couple)
         ./modules/couple2.nix          # couple2 chat PoC + ntfy (flake input ~/src/poc-couple2, svc:couple2, svc:ntfy)
         home-manager.nixosModules.home-manager
         {

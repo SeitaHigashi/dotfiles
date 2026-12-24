@@ -222,6 +222,22 @@
     },
     "nixpkgs_3": {
       "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_4": {
+      "locked": {
         "lastModified": 1792773339,
         "narHash": "sha256-rZLrzrC6i+jnTAlvPZHogKDulY7WWDEv9hJeHieO7Zw=",
         "owner": "NixOS",
@@ -348,16 +364,34 @@
         "type": "github"
       }
     },
-    "poc-couple2": {
+    "poc-couple": {
       "inputs": {
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796689009,
-        "narHash": "sha256-MjYL28UTJlMH1rUmCYJaxbK/i8DWlSnIUrXeLL2HVZc=",
+        "lastModified": 1796550626,
+        "narHash": "sha256-X7OkdOfYl780Abtznaitu5fzPTr/6Cv6g2a9d+C/1Ys=",
         "ref": "refs/heads/main",
-        "rev": "88befa0c263205440785de7cae8959e600028c76",
-        "revCount": 8,
+        "rev": "a868b2dc84803bbd43147120d7f7d215462bd310",
+        "revCount": 11,
+        "type": "git",
+        "url": "file:///home/seita/src/poc-couple"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/seita/src/poc-couple"
+      }
+    },
+    "poc-couple2": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1797950578,
+        "narHash": "sha256-QTKqSsOfKnYYjyvlq/xmKLQt+ZzTO8o3mHuZaqprTOw=",
+        "ref": "refs/heads/main",
+        "rev": "9bc0651c8f9efd254e0c22ef96bf6a8140afd298",
+        "revCount": 19,
         "type": "git",
         "url": "file:///home/seita/src/poc-couple2"
       },
@@ -382,6 +416,7 @@
         "nvim-telescope-lazy": "nvim-telescope-lazy",
         "nvim-telescope-luasnip": "nvim-telescope-luasnip",
         "nvim-vim-translator": "nvim-vim-translator",
+        "poc-couple": "poc-couple",
         "poc-couple2": "poc-couple2",
         "seita-health": "seita-health"
       }
@@ -411,7 +446,7 @@
       "inputs": {
         "crane": "crane",
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs_3",
+        "nixpkgs": "nixpkgs_4",
         "rust-overlay": "rust-overlay"
       },
       "locked": {

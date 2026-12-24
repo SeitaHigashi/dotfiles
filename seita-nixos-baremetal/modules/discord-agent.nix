@@ -19,7 +19,8 @@
 
 let
   m = import ../machine.nix;
-  enable = true;
+  # Disabled 2026-12-01: replaced by modules/kiki.nix (project renamed). Way back: set true and disable kiki.nix.
+  enable = false;
   repo = "/home/${m.userName}/src/discord-agent";
   outLink = "/home/${m.userName}/.local/state/discord-agent/result";
 in
