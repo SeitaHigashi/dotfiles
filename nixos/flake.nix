@@ -50,7 +50,7 @@
     # ("wrong length for hash algorithm 'sha1'"), so it is pinned as a commit tarball.
     # To update: put the new commit of main here, then `nix flake update irori-spotify`.
     irori-spotify = {
-      url = "https://github.com/SeitaHigashi/irori-spotify/archive/839a7805f08be4cdb52711e41230a8c289c103b994e41637518678fb27b33bf7.tar.gz";
+      url = "https://github.com/SeitaHigashi/irori-spotify/archive/f37ffaadd422b1faa1df41c87b836cd452b3cb97fe23d0fc21012ed421c5cd1e.tar.gz";
       inputs.irori.follows = "irori";
     };
     # irori-claude-usage (Claude 5-hour / weekly limits left): also SHA-256, pinned the same way.
