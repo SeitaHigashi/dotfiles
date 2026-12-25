@@ -163,9 +163,19 @@ end
 hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"), { description = "Workspaces: Spotify" })
 hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"), { description = "Workspaces: Discord" })
 
+-- Take the active window to the first empty workspace (focus follows it)
+hl.bind(key(mod, "SHIFT", "N"), hl.dsp.window.move({ workspace = "empty" }), { description = "Workspaces: Send window to an empty workspace" })
+
 -- Scroll through existing workspaces with mod + scroll
 hl.bind(key(mod, "mouse_down"), function() super_use(); hl.dispatch(hl.dsp.focus({ workspace = "e+1" })) end, { description = "Workspaces: Next workspace" })
 hl.bind(key(mod, "mouse_up"), function() super_use(); hl.dispatch(hl.dsp.focus({ workspace = "e-1" })) end, { description = "Workspaces: Previous workspace" })
+
+-- Cycle through existing workspaces from the keyboard (wraps around, like the scroll binds above)
+for _, c in ipairs({ { "H", "left", "e-1", "Previous" }, { "L", "right", "e+1", "Next" } }) do
+    for _, k in ipairs({ c[1], c[2] }) do
+        hl.bind(key(mod, "CTRL", k), hl.dsp.focus({ workspace = c[3] }), { description = "Workspaces: " .. c[4] .. " workspace" })
+    end
+end
 
 -- Media keys
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"))
