@@ -79,6 +79,11 @@
       url = "github:SeitaHigashi/irori-openrouter/main";
       inputs.irori.follows = "irori";
     };
+    # irori-notion-calendar (Notion events in irori's calendar, plugin id "notion-calendar"): a SHA-1 repo, github: fetcher.
+    irori-notion-calendar = {
+      url = "github:SeitaHigashi/irori-notion-calendar/main";
+      inputs.irori.follows = "irori";
+    };
     # Neovim plugins fetched by Nix and loaded by lazy.nvim (../home-manager/nvim.nix). Its presence
     # here is what switches that module on; without it the hosts only got a plain, unconfigured nvim.
     # It takes pkgs from the system, so there is no nixpkgs input to follow.

@@ -761,11 +761,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798103375,
-        "narHash": "sha256-rPXb2fPyUmQaSUtL8TDsbaHV8Jkv0NOXzED5lo8Lnbc=",
+        "lastModified": 1798159226,
+        "narHash": "sha256-avNnVi8XeUkMEJ+oH9Mq3EnEwYngkrJV8PJHFmLd12k=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "8fe3b472d14788b601d9af511a50552fd06502fd",
+        "rev": "72b870ce50b4f1713c99d7f328583ca1df6b78a4",
         "type": "github"
       },
       "original": {
@@ -868,6 +868,32 @@
       "original": {
         "owner": "SeitaHigashi",
         "repo": "irori-nature-remo",
+        "type": "github"
+      }
+    },
+    "irori-notion-calendar": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-notion-calendar",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798127771,
+        "narHash": "sha256-4xHB+W4DQyFIqpaFDGc/H9Dp90TN8uPvtLOzpdpYzec=",
+        "owner": "SeitaHigashi",
+        "repo": "irori-notion-calendar",
+        "rev": "1215cb086e2939370623834d9b67785aa16e67f5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "ref": "main",
+        "repo": "irori-notion-calendar",
         "type": "github"
       }
     },
@@ -1363,6 +1389,7 @@
         "irori-claude-usage": "irori-claude-usage",
         "irori-lyrics": "irori-lyrics",
         "irori-nature-remo": "irori-nature-remo",
+        "irori-notion-calendar": "irori-notion-calendar",
         "irori-openrouter": "irori-openrouter",
         "irori-spotify": "irori-spotify",
         "lan-mouse": "lan-mouse",
