@@ -833,11 +833,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798260670,
-        "narHash": "sha256-VE/k5pkHrprgtdOz36gOqD3l8OOQ6lUjccn38/l38pA=",
+        "lastModified": 1798262743,
+        "narHash": "sha256-XrGu0YExov4mS2bWMB5tnDwicstL+2+CR+8ReMaYNtQ=",
         "owner": "SeitaHigashi",
         "repo": "irori-lyrics",
-        "rev": "57d741bc651d838f959e37a2040541a9453c250c",
+        "rev": "4347b5140d7dfac334626501d2d5bed46e300368",
         "type": "github"
       },
       "original": {
