@@ -237,6 +237,10 @@
     })
   ];
   services.openssh.settings.PermitRootLogin = lib.mkForce "no";
+  # Allow seita@seita-nixos-baremetal to log in here (Tailscale only, see above).
+  users.users.seita.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA7V97P5fsrTgvgYdianroJvmghVb4chuuCgvdin1zBK seita@seita-nixos-baremetal"
+  ];
 
   ############################################################################
   # User environment specific to this host (shared parts: home-manager/home.nix).

@@ -68,7 +68,10 @@ in
     description = m.userDescription;
     extraGroups = [ "wheel" "networkmanager" ];
     hashedPassword = m.userHashedPassword;
-    openssh.authorizedKeys.keys = m.userSshKeys;
+    # ThinkPad key: this user only, not root (which also gets m.userSshKeys).
+    openssh.authorizedKeys.keys = m.userSshKeys ++ [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3ZyJKGSAE+qGI1jCY1bxg3H/4Pi6lJFQ0HYBj5GiTK seita@seita-thinkpad"
+    ];
   };
 
   users.users.root = {
