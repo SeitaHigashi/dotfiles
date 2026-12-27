@@ -223,19 +223,26 @@ for _, b in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
     hl.bind(key(mod, b), super_use, { non_consuming = true, description = "-" })
 end
 
--- LMB + RMB held together (no modifier) also moves the window. Hyprland has no two-button bind,
+-- LMB + RMB held together (no modifier) also moves the window, or resizes it from a corner. Hyprland has no two-button bind,
 -- so each button is tracked here. The first press reaches the app, the second is consumed; the app
 -- is sent a release of the first, because the drag swallows the real one if that button goes up first.
--- On the second button's release Hyprland re-runs its press function (drag's release callback),
+-- On the second button's release Hyprland re-runs its press function (the drag / resize release callback),
 -- before the release bind clears the state again.
 local held = {}
+-- The corner zone is 10% of the window's width by 10% of its height; resize grabs the nearest corner.
+local function in_corner()
+    local c, w = hl.get_cursor_pos(), hl.get_active_window()
+    if not (c and w) then return false end
+    local function near(v, from, len) return math.min(v - from, from + len - v) <= len * 0.1 end
+    return near(c.x, w.at.x, w.size.x) and near(c.y, w.at.y, w.size.y)
+end
 for b, other in pairs({ ["mouse:272"] = "mouse:273", ["mouse:273"] = "mouse:272" }) do
     hl.bind(b, function()
         held[b] = true
         if not held[other] then return { pass_event = true } end
         hl.dispatch(hl.dsp.send_key_state({ mods = "", key = other, state = "up" }))
-        hl.dispatch(hl.dsp.window.drag())
-    end, { description = "Windows: Move with both mouse buttons" })
+        hl.dispatch(in_corner() and hl.dsp.window.resize() or hl.dsp.window.drag())
+    end, { description = "Windows: Move (corner: resize) with both mouse buttons" })
     hl.bind(b, function() held[b] = false end,
         { release = true, non_consuming = true, ignore_mods = true, locked = true, transparent = true, description = "-" })
 end
