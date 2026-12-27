@@ -761,11 +761,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798258390,
-        "narHash": "sha256-+FAX4T71xdOEFHIJGIxpjSJNy21OChxEBLjA9MP1X0I=",
+        "lastModified": 1798352084,
+        "narHash": "sha256-DJ8q/FV/dWevSi3VhmHGF5Zq5/bQCThNhFyzTfhdo7A=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "aeadb7e651e7e8b1b565e639061f196bf03ba5a7",
+        "rev": "39d4257892c27b7b039d73d91d5ba53ab7a6c45d",
         "type": "github"
       },
       "original": {
@@ -786,11 +786,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798263111,
-        "narHash": "sha256-ucfjsyrz1G046MYr45I/gGs/9jmvd09HqTR6BgugBHs=",
+        "lastModified": 1798352147,
+        "narHash": "sha256-CKU0NqxkF/fnHxfDcnNHjIgTTc5ZJjByhy51NXgPYLw=",
         "owner": "SeitaHigashi",
         "repo": "irori-agent",
-        "rev": "6741e1478a9d181552849b14ce75ca1b484ae830",
+        "rev": "c27dce09779ccce48eb62d644225493ac2561e23",
         "type": "github"
       },
       "original": {
@@ -833,11 +833,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798263352,
-        "narHash": "sha256-pSEhI0rFnvcajvNakNU9zkqwzXUUeU+fCIz8P2XOgdo=",
+        "lastModified": 1798294331,
+        "narHash": "sha256-zSDpRiCg+eochnYkEh4vX5mo4P/B/maFZabMxb/tQbM=",
         "owner": "SeitaHigashi",
         "repo": "irori-lyrics",
-        "rev": "342866ec4219ac2f236f36f1f69de3d053302624",
+        "rev": "b844e89b0759feda27496bdcb6d53f97fa454188",
         "type": "github"
       },
       "original": {
@@ -883,11 +883,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798173986,
-        "narHash": "sha256-0PfyJOe171Eun5uryNJue7usZaJKVE9oiiECz6NmVwQ=",
+        "lastModified": 1798297718,
+        "narHash": "sha256-lgYkRSj32UDo3WlfJcvsHpb1RzobFoLGSQ9mGstdNCQ=",
         "owner": "SeitaHigashi",
         "repo": "irori-notion-calendar",
-        "rev": "2011bc7392adac4fdf12b32b5e70497d442df994",
+        "rev": "3ba5bce136c2be921a9bac9243c76c795663766b",
         "type": "github"
       },
       "original": {
@@ -935,14 +935,14 @@
         ]
       },
       "locked": {
-        "lastModified": 1798159247,
-        "narHash": "sha256-H9E7vki6f1fQdpU8T5Y+atpo5GpOvq5F8x1sK00iKy8=",
+        "lastModified": 1798294348,
+        "narHash": "sha256-p/i8FflxtnN8WtctF3TDz048EL0y6yLKePkIRb0aTWc=",
         "type": "tarball",
-        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/f37ffaadd422b1faa1df41c87b836cd452b3cb97fe23d0fc21012ed421c5cd1e.tar.gz"
+        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/d483a2c625d7286dd7a79c6ef21621d5405048b46cf79d176bdba16c662fce89.tar.gz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/f37ffaadd422b1faa1df41c87b836cd452b3cb97fe23d0fc21012ed421c5cd1e.tar.gz"
+        "url": "https://github.com/SeitaHigashi/irori-spotify/archive/d483a2c625d7286dd7a79c6ef21621d5405048b46cf79d176bdba16c662fce89.tar.gz"
       }
     },
     "lan-mouse": {
