@@ -271,7 +271,7 @@ hl.window_rule({
     name   = "float-by-default",
     match  = { class = ".*" },
     float  = true,
-    size   = "(monitor_w*0.9) (monitor_h*0.9)",
+    size   = "(monitor_w*0.95) (monitor_h*0.95)",
     move   = "((monitor_w-window_w)/2) (monitor_h-window_h-" .. (gaps_out + border_size) .. ")",
 })
 
