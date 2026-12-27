@@ -185,10 +185,41 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
 
 -- Cycle windows and raise the newly focused one
 local raise = hl.dsp.window.alter_zorder({ mode = "top" })
-for _, m in ipairs({ mod, "ALT" }) do
-    hl.bind(key(m, "TAB"), chain(hl.dsp.window.cycle_next(), raise), { description = "Windows: Next window" })
-    hl.bind(key(m, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise), { description = "Windows: Previous window" })
+hl.bind(key(mod, "TAB"), chain(hl.dsp.window.cycle_next(), raise), { description = "Windows: Next window" })
+hl.bind(key(mod, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false }), raise), { description = "Windows: Previous window" })
+
+-- Alt+Tab: irori's switcher over every workspace (it gets `alttab <verb>` events). The submap takes the
+-- other keys while Alt is held; releasing Alt switches.
+local tabbing = false
+local function alttab(verb) hl.dispatch(hl.dsp.event("alttab " .. verb)) end
+local function tab_end(verb)
+    if not tabbing then return end
+    tabbing = false
+    hl.dispatch(hl.dsp.submap("reset"))
+    alttab(verb)
 end
+local function tab_step(verb)
+    if not tabbing then
+        tabbing = true
+        hl.dispatch(hl.dsp.submap("alttab"))
+    end
+    alttab(verb)
+end
+local function tab_binds()
+    hl.bind("ALT + TAB", function() tab_step("next") end, { description = "Windows: Switch window" })
+    hl.bind("ALT + SHIFT + TAB", function() tab_step("prev") end, { description = "Windows: Switch window" })
+end
+tab_binds()
+hl.define_submap("alttab", function()
+    tab_binds()
+    hl.bind("ALT + right", function() alttab("next") end)
+    hl.bind("ALT + left", function() alttab("prev") end)
+    hl.bind("ALT + Q", function() alttab("close") end)
+    hl.bind("ALT + Escape", function() tab_end("cancel") end)
+end)
+hl.on("input.keyboard.key", function(keycode, _, state)
+    if state == 0 and (keycode == 64 or keycode == 108) then tab_end("commit") end -- XKB Alt_L / Alt_R
+end)
 
 -- irori Quickshell shell: clipboard history, screenshot / record
 hl.bind(key(mod, "V"), hl.dsp.exec_cmd("qs ipc call clipboard toggle"), { description = "irori: Clipboard history" })
