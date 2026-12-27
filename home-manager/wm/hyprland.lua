@@ -282,8 +282,28 @@ end
 local function rep(k, cmd)
     hl.bind(k, hl.dsp.exec_cmd(cmd), { repeating = true })
 end
-rep("XF86MonBrightnessDown", "brightnessctl s 5%-")
-rep("XF86MonBrightnessUp", "brightnessctl s 5%+")
+-- Screen brightness: geometric steps (x1.25 per press) so each press changes brightness by
+-- roughly the same amount to the eye: ~1-2% near the bottom, ~20% near the top, 1% floor,
+-- 100% ceiling. Works on the raw backlight value, not the linear %, because the % is not
+-- what the eye perceives. Hyprland's Lua os.execute cannot read a command's result (status is
+-- always nil), so io.popen reads the level and brightnessctl only applies the new one.
+local BRIGHT_RATIO = 1.25
+local function brightness(up)
+    local p = io.popen("brightnessctl -m -c backlight")
+    if not p then return end
+    local line = p:read("*l")
+    p:close()
+    local raw, max = (line or ""):match(",backlight,(%d+),%d+%%,(%d+)$")
+    raw, max = tonumber(raw), tonumber(max)
+    if not raw or not max or max < 2 then return end
+    local lo = math.max(1, math.floor(max * 0.01 + 0.5))
+    local target = math.floor((up and raw * BRIGHT_RATIO or raw / BRIGHT_RATIO) + 0.5)
+    target = math.max(lo, math.min(max, target))
+    if target == raw then target = up and math.min(max, raw + 1) or math.max(lo, raw - 1) end
+    hl.dispatch(hl.dsp.exec_cmd("brightnessctl -c backlight set " .. target))
+end
+hl.bind("XF86MonBrightnessDown", function() brightness(false) end, { repeating = true, description = "Brightness: Down" })
+hl.bind("XF86MonBrightnessUp", function() brightness(true) end, { repeating = true, description = "Brightness: Up" })
 rep("XF86KbdBrightnessDown", "brightnessctl -d smc::kbd_backlight s 10%-")
 rep("XF86KbdBrightnessUp", "brightnessctl -d smc::kbd_backlight s 10%+")
 rep("XF86AudioRaiseVolume", "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 1%+")
