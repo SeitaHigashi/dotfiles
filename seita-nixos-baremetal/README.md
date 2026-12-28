@@ -39,7 +39,7 @@ When a `.nix` file changes, the docs it points to are updated in the same commit
 - [ComfyUI](docs/services/comfyui.md) — image generation, **disabled** since 2026-09-24; how to re-enable
 - [fukurou](docs/services/fukurou.md) — voice conversation loop (STT → LLM → TTS)
 - [Orca server](docs/services/orca-server.md) — headless Orca (`orca-ide serve`) for remote Orca clients, tailnet-only
-- [Desktop](docs/services/desktop.md) — XFCE (X11) for the projector
+- [Desktop](docs/services/desktop.md) — KDE Plasma (Wayland) for the projector
 - [Monitoring](docs/services/monitoring.md) — VictoriaMetrics, Loki, Grafana, dashboards, Grafana MCP
 - [Claude Code telemetry](docs/services/claude-code-telemetry.md) — OTLP direct into VictoriaMetrics/Loki, dashboard 80
 - [Alerting](docs/services/alerting.md) — Grafana alert rules, conventions, n8n notification

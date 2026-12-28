@@ -104,7 +104,7 @@
         ./modules/gpu.nix              # NVIDIA driver (compute workloads + monitoring)
         ./modules/bluetooth.nix        # BlueZ — BLE advertisements from the Eufy scale
         ./modules/unfree.nix           # unfree policy (sole definition of allowUnfree = true)
-        ./modules/desktop.nix          # XFCE (X11) — for projector output
+        ./modules/desktop.nix          # KDE Plasma (Wayland) — for projector output
         ./modules/xrdp.nix             # RDP remote desktop (tailnet only)
         ./modules/monitoring.nix       # VictoriaMetrics + Grafana
         ./modules/zfs-snapshot-metrics.nix # snapshot / replication status metrics

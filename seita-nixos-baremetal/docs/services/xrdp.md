@@ -16,7 +16,7 @@ request.
   firewall opens 3389 on `tailscale0` only — never expose it to the LAN
   or the internet; the login is the account password (PAM).
 - From Windows: the built-in Remote Desktop Connection (mstsc). Log in
-  as `seita`; the session starts XFCE via `startxfce4`.
+  as `seita`; the session starts XFCE via `startxfce4` (Plasma has had no X11 session since 26.11).
 
 ## Notes
 

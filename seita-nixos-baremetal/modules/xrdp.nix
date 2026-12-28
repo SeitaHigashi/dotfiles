@@ -19,6 +19,9 @@
 ##############################################################################
 
 {
+  # For RDP only: xrdp needs an X11 session, which Plasma no longer has (26.11).
+  services.xserver.desktopManager.xfce.enable = true;
+
   services.xrdp = {
     enable = true;
     port = 3389;
