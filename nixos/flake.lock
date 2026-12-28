@@ -761,11 +761,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798379998,
-        "narHash": "sha256-gBazcueUrZcpLG2eJcuIjRswRlu/CTKXqT0G1NSXSHM=",
+        "lastModified": 1798418270,
+        "narHash": "sha256-GP8o12nWFzUoCvko2ItDNoCxb95z9+qrQ84NP4jM9QE=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "2dd50ff816317c6d0eede39de387bfac798ba310",
+        "rev": "ee8dfa7d1ecadd3210e2bdd0cc257fcc49bf8b59",
         "type": "github"
       },
       "original": {
@@ -786,11 +786,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798352147,
-        "narHash": "sha256-CKU0NqxkF/fnHxfDcnNHjIgTTc5ZJjByhy51NXgPYLw=",
+        "lastModified": 1798418255,
+        "narHash": "sha256-Oe1DDRN1f41dHYdXiuqr6pVxoAOYcrBkzG438QTk+rY=",
         "owner": "SeitaHigashi",
         "repo": "irori-agent",
-        "rev": "c27dce09779ccce48eb62d644225493ac2561e23",
+        "rev": "82d5fc80048779ccc2dfd810a763f837422315ac",
         "type": "github"
       },
       "original": {
@@ -833,11 +833,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798294331,
-        "narHash": "sha256-zSDpRiCg+eochnYkEh4vX5mo4P/B/maFZabMxb/tQbM=",
+        "lastModified": 1798418220,
+        "narHash": "sha256-mX2NHGsGYTSaAekLnsFbYi9SAi917OHOEpPBXAlfUcU=",
         "owner": "SeitaHigashi",
         "repo": "irori-lyrics",
-        "rev": "b844e89b0759feda27496bdcb6d53f97fa454188",
+        "rev": "229c7012b67895c1bf705cf57865c8e2c93c33f1",
         "type": "github"
       },
       "original": {
