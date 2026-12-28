@@ -1,7 +1,7 @@
 { ... }:
 
 ##############################################################################
-# xrdp — RDP remote desktop into a separate Plasma (X11) session.
+# xrdp — RDP remote desktop into a separate XFCE (X11) session.
 #
 # Exposure: tailscale0 only. The daemon itself listens on all interfaces,
 # so services.xrdp.openFirewall stays off and the port is opened on the
@@ -22,7 +22,7 @@
   services.xrdp = {
     enable = true;
     port = 3389;
-    defaultWindowManager = "startplasma-x11";
+    defaultWindowManager = "startxfce4";
     openFirewall = false;
   };
 

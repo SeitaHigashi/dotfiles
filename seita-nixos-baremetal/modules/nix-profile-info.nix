@@ -392,6 +392,9 @@ in
   # declarativePlugins replaces Grafana's plugin directory wholesale:
   # UI-installed plugins disappear. Add any further plugin here.
   services.grafana.declarativePlugins = with pkgs.grafanaPlugins; [
+    # 26.11 split the core datasources out of Grafana; declarativePlugins must list them.
+    loki
+    prometheus
     volkovlabs-form-panel
     yesoreyeram-infinity-datasource
   ];

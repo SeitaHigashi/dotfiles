@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 
 ##############################################################################
-# Desktop environment (projector use). Normally headless; KDE Plasma (X11) is
+# Desktop environment (projector use). Normally headless; XFCE (X11) is
 # added for the occasional case of plugging into a projector.
 #
 # Docs: docs/services/desktop.md (what/why), docs/gpu-driver.md and
@@ -14,15 +14,11 @@
   services.xserver.enable = true;
 
   services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
-
-  # Headless host: cut the coredump -> drkonqi hookup (self-multiplying launcher loop, 2026-11-08).
-  # The plasma6 module wires drkonqi-coredump-processor@ into systemd-coredump@ unconditionally.
-  # Way back: remove this line.
-  systemd.services."drkonqi-coredump-processor@".wantedBy = lib.mkForce [ ];
+  # XFCE since 26.11: Plasma 6.8 dropped its X11 session.
+  services.xserver.desktopManager.xfce.enable = true;
 
   # X11, not Wayland — see docs/services/desktop.md (projector hot-plug via xrandr/autorandr).
-  services.displayManager.defaultSession = "plasmax11";
+  services.displayManager.defaultSession = "xfce";
 
   # CJK glyphs for Japanese text. Also needed by headless Chromium (Playwright),
   # which otherwise renders tofu. See docs/services/desktop.md.
@@ -44,7 +40,7 @@
 
   ############################################################################
   # Sleep/suspend disabled — this host must stay always-on (Minecraft,
-  # monitoring, local LLM, n8n). Two layers so PowerDevil can't reintroduce it.
+  # monitoring, local LLM, n8n). Two layers so the desktop's power manager can't reintroduce it.
   ############################################################################
   systemd.targets.sleep.enable = false;
   systemd.targets.suspend.enable = false;

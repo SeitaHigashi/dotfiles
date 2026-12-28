@@ -4,7 +4,7 @@ Implementation: [`modules/desktop.nix`](../../modules/desktop.nix)
 
 ## What it is
 
-The host normally runs headless. This module adds KDE Plasma (X11 session) for the
+The host normally runs headless. This module adds XFCE (X11 session) for the
 occasional case of plugging it into a projector.
 
 ## GPU wiring
@@ -17,6 +17,11 @@ of how the display card assignment got here (GT1030 add/remove, HDMI move from t
 SUPER): [2026-08-25 projector HDMI moved to the 3060 Ti](../decisions/2026-08-25-projector-hdmi-to-3060ti.md).
 GPU/VRAM contention risk while projecting: [GPU and VRAM budget](../gpu-vram-budget.md)
 and [gpu-driver.md](../gpu-driver.md).
+
+## XFCE, not Plasma
+
+Until 26.05 this was KDE Plasma (X11). NixOS 26.11 ships Plasma 6.8, which has no X11 session, so
+the desktop moved to XFCE to keep X11 (projector hot-plug, the `BusID` pin, xrdp).
 
 ## X11, not Wayland
 
@@ -36,9 +41,9 @@ the greeter to Xorg keeps the same card in use from login screen through session
 
 ## Sleep/suspend disabled
 
-KDE's PowerDevil defaults to allowing suspend/hibernate on idle or lid-close, which is
+A desktop power manager may suspend or hibernate on idle or lid-close, which is
 wrong for an always-on home server (Minecraft, monitoring, local LLM, n8n, etc. all need
-to keep running). Disabled at two layers so PowerDevil settings can't reintroduce it:
+to keep running). Disabled at two layers so desktop settings can't reintroduce it:
 
 - `systemd.targets.{sleep,suspend,hibernate,hybrid-sleep}.enable = false`
 - `services.logind.lidSwitch*` set to `"ignore"`, plus `IdleAction=ignore`
@@ -47,20 +52,4 @@ to keep running). Disabled at two layers so PowerDevil settings can't reintroduc
 
 `fonts.packages = [ pkgs.noto-fonts-cjk-sans ]` in `modules/desktop.nix`. Without a CJK font,
 headless Chromium (Playwright) renders Japanese as tofu. It is system-wide, so it applies to
-headless use too, not only the Plasma session. Check after switch: `fc-list :lang=ja | grep -i "Noto Sans CJK"`.
-
-## drkonqi coredump hookup cut
-
-On this headless host drkonqi's coredump launcher looped (no display -> Qt abort -> new coredump ->
-launcher again) and piled up 10,524 failed units after the 2026-10-30 llama-server crash.
-`environment.plasma6.excludePackages` cannot remove drkonqi (the plasma6 module pulls it in separately),
-so instead:
-
-- System: `modules/desktop.nix` sets `systemd.services."drkonqi-coredump-processor@".wantedBy = lib.mkForce [ ]`,
-  cutting the unconditional `systemd-coredump@.service` -> processor hookup.
-- User: `../home-manager/home.nix` declares `/dev/null` mask links under `~/.config/systemd/user` for
-  `drkonqi-coredump-launcher.socket`, `drkonqi-coredump-launcher@.service`, `drkonqi-coredump-pickup.service`.
-  HM is a NixOS module here, so `nixos-rebuild switch` applies both. Remove the runtime masks made by
-  `systemctl --user mask` (same three paths) right before switching, or HM refuses to overwrite them.
-
-To undo: drop the `wantedBy` line and the three `xdg.configFile` entries.
+headless use too, not only the desktop session. Check after switch: `fc-list :lang=ja | grep -i "Noto Sans CJK"`.
