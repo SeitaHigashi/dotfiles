@@ -18,6 +18,7 @@
     ../shared/hyprland-irori.nix
     ../shared/edgepad.nix
     ../shared/lan-mouse.nix
+    ../shared/snapcast.nix
   ];
 
   networking.hostName = "seita-thinkpad";
