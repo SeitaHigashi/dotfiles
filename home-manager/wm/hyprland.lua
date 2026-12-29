@@ -49,6 +49,52 @@ hl.on("input.keyboard.key", function(keycode, _, state)
     end
 end)
 
+-- A floating window that changes monitor (send, drag, workspace move, unplug) is shrunk to the new
+-- monitor if it is larger, and moved fully inside. Hyprland has no option for the size
+-- (misc.float_force_onscreen only moves). Smaller windows keep their size; nothing grows back.
+local mouse_down = false -- a button that may be dragging; set by the mouse binds below
+local to_fit = {}        -- address -> window, waiting for the drag or fullscreen to end
+local function fit_windows()
+    if mouse_down then return end -- resizing mid-drag would pull the window from under the cursor
+    for addr, w in pairs(to_fit) do
+        local m = w.monitor
+        if not (m and w.floating) then
+            to_fit[addr] = nil -- closed or tiled meanwhile
+        elseif w.fullscreen == 0 then
+            to_fit[addr] = nil
+            local mw, mh = m.width / m.scale, m.height / m.scale -- width / height are unrotated pixels
+            if m.transform % 2 == 1 then mw, mh = mh, mw end
+            local r, inset = m.reserved, gaps_out + border_size
+            local x0, y0 = m.x + r.left + inset, m.y + r.top + inset
+            local x1, y1 = m.x + mw - r.right - inset, m.y + mh - r.bottom - inset
+            local width  = math.floor(math.min(w.size.x, x1 - x0))
+            local height = math.floor(math.min(w.size.y, y1 - y0))
+            local x = math.floor(math.max(x0, math.min(w.at.x, x1 - width)))
+            local y = math.floor(math.max(y0, math.min(w.at.y, y1 - height)))
+            if width ~= w.size.x or height ~= w.size.y then
+                hl.dispatch(hl.dsp.window.resize({ x = width, y = height, window = w }))
+            end
+            if x ~= w.at.x or y ~= w.at.y then
+                hl.dispatch(hl.dsp.window.move({ x = x, y = y, window = w }))
+            end
+        end
+    end
+end
+-- The events fire before Hyprland has placed the window, hence the timer.
+local function fit_soon() hl.timer(fit_windows, { timeout = 1, type = "oneshot" }) end
+hl.on("window.move_to_workspace", function(w, ws)
+    -- A send still has the old monitor here; a drag already has the new one.
+    if mouse_down or w.monitor ~= ws.monitor then
+        to_fit[w.address] = w
+        fit_soon()
+    end
+end)
+hl.on("workspace.move_to_monitor", function(ws)
+    for _, w in ipairs(hl.get_workspace_windows(ws)) do to_fit[w.address] = w end
+    fit_soon()
+end)
+hl.on("window.fullscreen", function() if next(to_fit) then fit_soon() end end)
+
 ------------------
 ---- MONITORS ----
 ------------------
@@ -251,7 +297,10 @@ hl.bind(key(mod, "mouse:272"), hl.dsp.window.drag(), { mouse = true, description
 hl.bind(key(mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true, description = "Windows: Resize with the mouse" })
 -- Mark a Super press as used on any mouse button (non_consuming: the drag / resize binds still run).
 for _, b in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
-    hl.bind(key(mod, b), super_use, { non_consuming = true, description = "-" })
+    hl.bind(key(mod, b), function()
+        mouse_down = b ~= "mouse:274" -- only LMB / RMB have the release bind below that clears it
+        super_use()
+    end, { non_consuming = true, description = "-" })
 end
 
 -- LMB + RMB held together (no modifier) also moves the window, or resizes it from a corner. Hyprland has no two-button bind,
@@ -269,12 +318,12 @@ local function in_corner()
 end
 for b, other in pairs({ ["mouse:272"] = "mouse:273", ["mouse:273"] = "mouse:272" }) do
     hl.bind(b, function()
-        held[b] = true
+        held[b], mouse_down = true, true
         if not held[other] then return { pass_event = true } end
         hl.dispatch(hl.dsp.send_key_state({ mods = "", key = other, state = "up" }))
         hl.dispatch(in_corner() and hl.dsp.window.resize() or hl.dsp.window.drag())
     end, { description = "Windows: Move (corner: resize) with both mouse buttons" })
-    hl.bind(b, function() held[b] = false end,
+    hl.bind(b, function() held[b], mouse_down = false, false; fit_windows() end,
         { release = true, non_consuming = true, ignore_mods = true, locked = true, transparent = true, description = "-" })
 end
 
