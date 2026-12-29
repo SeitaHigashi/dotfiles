@@ -142,6 +142,23 @@
     '';
   };
 
+  # irori's battery panel estimates power use on AC from RAPL psys (the whole platform). The counter is
+  # root-only since PLATYPUS, so hand just that one to seita; the finer CPU zones stay closed.
+  systemd.services.rapl-psys-read = {
+    description = "Let seita read the RAPL psys energy counter";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "systemd-modules-load.service" ];
+    serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
+    script = ''
+      for _ in $(seq 30); do
+        for z in /sys/class/powercap/intel-rapl:*; do
+          if [ "$(cat $z/name 2>/dev/null)" = psys ]; then chown seita $z/energy_uj; exit 0; fi
+        done
+        sleep 1
+      done
+    '';
+  };
+
   services.udev.extraRules = ''
     # PCI runtime power management for every device (powertop --auto-tune, PCI part only).
     ACTION=="add", SUBSYSTEM=="pci", ATTR{power/control}="auto"
