@@ -53,7 +53,6 @@
   nix.settings = {
     download-buffer-size = 67108864 * 2;
     warn-dirty = false;
-    max-jobs = 2;
   };
 
   # Nix store optimisation
