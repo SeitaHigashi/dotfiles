@@ -327,8 +327,8 @@ raised without measuring. ** Sizes up to 2560x1440 were measured on 2026-10-12 (
 - The pixel cap (`MAX_PIXELS` = 2560*1440) is the measured pixel count; portrait 1440x2560 has the same
   token count and generated fine in a fresh process (113.3 s with the cold compile, 6841 MiB torch /
   7828 MiB `nvidia-smi` peak), **but see the fragmentation gotcha below**.
-- Scripts and raw results: `~/src/bonsai-image-measure/` (`run.sh` waits for `bonsai` to idle, unloads it,
-  then runs a measure script; `results.json` per run directory).
+- Scripts and raw results: `~/src/bonsai-image-measure/` (`run.sh` waits for the models on the 3060 Ti to idle, unloads
+  them, then runs a measure script; `results.json` per run directory).
 
 Exercised end to end through llama-swap on 2026-10-12 (after `switch` of the 2560 ceiling; model id
 `bonsai-image`, the alias `image` was not used): `POST /v1/images/generations` 2560x1440 seed 42 ->
