@@ -49,9 +49,8 @@ possible because llama-swap runs each model as a separate process
 
 fukurou-server (478 MiB) was on this card as of 2026-09-21, but was moved to
 the 1660 SUPER on 2026-09-22 via `GGML_VK_VISIBLE_DEVICES`
-(`modules/fukurou.nix`); as of 2026-11-08 it holds no VRAM at all (not re-measured). The projector HDMI is also wired to this card, so
-Xorg's VRAM use adds on top while projecting
-([projector decision](decisions/2026-08-25-projector-hdmi-to-3060ti.md)).
+(`modules/fukurou.nix`); as of 2026-11-08 it holds no VRAM at all (not re-measured). The display moved off this card on
+2026-12-30 ([decision](decisions/2026-12-30-display-back-to-1660super.md)).
 
 ComfyUI (130 MiB idle, measured 2026-09-21) was also pinned to this card; it is
 **disabled since 2026-09-24** because with `bonsai` loaded the card sits at ~95%

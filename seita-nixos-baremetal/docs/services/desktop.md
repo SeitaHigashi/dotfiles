@@ -9,20 +9,18 @@ occasional case of plugging it into a projector.
 
 ## GPU wiring
 
-The projector HDMI is wired to the RTX 3060 Ti (`BusID "PCI:6:0:0"`), the same card
-ComfyUI uses for compute and llama.cpp's `bonsai` model resides on. Both NVIDIA cards
-share `services.xserver.videoDrivers = [ "nvidia" ]` from `modules/gpu.nix`, but without
-an explicit `BusID`, Xorg's choice of card is undefined — hence pinning it. Full history
-of how the display card assignment got here (GT1030 add/remove, HDMI move from the 1660
-SUPER): [2026-08-25 projector HDMI moved to the 3060 Ti](../decisions/2026-08-25-projector-hdmi-to-3060ti.md).
-GPU/VRAM contention risk while projecting: [GPU and VRAM budget](../gpu-vram-budget.md)
-and [gpu-driver.md](../gpu-driver.md).
+The display is pinned to the GTX 1660 SUPER (`BusID "PCI:4:0:0"`), so the projector HDMI must be
+plugged into that card. Both NVIDIA cards share `services.xserver.videoDrivers = [ "nvidia" ]` from
+`modules/gpu.nix`, and without an explicit `BusID` Xorg's choice of card is undefined.
+The 3060 Ti has no room for a display beside the 27B model:
+[2026-12-30 display moved back to the 1660 SUPER](../decisions/2026-12-30-display-back-to-1660super.md).
+The 1660 SUPER also hosts `embedding`/`laya`: [GPU and VRAM budget](../gpu-vram-budget.md).
 
 ## Wayland session
 
 Plasma 6.8 (NixOS 26.11) has no X11 session, so the session is Wayland. Hot-plugging is handled by
-KDE's display settings. KWin is kept on the 3060 Ti with `KWIN_DRM_DEVICES=/dev/dri/projector`, a
-udev symlink to PCI `0000:06:00.0` (the variable splits on `:`, so the by-path name cannot be used).
+KDE's display settings. KWin is kept on the 1660 SUPER with `KWIN_DRM_DEVICES=/dev/dri/projector`, a
+udev symlink to PCI `0000:04:00.0` (the variable splits on `:`, so the by-path name cannot be used).
 Not yet verified on the projector.
 
 ## SDDM greeter stays on Xorg

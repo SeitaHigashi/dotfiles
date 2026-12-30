@@ -107,3 +107,4 @@ When a `.nix` file changes, the docs it points to are updated in the same commit
 - 2026-10-14 [nix-ld for the Claude Code remote CLI](docs/decisions/2026-10-14-nix-ld-for-claude-remote-cli.md)
 - 2026-11-11 [d1-2B (LFM3 decision model) in llama-swap](docs/decisions/2026-11-11-d1-2b-in-llama-swap.md)
 - 2026-12-04 [Qwen4-35B-A3B with the MoE expert cache (upstream v1.1.1)](docs/decisions/2026-12-04-qwen4-35b-moe-cache.md)
+- 2026-12-30 [Display moved back to the 1660 SUPER](docs/decisions/2026-12-30-display-back-to-1660super.md)

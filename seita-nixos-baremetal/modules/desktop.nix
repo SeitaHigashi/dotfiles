@@ -5,8 +5,8 @@
 # added for the occasional case of plugging into a projector.
 #
 # Docs: docs/services/desktop.md (what/why), docs/gpu-driver.md and
-# docs/decisions/2026-08-25-projector-hdmi-to-3060ti.md (GPU/display wiring
-# history and VRAM contention with modules/comfyui.nix).
+# docs/decisions/2026-12-30-display-back-to-1660super.md (which card drives the
+# display, and why).
 #
 # When you change this file, update the docs above in the same commit.
 ##############################################################################
@@ -24,10 +24,10 @@
   # Wayland since 26.11: Plasma 6.8 dropped its X11 session. See docs/services/desktop.md.
   services.displayManager.defaultSession = "plasma";
 
-  # Keep KWin on the projector's card (RTX 3060 Ti), like the Xorg BusID pin below does for the
+  # Keep KWin on the projector's card (GTX 1660 SUPER), like the Xorg BusID pin below does for the
   # greeter. Via a udev symlink because KWIN_DRM_DEVICES splits on ":", which PCI paths contain.
   services.udev.extraRules = ''
-    SUBSYSTEM=="drm", KERNEL=="card[0-9]*", KERNELS=="0000:06:00.0", SYMLINK+="dri/projector"
+    SUBSYSTEM=="drm", KERNEL=="card[0-9]*", KERNELS=="0000:04:00.0", SYMLINK+="dri/projector"
   '';
   environment.sessionVariables.KWIN_DRM_DEVICES = "/dev/dri/projector";
 
@@ -40,12 +40,13 @@
   # at login (2026-08-11). See docs/services/desktop.md.
   services.displayManager.sddm.wayland.enable = false;
 
-  # HDMI output pinned to the RTX 3060 Ti (0000:06:00.0, bus 6). Needed because
+  # Display pinned to the GTX 1660 SUPER (0000:04:00.0, bus 4): the 3060 Ti has no
+  # VRAM to spare beside the 27B model. Plug the projector's HDMI into the 1660 SUPER.
+  # Way back: PCI:6:0:0 here and 0000:06:00.0 in the udev rule above. Needed because
   # two NVIDIA cards share one driver and Xorg's card choice is otherwise
-  # undefined. History of which card this points at:
-  # docs/decisions/2026-08-25-projector-hdmi-to-3060ti.md.
+  # undefined. docs/decisions/2026-12-30-display-back-to-1660super.md.
   services.xserver.deviceSection = ''
-    BusID "PCI:6:0:0"
+    BusID "PCI:4:0:0"
   '';
 
   ############################################################################

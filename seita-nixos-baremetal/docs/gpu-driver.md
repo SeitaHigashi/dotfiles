@@ -24,6 +24,7 @@ present it shifted the 3060 Ti's CUDA index from 1 to 2. The projector HDMI was 
 1660 SUPER from 2026-08-12, then moved to the 3060 Ti on 2026-08-25. Full history and the
 consequences for `comfyui-vram-guard` and `modules/desktop.nix`'s `BusID` pin:
 [2026-08-25 projector HDMI moved to the 3060 Ti](decisions/2026-08-25-projector-hdmi-to-3060ti.md).
+Moved back to the 1660 SUPER on 2026-12-30: [decision](decisions/2026-12-30-display-back-to-1660super.md).
 
 ### Two-card inference caveats
 
@@ -37,9 +38,8 @@ fallback, not a default:
   Layer-split transfers between cards are hurt by the slower card also having the
   narrower link. Check with:
   `nvidia-smi --query-gpu=name,pcie.link.width.current --format=csv`
-- The 3060 Ti also carries Xorg's VRAM/compute load while projecting, and it's
-  ComfyUI's dedicated compute card (`modules/comfyui.nix`'s `gpuIndex`), so contention
-  risk is higher during projection.
+- The 1660 SUPER also carries the display while projecting; the 3060 Ti is left to
+  compute.
 
 Removing the 1660 SUPER and running the 3060 Ti alone may well be faster. Check the
 Grafana "GPU usage (per card)" panel when loading a model that spans both.
