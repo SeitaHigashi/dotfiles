@@ -4,7 +4,7 @@ Implementation: [`modules/desktop.nix`](../../modules/desktop.nix)
 
 ## What it is
 
-The host normally runs headless. This module adds KDE Plasma (X11 session) for the
+The host normally runs headless. This module adds KDE Plasma (Wayland session) for the
 occasional case of plugging it into a projector.
 
 ## GPU wiring
@@ -18,21 +18,18 @@ SUPER): [2026-08-25 projector HDMI moved to the 3060 Ti](../decisions/2026-08-25
 GPU/VRAM contention risk while projecting: [GPU and VRAM budget](../gpu-vram-budget.md)
 and [gpu-driver.md](../gpu-driver.md).
 
-## X11, not Wayland
+## Wayland session
 
-The projector is a "plug in occasionally" external output rather than a permanent one.
-`xrandr`/`autorandr` have a stronger track record hot-plugging projectors with flaky EDID,
-so X11 was chosen for this use case specifically (not a blanket Wayland-vs-X11 verdict for
-the host).
+Plasma 6.8 (NixOS 26.11) has no X11 session, so the session is Wayland. Hot-plugging is handled by
+KDE's display settings. KWin is kept on the 3060 Ti with `KWIN_DRM_DEVICES=/dev/dri/projector`, a
+udev symlink to PCI `0000:06:00.0` (the variable splits on `:`, so the by-path name cannot be used).
+Not yet verified on the projector.
 
-## SDDM greeter forced to Xorg too
+## SDDM greeter stays on Xorg
 
-`services.displayManager.sddm.wayland.enable = false` — NixOS's sddm module defaults the
-*greeter* (pre-login screen) to Wayland (`kwin_wayland`) even when the user session itself
-is pinned to X11. The greeter isn't covered by the `deviceSection` `BusID` pin, so without
-this, GPU selection for the login screen happens outside that pin, and projection during
-login was visibly corrupted (observed 2026-08-11, with the GT1030 at the time). Forcing
-the greeter to Xorg keeps the same card in use from login screen through session.
+`services.displayManager.sddm.wayland.enable = false`. The `deviceSection` `BusID` pin only covers
+Xorg; a Wayland greeter would pick its GPU outside that pin, and projection during login was visibly
+corrupted (observed 2026-08-11, with the GT1030 at the time).
 
 ## Sleep/suspend disabled
 

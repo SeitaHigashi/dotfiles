@@ -4,7 +4,7 @@ Implementation: [`modules/xrdp.nix`](../../modules/xrdp.nix)
 
 ## What it is
 
-RDP access to a throwaway Plasma (X11) session on this host, for the
+RDP access to a throwaway XFCE (X11) session on this host, for the
 occasional GUI chore that has no CLI (first example: enrolling the
 server's Brave into a Brave Sync chain). Added 2026-10-26 at Seita's
 request.
@@ -16,7 +16,7 @@ request.
   firewall opens 3389 on `tailscale0` only — never expose it to the LAN
   or the internet; the login is the account password (PAM).
 - From Windows: the built-in Remote Desktop Connection (mstsc). Log in
-  as `seita`; the session starts Plasma via `startplasma-x11`.
+  as `seita`; the session starts XFCE via `startxfce4` (Plasma has had no X11 session since 26.11).
 
 ## Notes
 
@@ -25,6 +25,6 @@ request.
   `modules/desktop.nix` are unaffected.
 - Audio forwarding is off (module default; PulseAudio-only, this host
   runs PipeWire, and the use case needs no sound).
-- Plasma may show polkit / color-profile authentication prompts inside
+- The desktop may show polkit / color-profile authentication prompts inside
   remote sessions. If they get in the way, silence them with a polkit
   rule rather than weakening authentication globally.

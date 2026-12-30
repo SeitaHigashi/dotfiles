@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 
 ##############################################################################
-# Desktop environment (projector use). Normally headless; KDE Plasma (X11) is
+# Desktop environment (projector use). Normally headless; KDE Plasma (Wayland) is
 # added for the occasional case of plugging into a projector.
 #
 # Docs: docs/services/desktop.md (what/why), docs/gpu-driver.md and
@@ -21,16 +21,22 @@
   # Way back: remove this line.
   systemd.services."drkonqi-coredump-processor@".wantedBy = lib.mkForce [ ];
 
-  # X11, not Wayland — see docs/services/desktop.md (projector hot-plug via xrandr/autorandr).
-  services.displayManager.defaultSession = "plasmax11";
+  # Wayland since 26.11: Plasma 6.8 dropped its X11 session. See docs/services/desktop.md.
+  services.displayManager.defaultSession = "plasma";
+
+  # Keep KWin on the projector's card (RTX 3060 Ti), like the Xorg BusID pin below does for the
+  # greeter. Via a udev symlink because KWIN_DRM_DEVICES splits on ":", which PCI paths contain.
+  services.udev.extraRules = ''
+    SUBSYSTEM=="drm", KERNEL=="card[0-9]*", KERNELS=="0000:06:00.0", SYMLINK+="dri/projector"
+  '';
+  environment.sessionVariables.KWIN_DRM_DEVICES = "/dev/dri/projector";
 
   # CJK glyphs for Japanese text. Also needed by headless Chromium (Playwright),
   # which otherwise renders tofu. See docs/services/desktop.md.
   fonts.packages = [ pkgs.noto-fonts-cjk-sans ];
 
-  # Greeter forced to Xorg too: the sddm module defaults the pre-login greeter
-  # to Wayland even when the session is pinned to X11 below, and the greeter
-  # is outside the deviceSection BusID pin — caused corrupted projected output
+  # Greeter stays on Xorg: the sddm module defaults the pre-login greeter
+  # to Wayland (weston), which is outside the deviceSection BusID pin — caused corrupted projected output
   # at login (2026-08-11). See docs/services/desktop.md.
   services.displayManager.sddm.wayland.enable = false;
 
