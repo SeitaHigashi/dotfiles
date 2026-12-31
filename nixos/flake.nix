@@ -31,11 +31,11 @@
       url = "github:assembledev/edgepad";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # lan-mouse with two unmerged fixes (https://github.com/SeitaHigashi/lan-mouse/pull/1): the pointer
-    # trapped on this host, and a listener that dies after a lost connection. Pinned to the commit, so
-    # `nix flake update` neither moves it nor breaks once the branch is gone; used by shared/lan-mouse.nix.
+    # lan-mouse main: the pointer is no longer trapped on this host after a short dropout (upstream #624,
+    # newer than nixpkgs' release). Pinned to the commit, because the PC on the other end has to be updated
+    # together with it; used by shared/lan-mouse.nix.
     lan-mouse = {
-      url = "github:SeitaHigashi/lan-mouse/e278b9d9d365932ac9cf5e87fbc6a77c3900cc22";
+      url = "github:feschber/lan-mouse/f75a2f137bf65bafa308abaaa785dab89101a44d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # irori: the Quickshell desktop shell (dev VM tooling name: qs-dev). quickshell/ is the shell's

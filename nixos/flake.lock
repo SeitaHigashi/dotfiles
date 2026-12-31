@@ -953,17 +953,17 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797999757,
-        "narHash": "sha256-tO9iKFbTf2qEw/Q+19iilVNJwMbLWUi7fAFYZvqllVc=",
-        "owner": "SeitaHigashi",
+        "lastModified": 1798717796,
+        "narHash": "sha256-dDMs7gfxMwqQSgkMS7BufiYOQ33MnIZ60XChEZ7seeQ=",
+        "owner": "feschber",
         "repo": "lan-mouse",
-        "rev": "e278b9d9d365932ac9cf5e87fbc6a77c3900cc22",
+        "rev": "f75a2f137bf65bafa308abaaa785dab89101a44d",
         "type": "github"
       },
       "original": {
-        "owner": "SeitaHigashi",
+        "owner": "feschber",
         "repo": "lan-mouse",
-        "rev": "e278b9d9d365932ac9cf5e87fbc6a77c3900cc22",
+        "rev": "f75a2f137bf65bafa308abaaa785dab89101a44d",
         "type": "github"
       }
     },
