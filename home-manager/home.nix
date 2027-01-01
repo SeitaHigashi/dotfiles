@@ -78,6 +78,7 @@
       user.name = "Seita Higashi";
       user.email = "higashi110902@gmail.com";
       init.defaultBranch = "main";
+      opencode.coauthor = "opencode-agent[bot] <219766164+opencode-agent[bot]@users.noreply.github.com>";
     };
   };
 
