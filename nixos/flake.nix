@@ -31,11 +31,12 @@
       url = "github:assembledev/edgepad";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # lan-mouse main: the pointer is no longer trapped on this host after a short dropout (upstream #624,
-    # newer than nixpkgs' release). Pinned to the commit, because the PC on the other end has to be updated
-    # together with it; used by shared/lan-mouse.nix.
+    # lan-mouse: upstream main plus one patch that resumes screen edge capture on its own after it failed
+    # (e.g. the portal died), otherwise the pointer stays trapped on this host. Branch
+    # claude/project-thread-qlnzvm of the fork, keep it while this commit is pinned; go back to
+    # feschber/lan-mouse once the patch is merged there. Used by shared/lan-mouse.nix.
     lan-mouse = {
-      url = "github:feschber/lan-mouse/f75a2f137bf65bafa308abaaa785dab89101a44d";
+      url = "github:SeitaHigashi/lan-mouse/4513d7aa81fa9b46e055d420896303c7dc7c2092";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # irori: the Quickshell desktop shell (dev VM tooling name: qs-dev). quickshell/ is the shell's

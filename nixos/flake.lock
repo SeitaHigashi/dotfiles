@@ -761,11 +761,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798800212,
-        "narHash": "sha256-g+pIvIRiwVOaqnpiFWBB6CyNCqpBoWIsgCTUXqMjAwc=",
+        "lastModified": 1798806786,
+        "narHash": "sha256-Q3VPdR8ann+Uf0ZCP6b7P/2F3XMGKNetcIh0kfRnvos=",
         "owner": "SeitaHigashi",
         "repo": "irori",
-        "rev": "6bc0055396f6bc0418a54b2f18ba96c575f69cb4",
+        "rev": "ec12c21396facf0d971f1de16eb0f00d05265bcb",
         "type": "github"
       },
       "original": {
@@ -833,11 +833,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798791926,
-        "narHash": "sha256-az56JMHpAPe0XFIi+OWGdyXxLrWpy23MU1NZDlYgMiY=",
+        "lastModified": 1798801795,
+        "narHash": "sha256-whHNRYnPEriigIAcGdHG2vnT45TUA5GJOP9fA2BVza4=",
         "owner": "SeitaHigashi",
         "repo": "irori-lyrics",
-        "rev": "7750fd1d3961512ad19fca532bd8290b921a4945",
+        "rev": "6f58cf974ac97d612b7689c44d4f6af0ba384c97",
         "type": "github"
       },
       "original": {
@@ -953,17 +953,17 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1798717796,
-        "narHash": "sha256-dDMs7gfxMwqQSgkMS7BufiYOQ33MnIZ60XChEZ7seeQ=",
-        "owner": "feschber",
+        "lastModified": 1798802840,
+        "narHash": "sha256-IBAJokbVYZPB3n0TG//bOzJHZB97sI/28Jr9j43CykE=",
+        "owner": "SeitaHigashi",
         "repo": "lan-mouse",
-        "rev": "f75a2f137bf65bafa308abaaa785dab89101a44d",
+        "rev": "4513d7aa81fa9b46e055d420896303c7dc7c2092",
         "type": "github"
       },
       "original": {
-        "owner": "feschber",
+        "owner": "SeitaHigashi",
         "repo": "lan-mouse",
-        "rev": "f75a2f137bf65bafa308abaaa785dab89101a44d",
+        "rev": "4513d7aa81fa9b46e055d420896303c7dc7c2092",
         "type": "github"
       }
     },
