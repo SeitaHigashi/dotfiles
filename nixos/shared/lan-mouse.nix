@@ -1,5 +1,5 @@
 # lan-mouse (software KVM) as a user service, shared by seita-mac-nix and seita-thinkpad.
-# The package is upstream main pinned in ../flake.nix. Way back: use pkgs.lan-mouse again.
+# The package is the patched fork pinned in ../flake.nix. Way back: use pkgs.lan-mouse again.
 { inputs, pkgs, ... }:
 let
   lan-mouse = inputs.lan-mouse.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -25,19 +25,6 @@ in
         RestartSec = 3;
       };
       Install.WantedBy = [ "hyprland-session.target" ];
-    };
-    # Screen edges are captured through the portal. If it crashes (seen during a nixos-rebuild switch), lan-mouse
-    # stops capturing and never retries, so the pointer can't leave this host. Runs on each portal (re)start.
-    systemd.user.services.lan-mouse-enable-capture = {
-      Unit = {
-        Description = "Re-enable lan-mouse input capture after a portal restart";
-        After = [ "xdg-desktop-portal-hyprland.service" ];
-      };
-      Service = {
-        Type = "oneshot";
-        ExecStart = "-${lan-mouse}/bin/lan-mouse cli enable-capture"; # "-": lan-mouse may not run yet
-      };
-      Install.WantedBy = [ "xdg-desktop-portal-hyprland.service" ];
     };
   };
 }
