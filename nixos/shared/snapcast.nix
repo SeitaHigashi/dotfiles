@@ -20,9 +20,28 @@
     };
   };
 
+  # The sink is the sender itself. pipewire-pulse's simple-protocol-tcp with source=Snapcast.monitor
+  # fell back to the default output's monitor. The sink exists only while snapserver is connected.
   # shortcut: any local user can read port 4711 (the audio sent to this sink); fine on a one-user laptop.
-  services.pipewire.extraConfig.pipewire-pulse."40-snapcast-sink"."pulse.cmd" = [
-    { cmd = "load-module"; args = "module-null-sink sink_name=Snapcast sink_properties=device.description=Snapcast rate=48000"; }
-    { cmd = "load-module"; args = "module-simple-protocol-tcp source=Snapcast.monitor record=true rate=48000 format=s16le channels=2 listen=127.0.0.1 port=4711"; }
+  services.pipewire.extraConfig.pipewire."40-snapcast-sink"."context.modules" = [
+    {
+      name = "libpipewire-module-protocol-simple";
+      args = {
+        capture = true;
+        "audio.rate" = 48000;
+        "audio.format" = "S16LE";
+        "audio.channels" = 2;
+        "audio.position" = [ "FL" "FR" ];
+        "server.address" = [ "tcp:127.0.0.1:4711" ];
+        "capture.props" = {
+          "media.class" = "Audio/Sink";
+          # Stable name: WirePlumber restores a selected output by node.name after reconnects.
+          "node.name" = "Snapcast";
+          "node.description" = "Snapcast";
+          # Send silence while idle: a restarted snapserver is noticed at once, not left as a second "Snapcast".
+          "node.always-process" = true;
+        };
+      };
+    }
   ];
 }
