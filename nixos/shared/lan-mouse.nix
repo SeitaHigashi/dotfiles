@@ -1,5 +1,5 @@
 # lan-mouse (software KVM) as a user service, shared by seita-mac-nix and seita-thinkpad.
-# The package is upstream main pinned in ../flake.nix. Way back: use pkgs.lan-mouse again.
+# The package is the patched fork pinned in ../flake.nix. Way back: use pkgs.lan-mouse again.
 { inputs, pkgs, ... }:
 let
   lan-mouse = inputs.lan-mouse.packages.${pkgs.stdenv.hostPlatform.system}.default;
