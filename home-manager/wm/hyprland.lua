@@ -236,11 +236,12 @@ hl.bind(key(mod, "SHIFT", "TAB"), chain(hl.dsp.window.cycle_next({ next = false 
 
 -- Alt+Tab: irori's switcher over every workspace (it gets `alttab <verb>` events). The submap takes the
 -- other keys while Alt is held; releasing Alt switches.
-local tabbing = false
+-- mod + CTRL + scroll drives the same switcher; it stays open until Ctrl or Super is released.
+local tabbing, scroll_switching = false, false
 local function alttab(verb) hl.dispatch(hl.dsp.event("alttab " .. verb)) end
 local function tab_end(verb)
     if not tabbing then return end
-    tabbing = false
+    tabbing, scroll_switching = false, false
     hl.dispatch(hl.dsp.submap("reset"))
     alttab(verb)
 end
@@ -251,11 +252,21 @@ local function tab_step(verb)
     end
     alttab(verb)
 end
+-- No submap for scrolling: the global mod + CTRL + scroll binds must stay active while the switcher is open.
+local function scroll_step(verb)
+    if not tabbing then
+        tabbing, scroll_switching = true, true
+    end
+    alttab(verb)
+end
 local function tab_binds()
     hl.bind("ALT + TAB", function() tab_step("next") end, { description = "Windows: Switch window" })
     hl.bind("ALT + SHIFT + TAB", function() tab_step("prev") end, { description = "Windows: Switch window" })
 end
 tab_binds()
+-- Cycle every window of every workspace with mod + CTRL + scroll
+hl.bind(key(mod, "CTRL", "mouse_down"), function() super_use(); scroll_step("next") end, { description = "Windows: Next window (all workspaces)" })
+hl.bind(key(mod, "CTRL", "mouse_up"), function() super_use(); scroll_step("prev") end, { description = "Windows: Previous window (all workspaces)" })
 hl.define_submap("alttab", function()
     tab_binds()
     hl.bind("ALT + right", function() alttab("next") end)
@@ -265,6 +276,11 @@ hl.define_submap("alttab", function()
 end)
 hl.on("input.keyboard.key", function(keycode, _, state)
     if state == 0 and (keycode == 64 or keycode == 108) then tab_end("commit") end -- XKB Alt_L / Alt_R
+end)
+hl.on("input.keyboard.key", function(keycode, _, state)
+    if state == 0 and scroll_switching and (keycode == 37 or keycode == 105 or keycode == 133 or keycode == 134) then
+        tab_end("commit") -- XKB Ctrl_L / Ctrl_R / Super_L / Super_R
+    end
 end)
 
 -- irori Quickshell shell: clipboard history, screenshot / record
