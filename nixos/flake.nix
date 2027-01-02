@@ -10,6 +10,13 @@
       url = "github:hyprwm/hyprland-plugins";
       inputs.hyprland.follows = "hyprland";
     };
+    # hyprbehind: windows that slide out from behind the wallpaper (../home-manager/wm/hyprland.nix).
+    # A plugin has to be built against the exact Hyprland that loads it, hence the
+    # follows. Pinned by commit: it runs inside the compositor, so read the diff before moving it.
+    hyprbehind = {
+      url = "github:pyachka/hyprbehind/8041876e3c2c57f96d8ca4dc6ac6e5b1ef606483";
+      inputs.hyprland.follows = "hyprland";
+    };
     dms = {
       url = "github:AvengeMedia/DankMaterialShell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
