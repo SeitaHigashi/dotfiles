@@ -212,9 +212,46 @@ hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"), { des
 -- Take the active window to the first empty workspace (focus follows it)
 hl.bind(key(mod, "SHIFT", "N"), hl.dsp.window.move({ workspace = "empty" }), { description = "Workspaces: Send window to an empty workspace" })
 
--- Scroll through existing workspaces with mod + scroll
-hl.bind(key(mod, "mouse_down"), function() super_use(); hl.dispatch(hl.dsp.focus({ workspace = "e+1" })) end, { description = "Workspaces: Next workspace" })
-hl.bind(key(mod, "mouse_up"), function() super_use(); hl.dispatch(hl.dsp.focus({ workspace = "e-1" })) end, { description = "Workspaces: Previous workspace" })
+-- mod + scroll walks existing workspaces with e+1/e-1, but before wrapping around it stops once on
+-- an empty workspace beyond the last one. From there the normal e+1/e-1 wrap continues the cycle, so
+-- the forward order is e.g. 1 -> 5 -> 6 (empty) -> 1 and backward 1 -> 6 (empty) -> 5.
+local function scroll_workspace(dir) -- dir: 1 = next (e+1), -1 = previous (e-1)
+    super_use()
+    local cur = hl.get_active_workspace()
+    if not cur or cur.special then
+        hl.dispatch(hl.dsp.focus({ workspace = dir > 0 and "e+1" or "e-1" }))
+        return
+    end
+    local ids, max_id, max_window_id, stop = {}, 0, 0, nil
+    for _, ws in ipairs(hl.get_workspaces()) do
+        if not ws.special and ws.id and ws.id > 0 then
+            max_id = math.max(max_id, ws.id)
+            if ws.monitor and cur.monitor and ws.monitor.id == cur.monitor.id then
+                ids[#ids + 1] = ws.id
+                if ws.windows > 0 then max_window_id = math.max(max_window_id, ws.id) end
+            end
+        end
+    end
+    for _, ws in ipairs(hl.get_workspaces()) do
+        if not ws.special and ws.windows == 0 and ws.id and ws.id > max_window_id
+            and ws.monitor and cur.monitor and ws.monitor.id == cur.monitor.id then
+            stop = stop and math.min(stop, ws.id) or ws.id -- reuse a leftover empty stop
+        end
+    end
+    local has_next = false
+    for _, id in ipairs(ids) do
+        if (dir > 0 and id > cur.id) or (dir < 0 and id < cur.id) then has_next = true end
+    end
+    -- At the end of the line: show an empty workspace after the highest one instead of wrapping.
+    -- Only from a workspace with windows, so scrolling on the empty stop itself wraps normally.
+    if not has_next and #hl.get_workspace_windows(cur) > 0 then
+        hl.dispatch(hl.dsp.focus({ workspace = stop or (max_id + 1) }))
+    else
+        hl.dispatch(hl.dsp.focus({ workspace = dir > 0 and "e+1" or "e-1" }))
+    end
+end
+hl.bind(key(mod, "mouse_down"), function() scroll_workspace(1) end, { description = "Workspaces: Next workspace" })
+hl.bind(key(mod, "mouse_up"), function() scroll_workspace(-1) end, { description = "Workspaces: Previous workspace" })
 
 -- Cycle through existing workspaces from the keyboard (wraps around, like the scroll binds above)
 for _, c in ipairs({ { "H", "left", "e-1", "Previous" }, { "L", "right", "e+1", "Next" } }) do
