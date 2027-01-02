@@ -212,13 +212,24 @@ hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"), { des
 -- Take the active window to the first empty workspace (focus follows it)
 hl.bind(key(mod, "SHIFT", "N"), hl.dsp.window.move({ workspace = "empty" }), { description = "Workspaces: Send window to an empty workspace" })
 
+-- Close the special workspace shown on the focused monitor, if any. hl.get_active_workspace()
+-- stays on the underlying regular workspace while a special one is open, so ask for it explicitly.
+local function close_special()
+    local ws = hl.get_active_special_workspace()
+    if not ws then return false end
+    local name = ws.name:gsub("^special:", "")
+    hl.dispatch(hl.dsp.workspace.toggle_special(name))
+    return true
+end
+
 -- mod + scroll walks existing workspaces with e+1/e-1, but before wrapping around it stops once on
 -- an empty workspace beyond the last one. From there the normal e+1/e-1 wrap continues the cycle, so
 -- the forward order is e.g. 1 -> 5 -> 6 (empty) -> 1 and backward 1 -> 6 (empty) -> 5.
 local function scroll_workspace(dir) -- dir: 1 = next (e+1), -1 = previous (e-1)
     super_use()
+    if close_special() then return end -- leave the special workspace instead of scrolling underneath
     local cur = hl.get_active_workspace()
-    if not cur or cur.special then
+    if not cur then
         hl.dispatch(hl.dsp.focus({ workspace = dir > 0 and "e+1" or "e-1" }))
         return
     end
@@ -415,12 +426,51 @@ rep("XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-")
 ---- GESTURES ----
 ------------------
 
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
-hl.gesture({ fingers = 3, direction = "down", action = "special", workspace_name = "discord" })
-hl.gesture({ fingers = 3, direction = "up", action = "special", workspace_name = "spotify" })
 hl.gesture({ fingers = 4, direction = "swipe", action = "move" })
 hl.gesture({ fingers = 3, direction = "pinch", action = "fullscreen" })
 hl.gesture({ fingers = 4, direction = "pinch", action = "fullscreen" })
+
+-- 3-finger gestures normally switch workspaces horizontally and toggle the Spotify / Discord special
+-- workspaces vertically. While a special workspace is open, swap them for a swipe that closes it, so
+-- any 3-finger swipe leaves the special workspace first.
+local THREE_FINGER_DIRS = { "horizontal", "down", "up" }
+local special_gestures = false
+local function three_finger_normal()
+    hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+    hl.gesture({ fingers = 3, direction = "down", action = "special", workspace_name = "discord" })
+    hl.gesture({ fingers = 3, direction = "up", action = "special", workspace_name = "spotify" })
+end
+local function special_swipe()
+    local moved = 0
+    return {
+        start  = function() moved = 0 end,
+        update = function(e)
+            if e.delta then moved = moved + math.sqrt(e.delta.x * e.delta.x + e.delta.y * e.delta.y) end
+        end,
+        finish = function(e)
+            if not e.cancelled and moved >= 45 then close_special() end -- same 30% of 150 as the native special gesture
+        end,
+    }
+end
+local function sync_three_finger_gestures()
+    local special = hl.get_active_special_workspace() ~= nil
+    if special == special_gestures then return end
+    special_gestures = special
+    for _, dir in ipairs(THREE_FINGER_DIRS) do
+        hl.gesture({ fingers = 3, direction = dir, action = "unset" })
+    end
+    if special then
+        for _, dir in ipairs(THREE_FINGER_DIRS) do
+            hl.gesture({ fingers = 3, direction = dir, action = special_swipe() })
+        end
+    else
+        three_finger_normal()
+    end
+end
+hl.on("workspace.special_active", function() hl.timer(sync_three_finger_gestures, { timeout = 1, type = "oneshot" }) end)
+hl.on("monitor.focused", function() hl.timer(sync_three_finger_gestures, { timeout = 1, type = "oneshot" }) end)
+three_finger_normal()
+sync_three_finger_gestures()
 
 ----------------------
 ---- WINDOW RULES ----
