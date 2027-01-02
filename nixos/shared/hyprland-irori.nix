@@ -81,6 +81,7 @@
       inputs.irori-nature-remo.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.irori-openrouter.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.irori-notion-calendar.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.irori-git-contributions.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
   # irori Color mode (Settings > Appearance, "App color scheme" target): the shell switches dark/light

@@ -821,6 +821,32 @@
         "url": "https://github.com/SeitaHigashi/irori-claude-usage/archive/6b9c0d8fbd3213405443ef8c97d8ff1255572b1600b2d7dba0ffd37bacbc8c83.tar.gz"
       }
     },
+    "irori-git-contributions": {
+      "inputs": {
+        "irori": [
+          "irori"
+        ],
+        "nixpkgs": [
+          "irori-git-contributions",
+          "irori",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798862861,
+        "narHash": "sha256-zQKp61o7G73w2dn57wTSZgkjx5Pv/jxAQd0Nptek0Co=",
+        "owner": "SeitaHigashi",
+        "repo": "irori-git-contributions",
+        "rev": "ca60208f2dd7d62a7e3de6e780fd868081e336e9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "ref": "main",
+        "repo": "irori-git-contributions",
+        "type": "github"
+      }
+    },
     "irori-lyrics": {
       "inputs": {
         "irori": [
@@ -1387,6 +1413,7 @@
         "irori": "irori",
         "irori-agent": "irori-agent",
         "irori-claude-usage": "irori-claude-usage",
+        "irori-git-contributions": "irori-git-contributions",
         "irori-lyrics": "irori-lyrics",
         "irori-nature-remo": "irori-nature-remo",
         "irori-notion-calendar": "irori-notion-calendar",
