@@ -1,0 +1,15 @@
+diff --git a/src/render/pass.hpp b/src/render/pass.hpp
+index 91b6e1e..b0596fe 100644
+--- a/src/render/pass.hpp
++++ b/src/render/pass.hpp
+@@ -46,6 +46,10 @@ namespace HyprBehind {
+         bool disableSimplification(Render::CRenderContext&) override {
+             return true;
+         }
++        // windows are drawn away from where they report their damage
++        bool requiresFullDamage(Render::CRenderContext&) override {
++            return true;
++        }
+         std::vector<UP<IPassElement>> draw(Render::CRenderContext&) override;
+     };
+ 

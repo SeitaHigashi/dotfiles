@@ -11,8 +11,11 @@ lib.mkIf osConfig.programs.hyprland.enable {
     # host, set `wayland.windowManager.hyprland.plugins = [ ];` in nixos/hosts/<host>.nix next to
     # settings.monitor: ./hyprland.lua then uses the special workspaces.
     plugins = lib.mkDefault [
-      # A path, because home-manager would look for lib/libhyprbehind.so.
-      "${inputs.hyprbehind.packages.${pkgs.stdenv.hostPlatform.system}.hyprbehind}/lib/hyprbehind.so"
+      # A path, because home-manager would look for lib/libhyprbehind.so. The patch: 0.1.0 leaves stale
+      # pixels when a pushed-aside window changes (typing in it). Drop it once upstream redraws those.
+      "${inputs.hyprbehind.packages.${pkgs.stdenv.hostPlatform.system}.hyprbehind.overrideAttrs {
+        patches = [ ./hyprbehind-full-damage.patch ];
+      }}/lib/hyprbehind.so"
       # inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.hyprexpo
       # inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.hyprscrolling
     ];
