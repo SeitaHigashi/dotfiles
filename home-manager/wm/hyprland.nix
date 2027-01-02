@@ -6,7 +6,13 @@ lib.mkIf osConfig.programs.hyprland.enable {
     enable = true;
     package = null;
     portalPackage = null;
-    plugins = [
+    # hyprbehind: Spotify / Discord behind the wallpaper, see `drawers` in ./hyprland.lua. While one is
+    # showing, every change on the screen costs extra full-screen passes (battery). To leave it out on one
+    # host, set `wayland.windowManager.hyprland.plugins = [ ];` in nixos/hosts/<host>.nix next to
+    # settings.monitor: ./hyprland.lua then uses the special workspaces.
+    plugins = lib.mkDefault [
+      # A path, because home-manager would look for lib/libhyprbehind.so.
+      "${inputs.hyprbehind.packages.${pkgs.stdenv.hostPlatform.system}.hyprbehind}/lib/hyprbehind.so"
       # inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.hyprexpo
       # inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.hyprscrolling
     ];

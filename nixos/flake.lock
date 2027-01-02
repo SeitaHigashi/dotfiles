@@ -355,6 +355,32 @@
         "type": "github"
       }
     },
+    "hyprbehind": {
+      "inputs": {
+        "hyprland": [
+          "hyprland"
+        ],
+        "nixpkgs": [
+          "hyprbehind",
+          "hyprland",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798650350,
+        "narHash": "sha256-j88EftN/2PtlrHSKPIePSvY0S2/NJuISWLrRyBS3F8c=",
+        "owner": "pyachka",
+        "repo": "hyprbehind",
+        "rev": "8041876e3c2c57f96d8ca4dc6ac6e5b1ef606483",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyachka",
+        "repo": "hyprbehind",
+        "rev": "8041876e3c2c57f96d8ca4dc6ac6e5b1ef606483",
+        "type": "github"
+      }
+    },
     "hyprcursor": {
       "inputs": {
         "hyprlang": [
@@ -1408,6 +1434,7 @@
         "edgepad": "edgepad",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
+        "hyprbehind": "hyprbehind",
         "hyprland": "hyprland",
         "hyprland-plugins": "hyprland-plugins",
         "irori": "irori",

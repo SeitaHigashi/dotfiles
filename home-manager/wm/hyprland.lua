@@ -16,6 +16,44 @@ local function key(...)
     return table.concat({ ... }, " + ")
 end
 
+-- Spotify and Discord slide out from behind the wallpaper (hyprbehind plugin, loaded by ./hyprland.nix).
+-- Without the plugin (a host leaves it out, or it was built for another Hyprland than the running one)
+-- `behind` is nil and each app is on a special workspace named after its key here.
+-- position, width and height (parts of the screen) are the plugin's; command starts an app that has no window.
+local behind = hl.plugin.behind
+local drawers = {
+    spotify = { class = "Spotify", command = "spotify", position = "bottom", width = 1, height = 0.5 },
+    discord = { class = "com.discord.libdiscord", command = "discord-phoenix", position = "right", width = 0.4 },
+}
+local function drawer_name(w) -- "spotify" / "discord" when w slides out from behind the wallpaper, else nil
+    for name, d in pairs(behind and drawers or {}) do
+        if d.class == w.class then return name end
+    end
+end
+local function toggle_drawer(name)
+    if not behind then
+        hl.dispatch(hl.dsp.workspace.toggle_special(name))
+        return
+    end
+    local d = drawers[name]
+    local m, w = hl.get_active_monitor(), hl.get_windows({ class = d.class })[1]
+    -- Tiled: it was open before the plugin was loaded, or mod + SHIFT + F tiled it. The plugin needs it floating.
+    if w and not w.floating then hl.dispatch(hl.dsp.window.float({ action = "enable", window = w })) end
+    hyprbehind_profile(d.class) -- global set by behind.setup(), toggles the window
+    -- The plugin fits only the height to the monitor the window is shown on. Without this, a window placed
+    -- on another monitor (or before a resolution change) keeps its old width and x, even off the screen.
+    if not (m and w and w.monitor == m) then return end
+    local mw = (m.transform % 2 == 1 and m.height or m.width) / m.scale
+    local width = math.floor(mw * d.width + 0.5)
+    local x = m.x + math.floor((mw - width) * (d.position == "right" and 1 or 0.5) + 0.5)
+    if w.size.x ~= width then
+        hl.dispatch(hl.dsp.window.resize({ x = width - w.size.x, y = 0, relative = true, window = w }))
+    end
+    if w.at.x ~= x then
+        hl.dispatch(hl.dsp.window.move({ x = x - w.at.x, y = 0, relative = true, window = w }))
+    end
+end
+
 -- Run several dispatchers from a single bind, so the old "cyclenext" +
 -- "alterzorder" pair on the same key runs in a fixed order.
 local function chain(...)
@@ -83,6 +121,7 @@ end
 -- The events fire before Hyprland has placed the window, hence the timer.
 local function fit_soon() hl.timer(fit_windows, { timeout = 1, type = "oneshot" }) end
 hl.on("window.move_to_workspace", function(w, ws)
+    if drawer_name(w) then return end -- toggle_drawer places it, without the gap
     -- A send still has the old monitor here; a drag already has the new one.
     if mouse_down or w.monitor ~= ws.monitor then
         to_fit[w.address] = w
@@ -205,9 +244,9 @@ for i = 1, 10 do
     hl.bind(key(mod, "SHIFT", k), hl.dsp.window.move({ workspace = i }), { description = "Workspaces: Send window to workspace 1–10" })
 end
 
--- Special workspaces
-hl.bind(key(mod, "CTRL", "S"), hl.dsp.workspace.toggle_special("spotify"), { description = "Workspaces: Spotify" })
-hl.bind(key(mod, "CTRL", "D"), hl.dsp.workspace.toggle_special("discord"), { description = "Workspaces: Discord" })
+-- Spotify / Discord
+hl.bind(key(mod, "CTRL", "S"), function() toggle_drawer("spotify") end, { description = "Workspaces: Spotify" })
+hl.bind(key(mod, "CTRL", "D"), function() toggle_drawer("discord") end, { description = "Workspaces: Discord" })
 
 -- Take the active window to the first empty workspace (focus follows it)
 hl.bind(key(mod, "SHIFT", "N"), hl.dsp.window.move({ workspace = "empty" }), { description = "Workspaces: Send window to an empty workspace" })
@@ -430,17 +469,12 @@ hl.gesture({ fingers = 4, direction = "swipe", action = "move" })
 hl.gesture({ fingers = 3, direction = "pinch", action = "fullscreen" })
 hl.gesture({ fingers = 4, direction = "pinch", action = "fullscreen" })
 
--- 3-finger gestures normally switch workspaces horizontally and toggle the Spotify / Discord special
--- workspaces vertically. While a special workspace is open, swap them for a swipe that closes it, so
--- any 3-finger swipe leaves the special workspace first.
+-- 3-finger gestures normally switch workspaces horizontally and toggle Spotify / Discord vertically.
+-- While a special workspace is open, swap them for a swipe that closes it, so any 3-finger swipe
+-- leaves the special workspace first.
 local THREE_FINGER_DIRS = { "horizontal", "down", "up" }
 local special_gestures = false
-local function three_finger_normal()
-    hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
-    hl.gesture({ fingers = 3, direction = "down", action = "special", workspace_name = "discord" })
-    hl.gesture({ fingers = 3, direction = "up", action = "special", workspace_name = "spotify" })
-end
-local function special_swipe()
+local function swipe(fn) -- runs fn at the end of a swipe that went far enough
     local moved = 0
     return {
         start  = function() moved = 0 end,
@@ -448,9 +482,19 @@ local function special_swipe()
             if e.delta then moved = moved + math.sqrt(e.delta.x * e.delta.x + e.delta.y * e.delta.y) end
         end,
         finish = function(e)
-            if not e.cancelled and moved >= 45 then close_special() end -- same 30% of 150 as the native special gesture
+            if not e.cancelled and moved >= 45 then fn() end -- same 30% of 150 as the native special gesture
         end,
     }
+end
+local function three_finger_normal()
+    hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+    for dir, name in pairs({ down = "discord", up = "spotify" }) do
+        if behind then
+            hl.gesture({ fingers = 3, direction = dir, action = swipe(function() toggle_drawer(name) end) })
+        else
+            hl.gesture({ fingers = 3, direction = dir, action = "special", workspace_name = name })
+        end
+    end
 end
 local function sync_three_finger_gestures()
     local special = hl.get_active_special_workspace() ~= nil
@@ -461,7 +505,7 @@ local function sync_three_finger_gestures()
     end
     if special then
         for _, dir in ipairs(THREE_FINGER_DIRS) do
-            hl.gesture({ fingers = 3, direction = dir, action = special_swipe() })
+            hl.gesture({ fingers = 3, direction = dir, action = swipe(close_special) })
         end
     else
         three_finger_normal()
@@ -510,12 +554,13 @@ hl.window_rule({
     move        = "(monitor_w-320-8) (monitor_h-180-8)",
 })
 
--- Special workspace apps
+-- Spotify / Discord: behind the wallpaper (the plugin keeps its hidden windows on special:behind),
+-- or on their special workspaces
 hl.window_rule({
     name           = "spotify",
     match          = { class = "Spotify" },
     float          = false,
-    workspace      = "special:spotify silent",
+    workspace      = behind and "special:behind silent" or "special:spotify silent",
     border_size    = 0,
     suppress_event = "activate fullscreen fullscreenoutput maximize",
 })
@@ -524,6 +569,32 @@ hl.window_rule({
     name        = "discord",
     match       = { class = "com.discord.libdiscord" },
     float       = false,
-    workspace   = "special:discord silent",
+    workspace   = behind and "special:behind silent" or "special:discord silent",
     border_size = 0,
 })
+
+if behind then
+    -- Last, so that its own rules (float, size, position) win over the ones above
+    behind.setup({ programs = { drawers.spotify, drawers.discord } })
+    -- Focusing a hidden window (Alt+Tab, tray icon) opens special:behind, where it takes the keyboard but
+    -- the plugin doesn't draw it: slide it out instead.
+    hl.on("workspace.special_active", function()
+        hl.timer(function()
+            local ws, w = hl.get_active_special_workspace(), hl.get_active_window()
+            if not (ws and w and ws.name == "special:behind") then return end
+            close_special()
+            local name = drawer_name(w)
+            if name then toggle_drawer(name) end
+        end, { timeout = 1, type = "oneshot" })
+    end)
+else
+    -- If the plugin was there a moment ago (a switch brought a new Hyprland), take its floating windows back
+    for name, d in pairs(drawers) do
+        for _, w in ipairs(hl.get_windows({ class = d.class })) do
+            if w.workspace and w.workspace.name ~= "special:" .. name and w.floating then
+                hl.dispatch(hl.dsp.window.float({ action = "disable", window = w }))
+                hl.dispatch(hl.dsp.window.move({ workspace = "special:" .. name, follow = false, window = w }))
+            end
+        end
+    end
+end
