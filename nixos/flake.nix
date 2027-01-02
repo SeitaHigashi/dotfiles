@@ -31,12 +31,12 @@
       url = "github:assembledev/edgepad";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # lan-mouse: upstream main plus one patch that resumes screen edge capture on its own after it failed
+    # lan-mouse: upstream main plus patches that resume screen edge capture on its own after it failed
     # (e.g. the portal died), otherwise the pointer stays trapped on this host. Branch
     # claude/project-thread-qlnzvm of the fork, keep it while this commit is pinned; go back to
-    # feschber/lan-mouse once the patch is merged there. Used by shared/lan-mouse.nix.
+    # feschber/lan-mouse once the patches are merged there. Used by shared/lan-mouse.nix.
     lan-mouse = {
-      url = "github:SeitaHigashi/lan-mouse/4513d7aa81fa9b46e055d420896303c7dc7c2092";
+      url = "github:SeitaHigashi/lan-mouse/432a0dd8cfef3986643ab63181e8c94da10abc5e";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # irori: the Quickshell desktop shell (dev VM tooling name: qs-dev). quickshell/ is the shell's
